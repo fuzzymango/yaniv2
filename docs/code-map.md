@@ -111,7 +111,7 @@ it are in `CLAUDE.md`, "Code Style".
 
 | File | Contents |
 |---|---|
-| `main.tsx` | The entrypoint. Opens the socket, hands over the two stores and Google and mounts `App`, and nothing else — `server/src/index.ts`'s counterpart |
+| `main.tsx` | The entrypoint. Opens the socket, hands over the two stores and Google, imports the stylesheet and Rubik's self-hosted faces, and mounts `App`, and nothing else — `server/src/index.ts`'s counterpart |
 | `session.ts` | The session core: owns the socket and both credentials — the seat's, and the account's session token, with a first sign-in's Google ID token held privately and never on the snapshot — exposes a `SessionSnapshot` (the tagged `account` among it, `stats`, dropped whenever the signed-in account changes, and `toasts`, red refusals and green news stacked until each is dismissed) and the intents — which ask `shared`'s name and custom-call rules before sending a rename or a call, refused in its own words. Framework-free, so `node:test` can drive it |
 | `turn.ts` | What a tap means: `toggleSelection`, `retainSelection`, `isLegalSelection`, `isLegalCall`, `takeableIds`, `isSlapdownTarget`, `turnFrom`. Pure and total — `scripts/cli/commands.ts`'s counterpart |
 | `flight.ts` | `flightFrom` — the position on the screen and the one arriving in, and either the move between them or nothing. Two facts watched, `lastMove` and `lastSlapdown`, and at most one changes per arrival; `CardFlight` is tagged by which (`TurnFlight`: mover, discarded cards, draw source, drawn card where the viewer may know it — `SlapdownFlight`: mover and the one card, never redacted). Pure and total, `turn.ts`'s counterpart on the way in |

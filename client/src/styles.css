@@ -113,7 +113,7 @@
 
 
   color-scheme: dark;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
 }
 
 * {
@@ -135,6 +135,8 @@ body {
   min-height: 100dvh;
   background: radial-gradient(circle at 50% 0%, var(--felt), var(--felt-dark));
   color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
 }
 
 /*
@@ -171,7 +173,8 @@ body {
 
 .menu__title {
   margin: 0;
-  font-size: clamp(2.5rem, 12vw, 3.5rem);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
   font-weight: 800;
   letter-spacing: 0.02em;
   text-align: center;
@@ -249,7 +252,10 @@ body {
 
 .field__label {
   color: var(--ink-dim);
-  font-size: 0.85rem;
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .field__input {
@@ -417,13 +423,14 @@ body {
 .dropped__title {
   margin: 0;
   color: var(--danger);
-  font-size: clamp(1.75rem, 8vw, 2.25rem);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
 }
 
 .dropped__detail {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.45;
 }
 
@@ -448,7 +455,7 @@ body {
 .resuming__detail {
   margin: 0;
   color: var(--ink-dim);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 /* Drawn rather than loaded, like the cards: a ring with one quarter left open. */
@@ -503,11 +510,13 @@ body {
  */
 .code__value {
   margin: 0;
-  font-size: clamp(3rem, 20vw, 4.5rem);
+  font-family: var(--font-display);
+  font-size: var(--text-code);
   font-weight: 800;
-  letter-spacing: 0.15em;
-  /* Half the tracking is added to the right of the last character; this re-centres. */
-  text-indent: 0.15em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+  /* The tracking is also added after the last character; indenting by as much re-centres it. */
+  text-indent: 0.16em;
 }
 
 .code__hint {
@@ -546,11 +555,10 @@ body {
 }
 
 /*
- * Still the loudest thing on the screen, but no longer a third of it: a code read out once
- * does not need 72px to be read. Under its label and centred, as on every other screen.
+ * Still the loudest thing on the screen, but no taller than its glyphs: the lobby has a full
+ * table and all four settings to fit under it (#263).
  */
 .lobby .code__value {
-  font-size: 3rem;
   line-height: 1;
 }
 
@@ -1144,8 +1152,9 @@ body {
 
 .modal__title {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
 }
 
 .modal__hint {

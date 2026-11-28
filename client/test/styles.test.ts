@@ -139,6 +139,45 @@ const TOKENS = [
   "--plate-h",
 ];
 
+/**
+ * The elements that exist in exactly one type role today, and what that role sets. Every other
+ * `font-size` migrates with the module that owns its screen, which adds its rows here.
+ */
+const TYPE_ROLES: Record<string, Record<string, string>> = {
+  body: { "font-family": "var(--font-body)", "font-size": "var(--text-body)" },
+  ".menu__title": {
+    "font-family": "var(--font-display)",
+    "font-size": "var(--text-display)",
+    "font-weight": "800",
+  },
+  ".code__value": {
+    "font-family": "var(--font-display)",
+    "font-size": "var(--text-code)",
+    "font-weight": "800",
+    "letter-spacing": "0.16em",
+    "text-indent": "0.16em",
+    "font-variant-numeric": "tabular-nums",
+  },
+  ".modal__title": {
+    "font-family": "var(--font-display)",
+    "font-size": "var(--text-title)",
+    "font-weight": "700",
+  },
+  ".dropped__title": {
+    "font-family": "var(--font-display)",
+    "font-size": "var(--text-title)",
+    "font-weight": "700",
+  },
+  ".field__label": {
+    "font-size": "var(--text-label)",
+    "font-weight": "600",
+    "text-transform": "uppercase",
+    "letter-spacing": "0.08em",
+  },
+  ".dropped__detail": { "font-size": "var(--text-body)" },
+  ".resuming__detail": { "font-size": "var(--text-body)" },
+};
+
 describe("the stylesheet parser", () => {
   it("names a keyframe step and a media rule by the at-rule they sit in", () => {
     const parsed = parse(`
@@ -220,6 +259,37 @@ describe("styles.css", () => {
       .map(where);
 
     assert.deepEqual(literal, [], `radii not a radius token: ${literal.join(", ")}`);
+  });
+
+  it("sets each element that has exactly one type role in that role", () => {
+    const wrong = Object.entries(TYPE_ROLES).flatMap(([selector, role]) => {
+      const rule = rules.find((candidate) => candidate.at.length === 0 && candidate.selector === selector);
+      if (!rule) return [`${selector} (no rule)`];
+      const set = new Map(rule.declarations.map((declaration) => [declaration.property, declaration.value]));
+      return Object.entries(role)
+        .filter(([property, value]) => set.get(property) !== value)
+        .map(([property, value]) => `${selector} ${property} is ${set.get(property)}, not ${value}`);
+    });
+
+    assert.deepEqual(wrong, [], `type roles not applied: ${wrong.join("; ")}`);
+  });
+
+  it("lets no other rule resize an element that has a type role", () => {
+    const resized = rules
+      .filter((rule) => !(rule.at.length === 0 && rule.selector in TYPE_ROLES))
+      .filter((rule) =>
+        rule.selector
+          .split(",")
+          .some((part) => Object.keys(TYPE_ROLES).some((role) => part.trim().endsWith(role))),
+      )
+      .filter((rule) =>
+        rule.declarations.some((declaration) =>
+          ["font", "font-family", "font-size", "font-weight"].includes(declaration.property),
+        ),
+      )
+      .map(where);
+
+    assert.deepEqual(resized, [], `type roles overridden by ${resized.join(", ")}`);
   });
 
   it("gives a control with no ring of its own the ink ring, not the browser's", () => {
