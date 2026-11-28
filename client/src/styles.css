@@ -86,9 +86,7 @@
   --plate-w: 120px;
   --plate-h: 52px;
 
-
   color-scheme: dark;
-  font-family: var(--font-body);
 }
 
 * {

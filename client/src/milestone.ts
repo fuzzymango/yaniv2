@@ -249,6 +249,7 @@ export function pulseScale(elapsedMs: number): number {
   return 1 + 0.1 * (0.5 - 0.5 * Math.cos((2 * Math.PI * elapsedMs) / MILESTONE_PULSE_MS));
 }
 
+/** The ring's corner in px: the namecard's own `--radius-control`, which `styles.test.ts` holds it to. */
 export const RING_CORNER = 10;
 
 /**

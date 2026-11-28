@@ -62,7 +62,18 @@ function parse(css: string): Rule[] {
 
 const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const rules = parse(css);
-const root = rules.find((rule) => rule.at.length === 0 && rule.selector === ":root");
+
+/** The rule for `selector` outside any at-rule, as opposed to one inside `@media`. */
+function topLevel(selector: string): Rule | undefined {
+  return rules.find((rule) => rule.at.length === 0 && rule.selector === selector);
+}
+
+/** Where every rule in `among` is that has a declaration `breaks` holds for: what a failure names. */
+function offenders(breaks: (declaration: Declaration) => boolean, among: Rule[] = rules): string[] {
+  return among.filter((rule) => rule.declarations.some(breaks)).map(where);
+}
+
+const root = topLevel(":root");
 
 const TOKENS = [
   "--turn",
@@ -182,63 +193,47 @@ describe("styles.css", () => {
   });
 
   it("names every yellow by its role, never --accent", () => {
-    const accent = rules
-      .filter((rule) =>
-        rule.declarations.some(
-          (declaration) =>
-            declaration.property.includes("--accent") || declaration.value.includes("--accent"),
-        ),
-      )
-      .map(where);
+    const accent = offenders(
+      (declaration) => declaration.property.includes("--accent") || declaration.value.includes("--accent"),
+    );
 
     assert.deepEqual(accent, [], `--accent is still used by ${accent.join(", ")}`);
   });
 
   it("keeps every hex colour literal inside :root", () => {
-    const literal = rules
-      .filter((rule) => rule !== root)
-      .filter((rule) =>
-        rule.declarations.some((declaration) => /#[0-9a-f]{3,8}\b/i.test(declaration.value)),
-      )
-      .map(where);
+    const literal = offenders(
+      (declaration) => /#[0-9a-f]{3,8}\b/i.test(declaration.value),
+      rules.filter((rule) => rule !== root),
+    );
 
     assert.deepEqual(literal, [], `hex colours outside :root: ${literal.join(", ")}`);
   });
 
   it("draws every keyboard focus ring in --focus", () => {
-    const yellow = rules
-      .filter((rule) => rule.selector.includes(":focus-visible"))
-      .filter((rule) =>
-        rule.declarations.some(
-          (declaration) =>
-            declaration.property === "outline" && !declaration.value.includes("var(--focus)"),
-        ),
-      )
-      .map(where);
+    const yellow = offenders(
+      (declaration) => declaration.property === "outline" && !declaration.value.includes("var(--focus)"),
+      rules.filter((rule) => rule.selector.includes(":focus-visible")),
+    );
 
     assert.deepEqual(yellow, [], `focus rings not in --focus: ${yellow.join(", ")}`);
   });
 
   it("rounds every corner with one of the four radius tokens", () => {
     const corner = /^(0|var\(--radius-(card|control|dialog|round)\))$/;
-    const literal = rules
-      .filter((rule) =>
-        rule.declarations.some(
-          (declaration) =>
-            !declaration.property.startsWith("--") &&
-            declaration.property.endsWith("radius") &&
-            declaration.value !== "inherit" &&
-            !declaration.value.split(/\s+/).every((part) => corner.test(part)),
-        ),
-      )
-      .map(where);
+    const literal = offenders(
+      (declaration) =>
+        !declaration.property.startsWith("--") &&
+        declaration.property.endsWith("radius") &&
+        declaration.value !== "inherit" &&
+        !declaration.value.split(/\s+/).every((part) => corner.test(part)),
+    );
 
     assert.deepEqual(literal, [], `radii not a radius token: ${literal.join(", ")}`);
   });
 
   it("sets each element that has exactly one type role in that role", () => {
     const wrong = Object.entries(TYPE_ROLES).flatMap(([selector, role]) => {
-      const rule = rules.find((candidate) => candidate.at.length === 0 && candidate.selector === selector);
+      const rule = topLevel(selector);
       if (!rule) return [`${selector} (no rule)`];
       const set = new Map(rule.declarations.map((declaration) => [declaration.property, declaration.value]));
       return Object.entries(role)
@@ -250,19 +245,17 @@ describe("styles.css", () => {
   });
 
   it("lets no other rule resize an element that has a type role", () => {
-    const resized = rules
+    const reachingARole = rules
       .filter((rule) => !(rule.at.length === 0 && rule.selector in TYPE_ROLES))
       .filter((rule) =>
         rule.selector
           .split(",")
           .some((part) => Object.keys(TYPE_ROLES).some((role) => part.trim().endsWith(role))),
-      )
-      .filter((rule) =>
-        rule.declarations.some((declaration) =>
-          ["font", "font-family", "font-size", "font-weight"].includes(declaration.property),
-        ),
-      )
-      .map(where);
+      );
+    const resized = offenders(
+      (declaration) => ["font", "font-family", "font-size", "font-weight"].includes(declaration.property),
+      reachingARole,
+    );
 
     assert.deepEqual(resized, [], `type roles overridden by ${resized.join(", ")}`);
   });
@@ -274,7 +267,7 @@ describe("styles.css", () => {
   });
 
   it("gives a control with no ring of its own the ink ring, not the browser's", () => {
-    const baseline = rules.find((rule) => rule.at.length === 0 && rule.selector === ":focus-visible");
+    const baseline = topLevel(":focus-visible");
 
     assert.ok(baseline, "styles.css has no top-level :focus-visible rule");
     assert.deepEqual(baseline.declarations, [
