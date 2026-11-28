@@ -3,26 +3,46 @@
  * media queries widen it for a desktop rather than the other way round. Nothing scales
  * a phone screen across a monitor — the layout is capped and centred instead.
  *
- * No image files and no icon fonts. Cards are drawn in CSS, and icons are inline SVG in
- * `currentColor`, written into the component that draws them.
+ * No image files and no icon fonts. Cards are drawn in CSS. Icons are inline SVG in
+ * `currentColor`, written as components, so an icon takes its colour from the text around
+ * it and needs no file and no font.
  */
 
 :root {
-  --felt: #14532d;
-  --felt-dark: #0b3018;
-  --ink: #f8fafc;
-  --ink-dim: #cbd5e1;
+  /*
+   * Colour: one job each (#292, docs/adr/0030). Roles that share a value are still separate
+   * tokens, so one can be tuned without moving the others.
+   */
+  --turn: #fde047;        /* whose turn it is, and the milestone glow */
+  --main: #fde047;        /* the main button: "act here" */
+  --main-ink: #1c1917;    /* text on --main */
+  --chosen: #fde047;      /* the chosen option in a segmented control, the chosen card */
+  --ink: #f8fafc;         /* text and icons on the felt */
+  --ink-dim: #cbd5e1;     /* grey ink: labels, hints, every neutral badge and icon */
+  --muted: #94a3b8;       /* units (pts), placeholders, open seats */
+  --focus: var(--ink);    /* the keyboard focus ring, which is never a yellow role */
   --accent: #fde047;
-  --danger: #fca5a5;
+  --danger: #fca5a5;      /* a refusal, a seat the round just knocked out, a destructive button */
   /*
    * A connection that dropped (spec #293): the nameplate's Away badge and the lobby's away
    * chip. Orange rather than `--accent`, so yellow means only "your turn" and a selection.
    */
   --away: #fdba74;
-  --news: #86efac;
+  --news: #86efac;        /* good news: a toast the player is glad of */
   --surface: rgb(0 0 0 / 25%);
   /* A total a milestone cut (docs/rules.md §7): the scorecard's cell and a count draining. */
   --milestone: #93c5fd;
+  --info: #94a3b8;        /* neutral toasts: news the player didn't cause. Shares --muted's value, its own role */
+  --card: #fdfdfb;        /* the cards, and nothing else */
+  --felt: #14532d;        /* the table, lit from the top */
+  --felt-dark: #0b3018;   /* the table's edge, where the light falls off */
+
+  /* The cards' own colours, named so that no hex lives outside :root. */
+  --suit-red: #b91c1c;    /* hearts and diamonds */
+  --suit-black: #1c1917;  /* clubs and spades. Shares --main-ink's value, its own role */
+  --joker: #7c3aed;       /* the joker's star */
+  --card-back: #1e3a8a;   /* a face-down card */
+  --card-back-stripe: #1e40af; /* the stripes across a face-down card */
 
   /*
    * The call banner's two colors, scoped to themselves rather than aliasing `--accent`/
@@ -32,6 +52,37 @@
    */
   --announce-yaniv: #ffda1f;
   --announce-assaf: #ff2626;
+  --announce-shade: #000; /* the dark the banner's stroke is mixed from */
+  --comet: #fff;          /* the head of the comet a milestone sends round a nameplate */
+  --comet-glow: #e0f2fe;  /* the comet's halo */
+
+  /* Surfaces: what a panel is cut from. */
+  --slate: linear-gradient(#1b3d29, #0e2818);  /* nameplates, lobby seats, panels, plain and icon buttons */
+  --raised: linear-gradient(#24503a, #133523); /* dialogs and toasts, above everything else */
+  --edge: rgb(255 255 255 / 9%);               /* the 1px border on Slate and Raised */
+  --slate-shadow: 0 2px 4px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 5%); /* Slate's lift */
+  --raised-shadow: 0 8px 24px rgb(0 0 0 / 45%); /* Raised's lift */
+  --well: rgb(0 0 0 / 30%);                    /* text fields, segmented-control tracks, the code slots */
+  --well-shadow: inset 0 2px 3px rgb(0 0 0 / 25%); /* a well's depth */
+  --scrim: rgb(0 0 0 / 55%);                   /* the shade behind a dialog */
+
+  /* Type: six roles. Rubik only where a role names it; everything else is system type. */
+  --font-display: "Rubik Variable", system-ui, sans-serif; /* Display, Code and Title */
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif; /* Body, Small and Label */
+  --text-display: 3.5rem;   /* 56 / 800, the title only */
+  --text-code: 2.75rem;     /* 44 / 800, tracking 0.16em, tabular */
+  --text-title: 1.25rem;    /* 20 / 700 */
+  --text-body: 1rem;        /* 16 / 400, buttons 700 */
+  --text-small: 0.875rem;   /* 14 / 400 */
+  --text-label: 0.75rem;    /* 12 / 600, caps, tracking 0.08em */
+
+  /* Shape and size: four radii, by what they round. */
+  --radius-card: 6px;       /* a card, a card back, a mini card */
+  --radius-control: 10px;   /* controls, tiles, panels, chips, the banner */
+  --radius-dialog: 18px;    /* a dialog's panel */
+  --radius-round: 999px;    /* a circle, or a pill */
+  --control-h: 3rem;        /* 48: buttons and fields */
+  --segment-h: 2.5rem;      /* 40: a segmented control's track */
 
   /* The smallest comfortable tap target, used for every control. */
   --tap: 3.75rem;

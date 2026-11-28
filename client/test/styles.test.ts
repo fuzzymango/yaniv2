@@ -1,0 +1,169 @@
+/**
+ * The stylesheet guard (spec #302): the rules about where a value may live in `styles.css`,
+ * checked mechanically so a later change can't quietly break one.
+ *
+ * Components are not tested here, and the stylesheet has no test of its own otherwise, so
+ * this reads the CSS as text. It parses it itself rather than taking a dependency: one
+ * stylesheet, written by us, with no nesting, needs only comments stripped and braces
+ * walked. Every failure names the selectors at fault, so a message alone says what to fix.
+ */
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+
+interface Declaration {
+  property: string;
+  value: string;
+}
+
+interface Rule {
+  /** The at-rules this rule sits inside, outermost first: `@media (…)`, `@keyframes x`. */
+  at: string[];
+  /** The selector, or a keyframe step such as `50%`. */
+  selector: string;
+  declarations: Declaration[];
+}
+
+/** Where a rule is, the way a failure names it: `@keyframes slap-pulse 50%`, `.chip`. */
+function where(rule: Rule): string {
+  return [...rule.at, rule.selector].join(" ");
+}
+
+function declarationsOf(body: string): Declaration[] {
+  return body
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => part.includes(":"))
+    .map((part) => {
+      const colon = part.indexOf(":");
+      return { property: part.slice(0, colon).trim(), value: part.slice(colon + 1).trim() };
+    });
+}
+
+function parse(css: string): Rule[] {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules: Rule[] = [];
+  const at: string[] = [];
+  let open: Rule | null = null;
+  let buffer = "";
+
+  for (const char of text) {
+    if (char === "{") {
+      const prelude = buffer.trim().replace(/\s+/g, " ");
+      buffer = "";
+      if (prelude.startsWith("@")) at.push(prelude);
+      else open = { at: [...at], selector: prelude, declarations: [] };
+    } else if (char === "}") {
+      if (open !== null) {
+        open.declarations = declarationsOf(buffer);
+        rules.push(open);
+        open = null;
+      } else {
+        at.pop();
+      }
+      buffer = "";
+    } else if (char === ";" && open === null) {
+      // A statement at-rule such as `@import`, which has no block to open.
+      buffer = "";
+    } else {
+      buffer += char;
+    }
+  }
+  return rules;
+}
+
+const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+const rules = parse(css);
+const root = rules.find((rule) => rule.at.length === 0 && rule.selector === ":root");
+
+/**
+ * Every token spec #302 names, which later modules read by name. The literals at the end
+ * are the cards', banners' and comet's colours, given names so no hex lives outside `:root`.
+ */
+const TOKENS = [
+  // Colour: one job each.
+  "--turn",
+  "--main",
+  "--main-ink",
+  "--chosen",
+  "--ink",
+  "--ink-dim",
+  "--muted",
+  "--focus",
+  "--danger",
+  "--news",
+  "--away",
+  "--milestone",
+  "--info",
+  "--card",
+  "--felt",
+  "--felt-dark",
+  "--announce-yaniv",
+  "--announce-assaf",
+  "--suit-red",
+  "--suit-black",
+  "--joker",
+  "--card-back",
+  "--card-back-stripe",
+  "--announce-shade",
+  "--comet",
+  "--comet-glow",
+  // Surfaces.
+  "--slate",
+  "--raised",
+  "--edge",
+  "--slate-shadow",
+  "--raised-shadow",
+  "--well",
+  "--well-shadow",
+  "--scrim",
+  // Type.
+  "--font-display",
+  "--font-body",
+  "--text-display",
+  "--text-code",
+  "--text-title",
+  "--text-body",
+  "--text-small",
+  "--text-label",
+  // Shape and size.
+  "--radius-card",
+  "--radius-control",
+  "--radius-dialog",
+  "--radius-round",
+  "--control-h",
+  "--segment-h",
+  "--tap",
+  "--plate-w",
+  "--plate-h",
+];
+
+describe("the stylesheet parser", () => {
+  it("names a keyframe step and a media rule by the at-rule they sit in", () => {
+    const parsed = parse(`
+      /* a comment { with braces } */
+      @import url("x.css");
+      .a { color: red; }
+      @media (min-width: 40rem) { .b { margin: 0; } }
+      @keyframes slap-pulse { 50% { opacity: 0.5; } }
+    `);
+
+    assert.deepEqual(parsed.map(where), [
+      ".a",
+      "@media (min-width: 40rem) .b",
+      "@keyframes slap-pulse 50%",
+    ]);
+    assert.deepEqual(parsed[2]?.declarations, [{ property: "opacity", value: "0.5" }]);
+  });
+});
+
+describe("styles.css", () => {
+  it("defines every role token on the first :root block", () => {
+    assert.ok(root, "styles.css has no top-level :root block");
+    const defined = new Set(root.declarations.map((declaration) => declaration.property));
+    const missing = TOKENS.filter((token) => !defined.has(token));
+
+    assert.deepEqual(missing, [], `:root is missing ${missing.join(", ")}`);
+  });
+});
