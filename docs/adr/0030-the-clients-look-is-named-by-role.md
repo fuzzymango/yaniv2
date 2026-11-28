@@ -14,7 +14,9 @@ named for the job it does, and a literal value lives nowhere else in `client/src
 `client/test/styles.test.ts` checks it.
 
 - **One meaning per colour.** Yellow is the turn (`--turn`), the main button (`--main`) and the
-  chosen option (`--chosen`). It is never focus: the keyboard ring is ink (`--focus`). Red is a
+  chosen option (`--chosen`). It is never focus: the keyboard ring is ink (`--focus`), 2px with a
+  2px offset, set once on `:focus-visible` for every control (inset on the lobby's Remove, which
+  sits flush against a scroll edge). Red is a
   refusal or a knock-out (`--danger`), green good news (`--news`), orange a dropped connection
   (`--away`), blue a milestone (`--milestone`). Grey ink (`--ink-dim`) is every neutral label,
   hint, badge and icon.

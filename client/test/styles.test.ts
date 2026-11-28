@@ -166,4 +166,28 @@ describe("styles.css", () => {
 
     assert.deepEqual(missing, [], `:root is missing ${missing.join(", ")}`);
   });
+
+  it("draws every keyboard focus ring in --focus", () => {
+    const yellow = rules
+      .filter((rule) => rule.selector.includes(":focus-visible"))
+      .filter((rule) =>
+        rule.declarations.some(
+          (declaration) =>
+            declaration.property === "outline" && !declaration.value.includes("var(--focus)"),
+        ),
+      )
+      .map(where);
+
+    assert.deepEqual(yellow, [], `focus rings not in --focus: ${yellow.join(", ")}`);
+  });
+
+  it("gives a control with no ring of its own the ink ring, not the browser's", () => {
+    const baseline = rules.find((rule) => rule.at.length === 0 && rule.selector === ":focus-visible");
+
+    assert.ok(baseline, "styles.css has no top-level :focus-visible rule");
+    assert.deepEqual(baseline.declarations, [
+      { property: "outline", value: "2px solid var(--focus)" },
+      { property: "outline-offset", value: "2px" },
+    ]);
+  });
 });
