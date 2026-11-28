@@ -2,91 +2,70 @@
  * Mobile-first: every rule here is written for a phone held in one hand, and the few
  * media queries widen it for a desktop rather than the other way round. Nothing scales
  * a phone screen across a monitor — the layout is capped and centred instead.
- *
- * No image files and no icon fonts. Cards are drawn in CSS. Icons are inline SVG in
- * `currentColor`, written as components, so an icon takes its colour from the text around
- * it and needs no file and no font.
  */
 
 :root {
-  /*
-   * Colour: one job each (#292, docs/adr/0030). Roles that share a value are still separate
-   * tokens, so one can be tuned without moving the others.
-   */
-  --turn: #fde047;        /* whose turn it is, and the milestone glow */
-  --main: #fde047;        /* the main button: "act here" */
-  --main-ink: #1c1917;    /* text on --main */
-  --chosen: #fde047;      /* the chosen option in a segmented control, the chosen card */
-  --ink: #f8fafc;         /* text and icons on the felt */
-  --ink-dim: #cbd5e1;     /* grey ink: labels, hints, every neutral badge and icon */
-  --muted: #94a3b8;       /* units (pts), placeholders, open seats */
-  --focus: var(--ink);    /* the keyboard focus ring, which is never a yellow role */
-  --danger: #fca5a5;      /* a refusal, a seat the round just knocked out, a destructive button */
-  /*
-   * A connection that dropped (spec #293): the nameplate's Away badge and the lobby's away
-   * chip. Orange rather than a yellow, so yellow means only "your turn" and a selection.
-   */
+  --turn: #fde047;
+  --main: #fde047;
+  --main-ink: #1c1917;
+  --chosen: #fde047;
+  --ink: #f8fafc;
+  --ink-dim: #cbd5e1;
+  --muted: #94a3b8;
+  --focus: var(--ink);
+  --danger: #fca5a5;
   --away: #fdba74;
-  --news: #86efac;        /* good news: a toast the player is glad of */
+  --news: #86efac;
   --surface: rgb(0 0 0 / 25%);
   /* A total a milestone cut (docs/rules.md §7): the scorecard's cell and a count draining. */
   --milestone: #93c5fd;
-  --info: #94a3b8;        /* neutral toasts: news the player didn't cause. Shares --muted's value, its own role */
-  --card: #fdfdfb;        /* the cards, and nothing else */
-  --felt: #14532d;        /* the table, lit from the top */
-  --felt-dark: #0b3018;   /* the table's edge, where the light falls off */
+  --info: #94a3b8;
+  --card: #fdfdfb;
+  --felt: #14532d;
+  --felt-dark: #0b3018;
 
-  /* The cards' own colours, named so that no hex lives outside :root. */
-  --suit-red: #b91c1c;    /* hearts and diamonds */
-  --suit-black: #1c1917;  /* clubs and spades. Shares --main-ink's value, its own role */
-  --joker: #7c3aed;       /* the joker's star */
-  --card-back: #1e3a8a;   /* a face-down card */
-  --card-back-stripe: #1e40af; /* the stripes across a face-down card */
+  --suit-red: #b91c1c;
+  --suit-black: #1c1917;
+  --joker: #7c3aed;
+  --card-back: #1e3a8a;
+  --card-back-stripe: #1e40af;
 
-  /*
-   * The call banner's two colors, scoped to themselves rather than aliasing `--turn`/
-   * `--danger` directly — those two are shared by outlines, the turn indicator and the
-   * scorecard, and tuning the banner alone must not tune all of those along with it.
-   * Default to the same colors those use today, so this split is a no-op on its own.
-   */
   --announce-yaniv: #ffda1f;
   --announce-assaf: #ff2626;
-  --announce-shade: #000; /* the dark the banner's stroke is mixed from */
-  --comet: #fff;          /* the head of the comet a milestone sends round a nameplate */
-  --comet-glow: #e0f2fe;  /* the comet's halo */
+  --announce-shade: #000;
+  --comet: #fff;
+  --comet-glow: #e0f2fe;
 
-  /* Surfaces: what a panel is cut from. */
-  --slate: linear-gradient(#1b3d29, #0e2818);  /* nameplates, lobby seats, panels, plain and icon buttons */
-  --raised: linear-gradient(#24503a, #133523); /* dialogs and toasts, above everything else */
-  --edge: rgb(255 255 255 / 9%);               /* the 1px border on Slate and Raised */
-  --slate-shadow: 0 2px 4px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 5%); /* Slate's lift */
-  /* The plate of a seat the match has gone on without (#144): Slate at 40%, the felt showing through. */
+  --slate-top: #1b3d29;
+  --slate-bottom: #0e2818;
+  --slate: linear-gradient(var(--slate-top), var(--slate-bottom));
+  --raised: linear-gradient(#24503a, #133523);
+  --edge: rgb(255 255 255 / 9%);
+  --slate-shadow: 0 2px 4px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 5%);
   --slate-out: linear-gradient(
-    color-mix(in srgb, #1b3d29 40%, transparent),
-    color-mix(in srgb, #0e2818 40%, transparent)
+    color-mix(in srgb, var(--slate-top) 40%, transparent),
+    color-mix(in srgb, var(--slate-bottom) 40%, transparent)
   );
-  --raised-shadow: 0 8px 24px rgb(0 0 0 / 45%); /* Raised's lift */
-  --well: rgb(0 0 0 / 30%);                    /* text fields, segmented-control tracks, the code slots */
-  --well-shadow: inset 0 2px 3px rgb(0 0 0 / 25%); /* a well's depth */
-  --scrim: rgb(0 0 0 / 55%);                   /* the shade behind a dialog */
+  --raised-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  --well: rgb(0 0 0 / 30%);
+  --well-shadow: inset 0 2px 3px rgb(0 0 0 / 25%);
+  --scrim: rgb(0 0 0 / 55%);
 
-  /* Type: six roles. Rubik only where a role names it; everything else is system type. */
-  --font-display: "Rubik Variable", system-ui, sans-serif; /* Display, Code and Title */
-  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif; /* Body, Small and Label */
-  --text-display: 3.5rem;   /* 56 / 800, the title only */
-  --text-code: 2.75rem;     /* 44 / 800, tracking 0.16em, tabular */
-  --text-title: 1.25rem;    /* 20 / 700 */
-  --text-body: 1rem;        /* 16 / 400, buttons 700 */
-  --text-small: 0.875rem;   /* 14 / 400 */
-  --text-label: 0.75rem;    /* 12 / 600, caps, tracking 0.08em */
+  --font-display: "Rubik Variable", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-display: 3.5rem;
+  --text-code: 2.75rem;
+  --text-title: 1.25rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
 
-  /* Shape and size: four radii, by what they round. */
-  --radius-card: 6px;       /* a card, a card back, a mini card */
-  --radius-control: 10px;   /* controls, tiles, panels, chips, the banner */
-  --radius-dialog: 18px;    /* a dialog's panel */
-  --radius-round: 999px;    /* a circle, or a pill */
-  --control-h: 3rem;        /* 48: buttons and fields */
-  --segment-h: 2.5rem;      /* 40: a segmented control's track */
+  --radius-card: 6px;
+  --radius-control: 10px;
+  --radius-dialog: 18px;
+  --radius-round: 999px;
+  --control-h: 3rem;
+  --segment-h: 2.5rem;
 
   /* The smallest comfortable tap target, used for every control. */
   --tap: 3.75rem;
@@ -100,10 +79,6 @@
   --mini-w: min(4.0rem, 9vw);  /* scales bigger on larger screens */
 
   /*
-   * An opponent's nameplate (spec #293): one fixed box at every seat, whatever is in it, so
-   * no seat changes size while a round is played. The milestone ring traces its corner
-   * (`CORNER` in `MilestoneRing.tsx`, which must match `--radius-control`).
-   *
    * 120px wide rather than the design's 128: at 375×667 with six seats, a side seat whose
    * hand is empty (out, or left) shrinks and its column re-centres, and a 128px plate there
    * overlapped the top seat's by 8px and slid under the Yaniv call. 120 clears both (#297).
@@ -120,11 +95,6 @@
   box-sizing: border-box;
 }
 
-/*
- * The keyboard ring, for every control that draws none of its own — without it a plain
- * `.button` shows the browser's blue. A control with its own ring still sets it, so the ring
- * wins over a rule of the same weight that outlines the control for another reason.
- */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -270,11 +240,6 @@ body {
   font-size: 1rem;
 }
 
-.field__input:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .field__input--code {
   font-size: 1.5rem;
   letter-spacing: 0.35em;
@@ -377,11 +342,6 @@ body {
   color: var(--ink-dim);
   font-size: 1.1rem;
   cursor: pointer;
-}
-
-.toast__dismiss:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 /* In from above, and only in: ✕ takes a toast away at once. */
@@ -554,10 +514,6 @@ body {
   --tap-compact: 2.75rem;
 }
 
-/*
- * Still the loudest thing on the screen, but no taller than its glyphs: the lobby has a full
- * table and all four settings to fit under it (#263).
- */
 .lobby .code__value {
   line-height: 1;
 }
@@ -722,7 +678,6 @@ body {
   cursor: pointer;
 }
 
-/* Inset: the button sits flush against `.lobby__body`'s scroll edge, which clips a ring outside it. */
 .seat__remove:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
@@ -872,11 +827,6 @@ body {
 .chip:disabled {
   opacity: 0.5;
   cursor: default;
-}
-
-.chip:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 /*
@@ -1049,11 +999,6 @@ body {
   font-weight: 400;
 }
 
-/*
- * A call as the banner will shout it, in the banner's own two colours rather than the
- * table's yellow — the same variables, so tuning the banner tunes this with it. Weighted and
- * spaced like the banner, at a size a panel row can hold.
- */
 .profile__call {
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1097,11 +1042,6 @@ body {
   /* Dim, because it is not part of the game — it is there to be found, not noticed. */
   color: var(--ink-dim);
   cursor: pointer;
-}
-
-.topbar__button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .topbar__icon {
@@ -1549,11 +1489,6 @@ body {
  * answered it (issue #156), or the seat's custom call for either (issue #238). No name and no
  * number — position is what says who, which is the whole reason this sits in a seat's box
  * rather than in the middle of the felt.
- *
- * Color is deliberately not set here: `.announce--yaniv` and `.announce--assaf` (below) each
- * set their own, off `--announce-yaniv`/`--announce-assaf` rather than off this shared rule,
- * so the two can be tuned independently of one another and of everything else `--turn`/
- * `--danger` touch.
  *
  * **Sized off the viewport and not off `--card-w`**, which is the one thing the two parents
  * must not be allowed to supply: the seat band and the viewer's own hand row set that
@@ -2198,11 +2133,6 @@ body {
   color: var(--ink);
 }
 
-.you__card:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .you__card .topbar__icon {
   width: 1.15rem;
   height: 1.15rem;
@@ -2279,12 +2209,6 @@ body {
  * legend, the card being a sheet of paper rather than a report. Yellow called the Yaniv, red
  * took it off them, blue is a total a milestone cut (docs/rules.md §7). Which of them a
  * cell wears where two apply is `scorecard.ts`'s, not this stylesheet's.
- *
- * The call is the `--turn` yellow the table itself uses for a call that stood, and not a green
- * of its own (issue #156): **yellow is the call and red is the Assaf, everywhere**, so the
- * banner over a seat, the line above the felt and this cell are visibly one fact. The
- * milestone blue is untouched — it answers a different question and has to stay tellable
- * apart from the two the call uses.
  */
 .scorecard__cell--yaniv {
   color: var(--turn);
@@ -2361,11 +2285,6 @@ body {
   cursor: default;
 }
 
-.pick:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .pick--deck {
   display: flex;
   flex-direction: column;
@@ -2382,9 +2301,6 @@ body {
 /*
  * A live draw target. The ring appears the moment the selection becomes a legal discard
  * and is the whole of the invitation to commit — there is no button.
- *
- * Pointedly not a yellow: yellow means "chosen" on this screen, and a draw target is
- * never chosen. It is where the choice gets played.
  */
 .felt .pick:enabled .card {
   box-shadow: 0 0 0 2px var(--ink), 0 1px 3px rgb(0 0 0 / 45%);
@@ -2393,12 +2309,6 @@ body {
 /*
  * The pile while a slapdown window is open: one control over all of it, in place of the
  * row of draw targets, because there is only one card a tap could be about.
- *
- * It flashes rather than sitting still, and that is the point — the window belongs to a
- * player whose turn has already passed, so nothing else on the screen is asking them for
- * anything, and a static ring is exactly what a player watching somebody else's move
- * does not look at. It flashes `--main`, the main button's "act here", because that is
- * what it is: the one card a tap would put down, and only for as long as the window lasts.
  */
 .slapdown {
   display: flex;
@@ -2414,11 +2324,6 @@ body {
 
 .slapdown:enabled {
   animation: slapdown-flash 900ms ease-in-out infinite;
-}
-
-.slapdown:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 @keyframes slapdown-flash {
@@ -2546,11 +2451,6 @@ body {
   background: rgb(255 255 255 / 6%);
 }
 
-/*
- * A slapdown, told apart from a turn at a glance (docs/rules.md §9): the `--turn` yellow the
- * turn line already uses for the window itself, so the row and the moment it records are the same
- * colour. Marked as well as coloured — colour alone would be the only thing saying it.
- */
 .history__move--slap {
   border-left-color: var(--turn);
   background: color-mix(in srgb, var(--turn) 12%, transparent);
@@ -2704,7 +2604,7 @@ body {
 /* Chosen, and not yet sent anywhere. */
 .pick--chosen {
   transform: translateY(-0.5rem);
-  outline: 5px solid var(--chosen);
+  box-shadow: 0 0 0 5px var(--chosen);
 }
 
 /*
@@ -2738,10 +2638,6 @@ body {
  * How the round ended, said in the same line and the same place (issue #78) — a heading of
  * its own above the seats would push every one of them down the page at the one moment they
  * must not move.
- *
- * A call that stood wears the `--turn` yellow the call itself did; one that was Assafed wears the
- * danger colour, because the caller took 30 for it and the colour is the first thing that
- * says so (docs/rules.md §6).
  */
 .turn--stood {
   color: var(--turn);
@@ -2765,12 +2661,6 @@ body {
   text-transform: uppercase;
 }
 
-/*
- * Live. Loud on purpose: reaching seven or less is the thing the whole hand is played
- * towards, and a player who cannot see that they have got there has lost the round they
- * won. The yellow means "chosen and not yet sent" on the cards below, which is near enough
- * to what this is.
- */
 .call--live {
   border-color: transparent;
   background: var(--main);
@@ -2908,10 +2798,6 @@ body {
   min-width: 0;
 }
 
-/*
- * The winner, marked the way the turn is marked on the table — an inset ring rather than a
- * fill, so a row stays readable and the yellow keeps meaning "this one".
- */
 .standing--winner {
   box-shadow: inset 0 0 0 1px var(--main);
   color: var(--main);

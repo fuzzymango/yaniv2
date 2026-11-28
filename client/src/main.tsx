@@ -15,7 +15,6 @@ import { App } from "./App.tsx";
 import { googleSignIn } from "./google.ts";
 import { createSession } from "./session.ts";
 import { accountStore, seatStore } from "./tokens.ts";
-// Rubik's @font-face rules, bundled and served from our own origin (docs/adr/0030).
 import "@fontsource-variable/rubik";
 import "./styles.css";
 

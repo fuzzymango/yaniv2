@@ -1,16 +1,7 @@
-/**
- * The stylesheet guard (spec #302): the rules about where a value may live in `styles.css`,
- * checked mechanically so a later change can't quietly break one.
- *
- * Components are not tested here, and the stylesheet has no test of its own otherwise, so
- * this reads the CSS as text. It parses it itself rather than taking a dependency: one
- * stylesheet, written by us, with no nesting, needs only comments stripped and braces
- * walked. Every failure names the selectors at fault, so a message alone says what to fix.
- */
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { RING_CORNER } from "../src/milestone.ts";
 
 interface Declaration {
   property: string;
@@ -18,14 +9,11 @@ interface Declaration {
 }
 
 interface Rule {
-  /** The at-rules this rule sits inside, outermost first: `@media (…)`, `@keyframes x`. */
   at: string[];
-  /** The selector, or a keyframe step such as `50%`. */
   selector: string;
   declarations: Declaration[];
 }
 
-/** Where a rule is, the way a failure names it: `@keyframes slap-pulse 50%`, `.chip`. */
 function where(rule: Rule): string {
   return [...rule.at, rule.selector].join(" ");
 }
@@ -64,7 +52,6 @@ function parse(css: string): Rule[] {
       }
       buffer = "";
     } else if (char === ";" && open === null) {
-      // A statement at-rule such as `@import`, which has no block to open.
       buffer = "";
     } else {
       buffer += char;
@@ -77,12 +64,7 @@ const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const rules = parse(css);
 const root = rules.find((rule) => rule.at.length === 0 && rule.selector === ":root");
 
-/**
- * Every token spec #302 names, which later modules read by name. The literals at the end
- * are the cards', banners' and comet's colours, given names so no hex lives outside `:root`.
- */
 const TOKENS = [
-  // Colour: one job each.
   "--turn",
   "--main",
   "--main-ink",
@@ -109,7 +91,6 @@ const TOKENS = [
   "--announce-shade",
   "--comet",
   "--comet-glow",
-  // Surfaces.
   "--slate",
   "--raised",
   "--edge",
@@ -118,7 +99,6 @@ const TOKENS = [
   "--well",
   "--well-shadow",
   "--scrim",
-  // Type.
   "--font-display",
   "--font-body",
   "--text-display",
@@ -127,7 +107,6 @@ const TOKENS = [
   "--text-body",
   "--text-small",
   "--text-label",
-  // Shape and size.
   "--radius-card",
   "--radius-control",
   "--radius-dialog",
@@ -139,10 +118,6 @@ const TOKENS = [
   "--plate-h",
 ];
 
-/**
- * The elements that exist in exactly one type role today, and what that role sets. Every other
- * `font-size` migrates with the module that owns its screen, which adds its rows here.
- */
 const TYPE_ROLES: Record<string, Record<string, string>> = {
   body: { "font-family": "var(--font-body)", "font-size": "var(--text-body)" },
   ".menu__title": {
@@ -290,6 +265,12 @@ describe("styles.css", () => {
       .map(where);
 
     assert.deepEqual(resized, [], `type roles overridden by ${resized.join(", ")}`);
+  });
+
+  it("rounds the milestone ring with the nameplate's own corner", () => {
+    const radius = root?.declarations.find((declaration) => declaration.property === "--radius-control");
+
+    assert.equal(radius?.value, `${RING_CORNER}px`);
   });
 
   it("gives a control with no ring of its own the ink ring, not the browser's", () => {
