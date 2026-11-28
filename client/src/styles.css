@@ -21,11 +21,10 @@
   --ink-dim: #cbd5e1;     /* grey ink: labels, hints, every neutral badge and icon */
   --muted: #94a3b8;       /* units (pts), placeholders, open seats */
   --focus: var(--ink);    /* the keyboard focus ring, which is never a yellow role */
-  --accent: #fde047;
   --danger: #fca5a5;      /* a refusal, a seat the round just knocked out, a destructive button */
   /*
    * A connection that dropped (spec #293): the nameplate's Away badge and the lobby's away
-   * chip. Orange rather than `--accent`, so yellow means only "your turn" and a selection.
+   * chip. Orange rather than a yellow, so yellow means only "your turn" and a selection.
    */
   --away: #fdba74;
   --news: #86efac;        /* good news: a toast the player is glad of */
@@ -45,7 +44,7 @@
   --card-back-stripe: #1e40af; /* the stripes across a face-down card */
 
   /*
-   * The call banner's two colors, scoped to themselves rather than aliasing `--accent`/
+   * The call banner's two colors, scoped to themselves rather than aliasing `--turn`/
    * `--danger` directly — those two are shared by outlines, the turn indicator and the
    * scorecard, and tuning the banner alone must not tune all of those along with it.
    * Default to the same colors those use today, so this split is a no-op on its own.
@@ -61,6 +60,11 @@
   --raised: linear-gradient(#24503a, #133523); /* dialogs and toasts, above everything else */
   --edge: rgb(255 255 255 / 9%);               /* the 1px border on Slate and Raised */
   --slate-shadow: 0 2px 4px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 5%); /* Slate's lift */
+  /* The plate of a seat the match has gone on without (#144): Slate at 40%, the felt showing through. */
+  --slate-out: linear-gradient(
+    color-mix(in srgb, #1b3d29 40%, transparent),
+    color-mix(in srgb, #0e2818 40%, transparent)
+  );
   --raised-shadow: 0 8px 24px rgb(0 0 0 / 45%); /* Raised's lift */
   --well: rgb(0 0 0 / 30%);                    /* text fields, segmented-control tracks, the code slots */
   --well-shadow: inset 0 2px 3px rgb(0 0 0 / 25%); /* a well's depth */
@@ -107,9 +111,6 @@
   --plate-w: 120px;
   --plate-h: 52px;
   --plate-radius: 10px;
-  --plate-top: #1b3d29;
-  --plate-bottom: #0e2818;
-  --plate-shadow: 0 2px 4px rgb(0 0 0 / 40%);
 
 
   color-scheme: dark;
@@ -295,8 +296,8 @@ body {
 
 .button--primary {
   border-color: transparent;
-  background: var(--accent);
-  color: #1c1917;
+  background: var(--main);
+  color: var(--main-ink);
 }
 
 .notice {
@@ -456,7 +457,7 @@ body {
   width: 2.25rem;
   height: 2.25rem;
   border: 3px solid rgb(255 255 255 / 20%);
-  border-top-color: var(--accent);
+  border-top-color: var(--ink-dim);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }
@@ -877,8 +878,8 @@ body {
  */
 .chip--on {
   border-color: transparent;
-  background: var(--accent);
-  color: #1c1917;
+  background: var(--chosen);
+  color: var(--main-ink);
 }
 
 /* Typed rather than chosen, so it is a field like the name and the code are. */
@@ -1043,7 +1044,7 @@ body {
 
 /*
  * A call as the banner will shout it, in the banner's own two colours rather than the
- * accent's — the same variables, so tuning the banner tunes this with it. Weighted and
+ * table's yellow — the same variables, so tuning the banner tunes this with it. Weighted and
  * spaced like the banner, at a size a panel row can hold.
  */
 .profile__call {
@@ -1192,7 +1193,7 @@ body {
   width: var(--card-w);
   aspect-ratio: 5 / 7;
   border-radius: 0.375rem;
-  background: #fdfdfb;
+  background: var(--card);
   box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
   font-weight: 700;
   line-height: 1;
@@ -1207,21 +1208,21 @@ body {
 }
 
 .card--red {
-  color: #b91c1c;
+  color: var(--suit-red);
 }
 
 .card--black {
-  color: #1c1917;
+  color: var(--suit-black);
 }
 
 /* A joker is neither red nor black, and reads as neither. */
 .card--joker {
-  color: #7c3aed;
+  color: var(--joker);
 }
 
 .card--back {
-  border: 2px solid #fdfdfb;
-  background: repeating-linear-gradient(45deg, #1e3a8a 0 6px, #1e40af 6px 12px);
+  border: 2px solid var(--card);
+  background: repeating-linear-gradient(45deg, var(--card-back) 0 6px, var(--card-back-stripe) 6px 12px);
 }
 
 /*
@@ -1481,9 +1482,9 @@ body {
  */
 .table-seat--turn .table-seat__label {
   box-shadow:
-    0 0 0 2px var(--accent),
-    0 0 8px 1px rgb(253 224 71 / 55%),
-    var(--plate-shadow);
+    0 0 0 2px var(--turn),
+    0 0 8px 1px color-mix(in srgb, var(--turn) 55%, transparent),
+    var(--slate-shadow);
 }
 
 /*
@@ -1495,8 +1496,8 @@ body {
 .table-seat--went-out .table-seat__label {
   box-shadow:
     0 0 0 2px var(--danger),
-    0 0 8px 1px rgb(252 165 165 / 55%),
-    var(--plate-shadow);
+    0 0 8px 1px color-mix(in srgb, var(--danger) 55%, transparent),
+    var(--slate-shadow);
 }
 
 /*
@@ -1519,10 +1520,7 @@ body {
 }
 
 .table-seat--out .table-seat__label {
-  background: linear-gradient(
-    color-mix(in srgb, var(--plate-top) 40%, transparent),
-    color-mix(in srgb, var(--plate-bottom) 40%, transparent)
-  );
+  background: var(--slate-out);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 4%);
 }
 
@@ -1546,7 +1544,7 @@ body {
  *
  * Color is deliberately not set here: `.announce--yaniv` and `.announce--assaf` (below) each
  * set their own, off `--announce-yaniv`/`--announce-assaf` rather than off this shared rule,
- * so the two can be tuned independently of one another and of everything else `--accent`/
+ * so the two can be tuned independently of one another and of everything else `--turn`/
  * `--danger` touch.
  *
  * **Sized off the viewport and not off `--card-w`**, which is the one thing the two parents
@@ -1607,7 +1605,7 @@ body {
   overflow-wrap: anywhere;
   text-wrap: balance;
   pointer-events: none;
-  -webkit-text-stroke: 0.16em color-mix(in oklab, currentColor 70%, #000);
+  -webkit-text-stroke: 0.16em color-mix(in oklab, currentColor 70%, var(--announce-shade));
   paint-order: stroke fill;
 }
 
@@ -1852,11 +1850,8 @@ body {
   height: var(--plate-h);
   padding: 0 10px;
   border-radius: var(--plate-radius);
-  background: linear-gradient(var(--plate-top), var(--plate-bottom));
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 9%),
-    inset 0 1px 0 rgb(255 255 255 / 7%),
-    var(--plate-shadow);
+  background: var(--slate);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--slate-shadow);
   color: var(--ink);
 }
 
@@ -2017,7 +2012,7 @@ body {
 
 /* Whose turn it is, for the viewer's own row — the same ring an opponent's label wears. */
 .you--turn {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 1px var(--turn);
 }
 
 /*
@@ -2115,10 +2110,10 @@ body {
 
 /* The head: white-hot, wider than the trail and glowing harder than anything behind it. */
 .milestone-ring__head {
-  stroke: #fff;
+  stroke: var(--comet);
   stroke-width: 4.5px;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #e0f2fe)
+  filter: drop-shadow(0 0 2px var(--comet)) drop-shadow(0 0 6px var(--comet-glow))
     drop-shadow(0 0 12px var(--milestone));
 }
 
@@ -2277,14 +2272,14 @@ body {
  * took it off them, blue is a total a milestone cut (docs/rules.md §7). Which of them a
  * cell wears where two apply is `scorecard.ts`'s, not this stylesheet's.
  *
- * The call is the accent yellow the table itself uses for a call that stood, and not a green
+ * The call is the `--turn` yellow the table itself uses for a call that stood, and not a green
  * of its own (issue #156): **yellow is the call and red is the Assaf, everywhere**, so the
  * banner over a seat, the line above the felt and this cell are visibly one fact. The
  * milestone blue is untouched — it answers a different question and has to stay tellable
  * apart from the two the call uses.
  */
 .scorecard__cell--yaniv {
-  color: var(--accent);
+  color: var(--turn);
   font-weight: 700;
 }
 
@@ -2380,7 +2375,7 @@ body {
  * A live draw target. The ring appears the moment the selection becomes a legal discard
  * and is the whole of the invitation to commit — there is no button.
  *
- * Pointedly not the accent: yellow means "chosen" on this screen, and a draw target is
+ * Pointedly not a yellow: yellow means "chosen" on this screen, and a draw target is
  * never chosen. It is where the choice gets played.
  */
 .felt .pick:enabled .card {
@@ -2394,8 +2389,8 @@ body {
  * It flashes rather than sitting still, and that is the point — the window belongs to a
  * player whose turn has already passed, so nothing else on the screen is asking them for
  * anything, and a static ring is exactly what a player watching somebody else's move
- * does not look at. The accent it flashes is the same yellow that means "chosen and not
- * yet sent" on the hand, which is near enough to what this is: a card on its way down.
+ * does not look at. It flashes `--main`, the main button's "act here", because that is
+ * what it is: the one card a tap would put down, and only for as long as the window lasts.
  */
 .slapdown {
   display: flex;
@@ -2420,7 +2415,7 @@ body {
 
 @keyframes slapdown-flash {
   50% {
-    box-shadow: 0 0 0 3px var(--accent);
+    box-shadow: 0 0 0 3px var(--main);
   }
 }
 
@@ -2431,7 +2426,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .slapdown:enabled {
     animation: none;
-    box-shadow: 0 0 0 3px var(--accent);
+    box-shadow: 0 0 0 3px var(--main);
   }
 }
 
@@ -2544,13 +2539,13 @@ body {
 }
 
 /*
- * A slapdown, told apart from a turn at a glance (docs/rules.md §9): the accent this client
- * already uses for the window itself, so the row and the moment it records are the same
+ * A slapdown, told apart from a turn at a glance (docs/rules.md §9): the `--turn` yellow the
+ * turn line already uses for the window itself, so the row and the moment it records are the same
  * colour. Marked as well as coloured — colour alone would be the only thing saying it.
  */
 .history__move--slap {
-  border-left-color: var(--accent);
-  background: rgb(253 224 71 / 12%);
+  border-left-color: var(--turn);
+  background: color-mix(in srgb, var(--turn) 12%, transparent);
 }
 
 .history__who {
@@ -2574,7 +2569,7 @@ body {
 
 .history__slap {
   padding: 0 0.15rem;
-  color: var(--accent);
+  color: var(--turn);
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2701,7 +2696,7 @@ body {
 /* Chosen, and not yet sent anywhere. */
 .pick--chosen {
   transform: translateY(-0.5rem);
-  outline: 5px solid var(--accent);
+  outline: 5px solid var(--chosen);
 }
 
 /*
@@ -2727,7 +2722,7 @@ body {
  */
 .turn--yours,
 .turn--slap {
-  color: var(--accent);
+  color: var(--turn);
   font-weight: 700;
 }
 
@@ -2736,12 +2731,12 @@ body {
  * its own above the seats would push every one of them down the page at the one moment they
  * must not move.
  *
- * A call that stood wears the accent the call itself did; one that was Assafed wears the
+ * A call that stood wears the `--turn` yellow the call itself did; one that was Assafed wears the
  * danger colour, because the caller took 30 for it and the colour is the first thing that
  * says so (docs/rules.md §6).
  */
 .turn--stood {
-  color: var(--accent);
+  color: var(--turn);
   font-weight: 700;
 }
 
@@ -2765,13 +2760,13 @@ body {
 /*
  * Live. Loud on purpose: reaching seven or less is the thing the whole hand is played
  * towards, and a player who cannot see that they have got there has lost the round they
- * won. The accent means "chosen and not yet sent" on the cards below, which is near enough
+ * won. The yellow means "chosen and not yet sent" on the cards below, which is near enough
  * to what this is.
  */
 .call--live {
   border-color: transparent;
-  background: var(--accent);
-  color: #1c1917;
+  background: var(--main);
+  color: var(--main-ink);
   animation: call-in 200ms ease-out;
 }
 
@@ -2907,11 +2902,11 @@ body {
 
 /*
  * The winner, marked the way the turn is marked on the table — an inset ring rather than a
- * fill, so a row stays readable and the accent keeps meaning "this one".
+ * fill, so a row stays readable and the yellow keeps meaning "this one".
  */
 .standing--winner {
-  box-shadow: inset 0 0 0 1px var(--accent);
-  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--main);
+  color: var(--main);
 }
 
 /*

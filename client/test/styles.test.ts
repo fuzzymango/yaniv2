@@ -167,6 +167,30 @@ describe("styles.css", () => {
     assert.deepEqual(missing, [], `:root is missing ${missing.join(", ")}`);
   });
 
+  it("names every yellow by its role, never --accent", () => {
+    const accent = rules
+      .filter((rule) =>
+        rule.declarations.some(
+          (declaration) =>
+            declaration.property.includes("--accent") || declaration.value.includes("--accent"),
+        ),
+      )
+      .map(where);
+
+    assert.deepEqual(accent, [], `--accent is still used by ${accent.join(", ")}`);
+  });
+
+  it("keeps every hex colour literal inside :root", () => {
+    const literal = rules
+      .filter((rule) => rule !== root)
+      .filter((rule) =>
+        rule.declarations.some((declaration) => /#[0-9a-f]{3,8}\b/i.test(declaration.value)),
+      )
+      .map(where);
+
+    assert.deepEqual(literal, [], `hex colours outside :root: ${literal.join(", ")}`);
+  });
+
   it("draws every keyboard focus ring in --focus", () => {
     const yellow = rules
       .filter((rule) => rule.selector.includes(":focus-visible"))
