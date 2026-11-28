@@ -66,7 +66,7 @@ export function MilestoneRing({ elapsedMs, still }: { elapsedMs: number; still: 
             {...along(segment)}
             opacity={segment.opacity}
             style={{
-              stroke: `color-mix(in srgb, #fff ${segment.white * 100}%, var(--milestone))`,
+              stroke: `color-mix(in srgb, var(--comet) ${segment.white * 100}%, var(--milestone))`,
             }}
           />
         ))}
