@@ -205,6 +205,23 @@ describe("styles.css", () => {
     assert.deepEqual(yellow, [], `focus rings not in --focus: ${yellow.join(", ")}`);
   });
 
+  it("rounds every corner with one of the four radius tokens", () => {
+    const corner = /^(0|var\(--radius-(card|control|dialog|round)\))$/;
+    const literal = rules
+      .filter((rule) =>
+        rule.declarations.some(
+          (declaration) =>
+            !declaration.property.startsWith("--") &&
+            declaration.property.endsWith("radius") &&
+            declaration.value !== "inherit" &&
+            !declaration.value.split(/\s+/).every((part) => corner.test(part)),
+        ),
+      )
+      .map(where);
+
+    assert.deepEqual(literal, [], `radii not a radius token: ${literal.join(", ")}`);
+  });
+
   it("gives a control with no ring of its own the ink ring, not the browser's", () => {
     const baseline = rules.find((rule) => rule.at.length === 0 && rule.selector === ":focus-visible");
 

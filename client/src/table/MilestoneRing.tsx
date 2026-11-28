@@ -28,7 +28,7 @@ import type { RingStroke } from "../milestone.ts";
 import { ringFrame } from "../milestone.ts";
 import { MILESTONE_GLOW_MS } from "../timing.ts";
 
-/** The rect's corner: the nameplate's own (`--plate-radius`, spec #293), so the ring traces it. */
+/** The rect's corner: the nameplate's own (`--radius-control`, spec #302), so the ring traces it. */
 const CORNER = 10;
 
 /** One stroke of the ring, as a single dash along the namecard's perimeter. */
