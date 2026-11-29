@@ -151,7 +151,7 @@ export function MainMenu({
         )}
 
         <button
-          className="button button--primary"
+          className="button button--main"
           type="button"
           onClick={() => onCreate(name)}
           disabled={busy}

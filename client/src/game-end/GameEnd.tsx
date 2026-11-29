@@ -146,7 +146,7 @@ export function GameEnd({
         */}
         <div className="final__actions">
           <button
-            className="button button--primary"
+            className="button button--main"
             type="button"
             onClick={onPlayAgain}
             disabled={busy}

@@ -765,7 +765,7 @@ export function Table({
           </button>
         ) : dealOffered ? (
           <button
-            className="button button--primary deal"
+            className="button button--main deal"
             type="button"
             disabled={busy || dealHeld}
             onClick={onNextRound}

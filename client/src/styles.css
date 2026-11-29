@@ -244,28 +244,48 @@ body {
   text-transform: uppercase;
 }
 
+/*
+ * #292's four buttons. Plain is Slate, the surface every neutral control stands on; the
+ * variants change only its colours, so each is the same size as the plain one beside it.
+ */
 .button {
   min-height: var(--tap);
   padding: 0 1rem;
-  border: 1px solid rgb(255 255 255 / 35%);
+  border: 1px solid var(--edge);
   border-radius: var(--radius-control);
-  background: var(--surface);
-  color: inherit;
+  background: var(--slate);
+  box-shadow: var(--slate-shadow);
+  color: var(--ink);
   font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: 700;
   cursor: pointer;
 }
 
 .button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
-.button--primary {
+/* The one thing a screen is for: yellow, so a thumb finds it without reading. */
+.button--main {
   border-color: transparent;
   background: var(--main);
   color: var(--main-ink);
+}
+
+/* A way to say no, beside the button that says yes ("Not now"): there, but not on offer. */
+.button--quiet {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-dim);
+}
+
+/* An answer that costs the person tapping it something, such as Leave mid-match. */
+.button--destructive {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
 }
 
 .notice {

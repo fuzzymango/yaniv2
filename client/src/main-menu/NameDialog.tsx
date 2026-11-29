@@ -66,10 +66,10 @@ export function NameDialog({
         </label>
 
         <div className="modal__choice">
-          <button className="button" type="button" onClick={onDismiss} disabled={busy}>
+          <button className="button button--quiet" type="button" onClick={onDismiss} disabled={busy}>
             Not now
           </button>
-          <button className="button button--primary" type="submit" disabled={busy}>
+          <button className="button button--main" type="submit" disabled={busy}>
             Continue
           </button>
         </div>

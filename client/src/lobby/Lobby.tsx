@@ -195,7 +195,7 @@ export function Lobby({
         */}
         {isHost && (
           <button
-            className="button button--primary"
+            className="button button--main"
             type="button"
             onClick={onStart}
             disabled={busy}

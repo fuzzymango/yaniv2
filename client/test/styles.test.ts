@@ -281,6 +281,16 @@ function svgOutsideIcon(sources: ReadonlyMap<string, string>): string[] {
     .sort();
 }
 
+/**
+ * Where the button variant renamed to `.button--main` is still named: a rule of the sheet, or
+ * a component that still asks for it.
+ */
+function primaryButtonUses(sheet: Rule[], sources: ReadonlyMap<string, string>): string[] {
+  const rules = sheet.filter((rule) => rule.selector.includes(".button--primary")).map(where);
+  const files = [...sources].filter(([, text]) => text.includes("button--primary")).map(([path]) => path);
+  return [...rules, ...files.sort()];
+}
+
 /** Every `.tsx` under `client/src`, by its path from there, with `/` between folders. */
 function clientComponents(): Map<string, string> {
   const root = new URL("../src/", import.meta.url);
@@ -377,6 +387,12 @@ describe("client components", () => {
     const drawn = svgOutsideIcon(clientComponents());
     assert.deepEqual(drawn, [], `inline <svg outside Icon: ${drawn.join(", ")}`);
   });
+
+  it("ask for the main button as .button--main: .button--primary is named nowhere", () => {
+    const sheet = parse(readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"));
+    const left = primaryButtonUses(sheet, clientComponents());
+    assert.deepEqual(left, [], `.button--primary is still named by ${left.join(", ")}`);
+  });
 });
 
 describe("each rule, given a sheet that breaks it", () => {
@@ -467,5 +483,16 @@ describe("each rule, given a sheet that breaks it", () => {
       ]),
     );
     assert.deepEqual(drawn, ["table/LeaveTable.tsx"]);
+  });
+
+  it("names a rule and a component still asking for .button--primary, but not .button--main", () => {
+    const left = primaryButtonUses(
+      parse(`.button--main { color: var(--main-ink); } .lobby .button--primary:disabled { opacity: 0; }`),
+      new Map([
+        ["lobby/Lobby.tsx", `className="button button--primary"`],
+        ["game-end/GameEnd.tsx", `className="button button--main"`],
+      ]),
+    );
+    assert.deepEqual(left, [".lobby .button--primary:disabled", "lobby/Lobby.tsx"]);
   });
 });

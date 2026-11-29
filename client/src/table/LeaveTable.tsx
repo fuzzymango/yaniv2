@@ -69,9 +69,10 @@ export function LeaveTable({ busy, onExit }: LeaveTableProps) {
             </button>
             {/*
               The same button every other screen's way out is, word for word, because it is
-              the same action: all this adds is the question in front of it.
+              the same action: all this adds is the question in front of it, and the red
+              that says this one costs the match.
             */}
-            <WayOut busy={busy} onExit={onExit} />
+            <WayOut busy={busy} onExit={onExit} destructive />
           </div>
         </Modal>
       )}
