@@ -10,8 +10,12 @@ from `var(--accent)` which meaning a rule had in mind.
 The redesign in #292 gives every colour one meaning. Spec #302 lays the base it builds on.
 
 Decided: **every colour, surface, type size and radius the client draws is a token on `:root`,
-named for the job it does, and a literal value lives nowhere else in `client/src/styles.css`.**
-`client/test/styles.test.ts` checks it.
+named for the job it does, and a new rule reads a token, never a literal.** Spec #302 migrated
+part of the stylesheet, and `client/test/styles.test.ts` enforces that part: no hex colour
+outside `:root`, every radius one of four tokens, every focus ring ink, and each element with a
+type role set in it and restyled by no other rule. The rest is not there yet — about two dozen
+`rgb()` colours and the per-screen font sizes are still literals, and each screen's module
+migrates its own.
 
 - **One meaning per colour.** Yellow is the turn (`--turn`), the main button (`--main`) and the
   chosen option (`--chosen`). It is never focus: the keyboard ring is ink (`--focus`), 2px with a
@@ -40,11 +44,13 @@ named for the job it does, and a literal value lives nowhere else in `client/src
 - **More names than values.** Three tokens hold one yellow. A reader looking for "the yellow"
   finds three, and has to pick the one whose job matches. That choice is the point.
 - **The guard parses CSS by hand.** One stylesheet, written by us, with no nesting, needs only
-  comments stripped and braces walked. A construct the parser does not know would be misread, so
-  each rule's failure names the selectors it found, and each rule was broken once on purpose to
-  check that message.
-- **A dependency for a font.** `@fontsource-variable/rubik` is about 280 kB unpacked, and a page
-  downloads only the Latin, Latin-ext or Hebrew subset it draws.
+  comments stripped and braces walked. A construct the parser does not know (a brace or `;`
+  inside a string or `url()`, nesting, `@property`) would be misread, so each rule's failure
+  names the selectors it found, and the suite runs each rule over a small sheet that breaks it.
+- **A dependency for a font.** `@fontsource-variable/rubik` is about 280 kB unpacked. The build
+  ships six subsets (Latin, Latin-ext, Cyrillic, Cyrillic-ext, Hebrew and Arabic), each behind a
+  `unicode-range`, so a page downloads only the ones its text draws — Latin alone, unless a
+  player's name needs another.
 
 ## Considered options
 

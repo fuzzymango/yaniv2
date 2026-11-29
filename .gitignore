@@ -144,3 +144,6 @@ vite.config.ts.timestamp-*
 
 # Claude Code local settings (machine-specific, not shared)
 .claude/settings.local.json
+
+# By-hand check screenshots (local only)
+screenshots/

@@ -37,8 +37,10 @@ terminal first. Every command and flag is in `README.md`.
   `socket.use` drops a mis-shaped one, and every payload is `unknown` until checked (#271).
 - **Randomness and time are injected.** Anything random takes an `Rng` (`() => number`); tests
   seed `mulberry32` so a deal replays exactly. Anything timed takes a clock, defaulting to real time.
-- **Colours, radii and type sizes come from the role tokens on `:root`** in `client/src/styles.css`
-  (`docs/adr/0030`); a literal lives only there, and `client/test/styles.test.ts` checks it.
+- **A new style reads the role tokens on `:root`** in `client/src/styles.css` (`docs/adr/0030`),
+  never a literal. `client/test/styles.test.ts` enforces hex colours, radii, focus rings and the
+  type-role elements only; the older `rgb()` colours and font sizes elsewhere are literals until
+  their screen's module migrates them — don't copy one.
 - **Client components:** a file *exports* one component (private helper components beside it are
   fine), in a folder named for its screen — `main-menu/`, `lobby/`, `table/`, `game-end/`,
   `connection/`, `settings/`, `shared/`. Entrypoints, pure modules and `styles.css` sit flat at
