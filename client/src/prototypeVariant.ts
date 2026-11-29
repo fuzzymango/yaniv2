@@ -24,7 +24,11 @@ const subscribe = (notify: () => void) => {
   return () => removeEventListener("popstate", notify);
 };
 
-export const usePrototypeVariant = (): VariantKey => useSyncExternalStore(subscribe, read);
+/** Re-renders on any query change (so `?call=1` takes too), and answers the variant. */
+export const usePrototypeVariant = (): VariantKey => {
+  useSyncExternalStore(subscribe, () => location.search);
+  return read();
+};
 
 export const setVariant = (key: VariantKey) => {
   const url = new URL(location.href);

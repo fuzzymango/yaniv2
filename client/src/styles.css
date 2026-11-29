@@ -3093,8 +3093,11 @@ body {
   box-shadow: none;
 }
 
+/* One box for both things the slot says, so Yaniv! and Deal read as one button. */
 .tc--A .call {
+  width: 126px;
   min-height: 48px;
+  padding: 0;
 }
 
 /* ---- B: dock. One bar holds every match control; the call row is gone. ---- */

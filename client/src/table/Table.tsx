@@ -570,14 +570,26 @@ export function Table({
         Yaniv!
       </button>
     ) : dealOffered ? (
-      <button
-        className="button button--primary deal"
-        type="button"
-        disabled={busy || dealHeld}
-        onClick={onNextRound}
-      >
-        {short ? "Deal" : "Deal next round"}
-      </button>
+      variant === "A" ? (
+        // The deal wears the call's look (#306 verdict): Slate while held, lit once live.
+        <button
+          className={`button call deal ${busy || dealHeld ? "" : "call--live"}`}
+          type="button"
+          disabled={busy || dealHeld}
+          onClick={onNextRound}
+        >
+          Deal
+        </button>
+      ) : (
+        <button
+          className="button button--primary deal"
+          type="button"
+          disabled={busy || dealHeld}
+          onClick={onNextRound}
+        >
+          {short ? "Deal" : "Deal next round"}
+        </button>
+      )
     ) : (
       <p className="hint">{short ? "Waiting…" : "Waiting for the next round."}</p>
     );
