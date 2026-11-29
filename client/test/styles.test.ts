@@ -172,6 +172,34 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
   ".resuming__detail": { "font-size": "var(--text-body)" },
 };
 
+/*
+ * The heights #303 landed and the text field it made a Well: what each rule must set, in the
+ * same shape as a type role. `--tap` is a square button's side; a control with words in it is
+ * `--control-h`.
+ */
+const CONTROL_H = { "min-height": "var(--control-h)" };
+const SIZES: Record<string, Record<string, string>> = {
+  ":root": { "--tap": "2.75rem", "--control-h": "3rem" },
+  ".button": CONTROL_H,
+  ".field__input": {
+    ...CONTROL_H,
+    border: "0",
+    "border-radius": "var(--radius-control)",
+    background: "var(--well)",
+    "box-shadow": "var(--well-shadow)",
+    "font-size": "var(--text-body)",
+  },
+  ".field__input::placeholder": { color: "var(--muted)" },
+  ".hint": CONTROL_H,
+  ".menu__identity": CONTROL_H,
+  ".profile__header": CONTROL_H,
+  ".profile__row": CONTROL_H,
+  ".history__toggle": CONTROL_H,
+};
+
+/** Tokens #303 removed: nothing may define one or read it, in the sheet or a component. */
+const REMOVED_TOKEN = /--(surface|tap-compact)(?![\w-])/;
+
 /** Rings drawn inside their control rather than around it, and the offset each one takes. */
 const INSET_RINGS: Record<string, string> = { ".seat__remove:focus-visible": "-2px" };
 
@@ -237,8 +265,9 @@ function radiusLiterals(sheet: Rule[]): string[] {
   );
 }
 
-function typeRolesUnapplied(sheet: Rule[]): string[] {
-  return Object.entries(TYPE_ROLES).flatMap(([selector, role]) => {
+/** Each rule in `wanted` that is missing, or that sets one of its properties to anything else. */
+function unapplied(sheet: Rule[], wanted: Record<string, Record<string, string>>): string[] {
+  return Object.entries(wanted).flatMap(([selector, role]) => {
     const rule = topLevel(sheet, selector);
     if (!rule) return [`${selector} (no rule)`];
     const set = new Map(rule.declarations.map((declaration) => [declaration.property, declaration.value]));
@@ -259,6 +288,15 @@ function typeRoleOverrides(sheet: Rule[]): string[] {
     );
   });
   return [...new Set(found)];
+}
+
+function removedTokenUses(sheet: Rule[], sources: ReadonlyMap<string, string>): string[] {
+  const rules = offenders(
+    sheet,
+    (declaration) => REMOVED_TOKEN.test(declaration.property) || REMOVED_TOKEN.test(declaration.value),
+  );
+  const files = [...sources].filter(([, text]) => REMOVED_TOKEN.test(text)).map(([path]) => path);
+  return [...rules, ...files.sort()];
 }
 
 function ringCornerDrift(sheet: Rule[]): string[] {
@@ -358,8 +396,13 @@ describe("styles.css", () => {
   });
 
   it("sets each element that has exactly one type role in that role", () => {
-    const wrong = typeRolesUnapplied(sheet);
+    const wrong = unapplied(sheet, TYPE_ROLES);
     assert.deepEqual(wrong, [], `type roles not applied: ${wrong.join("; ")}`);
+  });
+
+  it("stands every control at --control-h, makes a text field a Well, and --tap 44px", () => {
+    const wrong = unapplied(sheet, SIZES);
+    assert.deepEqual(wrong, [], `sizes not applied: ${wrong.join("; ")}`);
   });
 
   it("lets no other rule restyle an element that has a type role", () => {
@@ -392,6 +435,12 @@ describe("client components", () => {
     const sheet = parse(readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"));
     const left = primaryButtonUses(sheet, clientComponents());
     assert.deepEqual(left, [], `.button--primary is still named by ${left.join(", ")}`);
+  });
+
+  it("neither define nor read --surface or --tap-compact, in the sheet or a component", () => {
+    const sheet = parse(readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"));
+    const left = removedTokenUses(sheet, clientComponents());
+    assert.deepEqual(left, [], `removed tokens still named by ${left.join(", ")}`);
   });
 });
 
@@ -451,7 +500,7 @@ describe("each rule, given a sheet that breaks it", () => {
 
   it("names a type role set to the wrong value", () => {
     const sheet = parse(`.menu__title { font-family: var(--font-display); font-size: 2rem; font-weight: 800; }`);
-    assert.ok(typeRolesUnapplied(sheet).includes(".menu__title font-size is 2rem, not var(--text-display)"));
+    assert.ok(unapplied(sheet, TYPE_ROLES).includes(".menu__title font-size is 2rem, not var(--text-display)"));
   });
 
   it("names a repeated role rule, a state of it and a role property, but not a lookalike", () => {
@@ -465,6 +514,33 @@ describe("each rule, given a sheet that breaks it", () => {
       `),
     );
     assert.deepEqual(overrides, [".menu__title", ".menu__title:hover", ".lobby .code__value"]);
+  });
+
+  it("names a control below --control-h, a field that is not a Well and a missing rule", () => {
+    const wrong = unapplied(
+      parse(`.button { min-height: var(--tap); } .field__input { min-height: var(--control-h); }`),
+      { ".button": CONTROL_H, ".field__input": { background: "var(--well)" }, ".hint": CONTROL_H },
+    );
+    assert.deepEqual(wrong, [
+      ".button min-height is var(--tap), not var(--control-h)",
+      ".field__input background is undefined, not var(--well)",
+      ".hint (no rule)",
+    ]);
+  });
+
+  it("names a rule and a component naming a removed token, but not a longer name or --tap", () => {
+    const left = removedTokenUses(
+      parse(`
+        :root { --surface: 0; }
+        .a { min-height: var(--tap-compact); }
+        .b { background: var(--surface-2); min-height: var(--tap); }
+      `),
+      new Map([
+        ["lobby/Lobby.tsx", `style={{ background: "var(--surface)" }}`],
+        ["shared/IconButton.tsx", `// --tap across`],
+      ]),
+    );
+    assert.deepEqual(left, [":root", ".a", "lobby/Lobby.tsx"]);
   });
 
   it("names a nameplate corner that drifts from the ring's", () => {

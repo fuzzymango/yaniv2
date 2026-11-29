@@ -38,6 +38,17 @@ migrates its own.
 - **No tap-target rule.** The sizes come from the designs: `--control-h` (48px) for buttons and
   fields, `--segment-h` (40px) for a segmented control's track. No minimum is enforced
   separately, because the design already sets one size per control.
+- **Heights, from spec #303.** Every control with words in it stands at `--control-h`: a
+  button, a text field, the hint in a button's place, and the rows the menu and profile line up
+  with them. `--tap` is 44px, a square button's side (an icon button, and a lobby seat's row).
+  The 60px `--tap` and the lobby's 44px `--tap-compact` are gone, so one number no longer has
+  two sizes depending on the screen.
+- **`--surface` is gone.** It was a fourth surface, 25% black, behind panels that were none of
+  the three. A text field became a Well with its inset shadow, and the eight other panels it
+  sat behind (the notice, the dropped panel, the lobby's seats and settings, the table's own
+  row, the scorecard's zebra rows, the history tab and the standings) took the Well's colour
+  without the shadow, until each one's screen module picks its surface.
+  `client/test/styles.test.ts` checks the heights, the field and that neither token returns.
 
 ## What it costs
 
