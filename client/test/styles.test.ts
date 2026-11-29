@@ -195,13 +195,17 @@ const SIZES: Record<string, Record<string, string>> = {
   ".profile__header": CONTROL_H,
   ".profile__row": CONTROL_H,
   ".history__toggle": CONTROL_H,
+  ".segmented": {
+    height: "var(--segment-h)",
+    padding: "3px",
+    "border-radius": "var(--radius-control)",
+    background: "var(--well)",
+  },
+  '.segmented__option[aria-pressed="true"]': { background: "var(--chosen)", color: "var(--main-ink)" },
 };
 
 /** Tokens #303 removed: nothing may define one or read it, in the sheet or a component. */
 const REMOVED_TOKEN = /--(surface|tap-compact)(?![\w-])/;
-
-/** Rings drawn inside their control rather than around it, and the offset each one takes. */
-const INSET_RINGS: Record<string, string> = { ".seat__remove:focus-visible": "-2px" };
 
 /*
  * Each rule is a function of a parsed sheet returning what it found wrong, so the suite runs the
@@ -243,8 +247,7 @@ function focusRingFaults(sheet: Rule[]): string[] {
       } else if (property === "outline") {
         if (value !== "2px solid var(--focus)") faults.push(`${where(rule)} outline is ${value}`);
       } else if (property === "outline-offset") {
-        const offset = INSET_RINGS[rule.selector] ?? "2px";
-        if (value !== offset) faults.push(`${where(rule)} outline-offset is ${value}, not ${offset}`);
+        if (value !== "2px") faults.push(`${where(rule)} outline-offset is ${value}, not 2px`);
       } else {
         faults.push(`${where(rule)} sets ${property}`);
       }
@@ -252,6 +255,12 @@ function focusRingFaults(sheet: Rule[]): string[] {
   }
   return faults;
 }
+
+/**
+ * A corner inside a padded parent is the parent's token less the padding, so the two curves
+ * stay concentric: a segmented control's chosen option is `--radius-control` less 3px.
+ */
+const NESTED_CORNER = /^calc\(var\(--radius-(card|control|dialog|round)\) - \d+px\)$/;
 
 function radiusLiterals(sheet: Rule[]): string[] {
   const corner = /^(0|var\(--radius-(card|control|dialog|round)\))$/;
@@ -261,6 +270,7 @@ function radiusLiterals(sheet: Rule[]): string[] {
       !declaration.property.startsWith("--") &&
       declaration.property.endsWith("radius") &&
       declaration.value !== "inherit" &&
+      !NESTED_CORNER.test(declaration.value) &&
       !declaration.value.split(/\s+/).every((part) => corner.test(part)),
   );
 }
@@ -327,6 +337,11 @@ function primaryButtonUses(sheet: Rule[], sources: ReadonlyMap<string, string>):
   const rules = sheet.filter((rule) => rule.selector.includes(".button--primary")).map(where);
   const files = [...sources].filter(([, text]) => text.includes("button--primary")).map(([path]) => path);
   return [...rules, ...files.sort()];
+}
+
+/** Where the lobby's old option chips are still styled: `.chip`, `.chips` or `.chip--*`, but not `.seat__chips`. */
+function chipRules(sheet: Rule[]): string[] {
+  return sheet.filter((rule) => /\.chip(s|--[\w-]+)?(?![\w-])/.test(rule.selector)).map(where);
 }
 
 /** Every `.tsx` under `client/src`, by its path from there, with `/` between folders. */
@@ -400,7 +415,7 @@ describe("styles.css", () => {
     assert.deepEqual(wrong, [], `type roles not applied: ${wrong.join("; ")}`);
   });
 
-  it("stands every control at --control-h, makes a text field a Well, and --tap 44px", () => {
+  it("stands every control at --control-h, makes a text field and a segmented track Wells, and --tap 44px", () => {
     const wrong = unapplied(sheet, SIZES);
     assert.deepEqual(wrong, [], `sizes not applied: ${wrong.join("; ")}`);
   });
@@ -412,6 +427,11 @@ describe("styles.css", () => {
 
   it("rounds the milestone ring with the nameplate's own corner", () => {
     assert.deepEqual(ringCornerDrift(sheet), []);
+  });
+
+  it("styles no option chip: the segmented control took the place of .chip, .chips and .chip--*", () => {
+    const left = chipRules(sheet);
+    assert.deepEqual(left, [], `chip rules remain: ${left.join(", ")}`);
   });
 
   it("gives a control with no ring of its own the ink ring, not the browser's", () => {
@@ -468,7 +488,6 @@ describe("each rule, given a sheet that breaks it", () => {
         .a:focus-visible { outline: 2px solid var(--main); }
         .b:focus-visible { outline: 2px solid var(--focus); outline-color: var(--main); }
         .c:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; }
-        .seat__remove:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
         .d { outline: none; }
         .e:focus { outline-style: none; }
         .f { --focus: red; }
@@ -493,9 +512,12 @@ describe("each rule, given a sheet that breaks it", () => {
         .b { border-top-left-radius: 50%; }
         .c { border-radius: 0 var(--radius-control) 3px 0; }
         .d { border-radius: var(--radius-card) 0; }
+        .e { border-radius: calc(var(--radius-control) - 3px); }
+        .f { border-radius: calc(10px - 3px); }
+        .g { border-radius: calc(var(--radius-control) + 3px); }
       `),
     );
-    assert.deepEqual(literal, [".a", ".b", ".c"]);
+    assert.deepEqual(literal, [".a", ".b", ".c", ".f", ".g"]);
   });
 
   it("names a type role set to the wrong value", () => {
@@ -541,6 +563,19 @@ describe("each rule, given a sheet that breaks it", () => {
       ]),
     );
     assert.deepEqual(left, [":root", ".a", "lobby/Lobby.tsx"]);
+  });
+
+  it("names a chip rule in any state or at-rule, but not .seat__chips or a longer name", () => {
+    const left = chipRules(
+      parse(`
+        .chips { display: flex; }
+        .chip:disabled { opacity: 0.5; }
+        @media (x) { .lobby .chip--on { color: var(--main-ink); } }
+        .seat__chips { gap: 0.5rem; }
+        .chipper { margin: 0; }
+      `),
+    );
+    assert.deepEqual(left, [".chips", ".chip:disabled", "@media (x) .lobby .chip--on"]);
   });
 
   it("names a nameplate corner that drifts from the ring's", () => {

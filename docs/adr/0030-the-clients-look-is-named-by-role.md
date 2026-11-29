@@ -19,8 +19,7 @@ migrates its own.
 
 - **One meaning per colour.** Yellow is the turn (`--turn`), the main button (`--main`) and the
   chosen option (`--chosen`). It is never focus: the keyboard ring is ink (`--focus`), 2px with a
-  2px offset, set once on `:focus-visible` for every control (inset on the lobby's Remove, which
-  sits flush against a scroll edge). Red is a
+  2px offset, set once on `:focus-visible` for every control. Red is a
   refusal or a knock-out (`--danger`), green good news (`--news`), orange a dropped connection
   (`--away`), blue a milestone (`--milestone`). Grey ink (`--ink-dim`) is every neutral label,
   hint, badge and icon.
@@ -30,7 +29,9 @@ migrates its own.
   rule says which job it means. A token's name says its role (`--main`), never its value
   (`--yellow`).
 - **Four radii, six type roles, three surfaces.** Corners are `--radius-card`, `--radius-control`,
-  `--radius-dialog` or `--radius-round`. Text is Display, Code, Title, Body, Small or Label. Panels
+  `--radius-dialog` or `--radius-round`. A corner inside a padded parent is the parent's token less
+  the padding, written as `calc()`, so the two curves stay concentric: a segmented control's chosen
+  option is `--radius-control` less its 3px. Text is Display, Code, Title, Body, Small or Label. Panels
   are Slate, Raised or Well. A screen picks from these and does not invent a value.
 - **Rubik, self-hosted.** Display, Code and Title are set in Rubik, from
   `@fontsource-variable/rubik`, bundled by Vite and served from our own origin. No font or
