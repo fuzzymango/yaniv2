@@ -279,7 +279,7 @@ for the landing. See `docs/client-table.md`.
 
 ## Yellow is the call, red is the Assaf
 
-One colour language across the table and the scorecard: the **accent yellow** means a Yaniv
+One colour language across the table and the scorecard: the **`--turn` yellow** means a Yaniv
 call, the **danger red** means an Assaf, wherever either appears — the banner over a seat, the
 line above the felt, and the scorecard's cells (issue #156). The scorecard's call cell was
 green until then, which made the card and the table say different things about the same event.

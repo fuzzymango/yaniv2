@@ -25,11 +25,8 @@
 
 import type { CSSProperties } from "react";
 import type { RingStroke } from "../milestone.ts";
-import { ringFrame } from "../milestone.ts";
+import { RING_CORNER, ringFrame } from "../milestone.ts";
 import { MILESTONE_GLOW_MS } from "../timing.ts";
-
-/** The rect's corner: the nameplate's own (`--plate-radius`, spec #293), so the ring traces it. */
-const CORNER = 10;
 
 /** One stroke of the ring, as a single dash along the namecard's perimeter. */
 const along = ({ from, to }: RingStroke) => ({
@@ -37,7 +34,7 @@ const along = ({ from, to }: RingStroke) => ({
   y: 0,
   width: "100%",
   height: "100%",
-  rx: CORNER,
+  rx: RING_CORNER,
   pathLength: 100,
   // A dash the stroke's length, then a gap longer than the whole lap, so it is drawn once.
   strokeDasharray: `${to - from} 200`,
@@ -66,7 +63,7 @@ export function MilestoneRing({ elapsedMs, still }: { elapsedMs: number; still: 
             {...along(segment)}
             opacity={segment.opacity}
             style={{
-              stroke: `color-mix(in srgb, #fff ${segment.white * 100}%, var(--milestone))`,
+              stroke: `color-mix(in srgb, var(--comet) ${segment.white * 100}%, var(--milestone))`,
             }}
           />
         ))}

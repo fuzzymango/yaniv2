@@ -34,7 +34,7 @@ had to give up to make room for the lot:
   of the screen, which drew a lone side seat where the upper of two would sit.
 - **Only the nameplate is ringed on turn**, not the seat's box — which is mostly the space
   reserved for an arc turned inside it and hung off the edge, so a ring there reads as a box
-  near a player rather than round them. A 2px yellow ring with a soft glow (spec #293).
+  near a player rather than round them. A 2px `--turn` ring with a soft glow (spec #293).
 - **The table's settings icon is pinned out of flow too** (`.table > .topbar`), since the
   band covers the top of the screen the column's first row would sit in: it belongs to the
   table's corner, above the band. That is now the corner in both phases (issue #78) — the
@@ -234,7 +234,7 @@ player for the life of the room, and a glance says who is still in.
 ## The nameplate says who is behind a seat, in badges
 
 **A table that has gone quiet explains itself** (issue #146), and since spec #293 it does so
-on the **Slate nameplate**: a fixed 120×52 tile under each opponent's cards, with the name top
+on the **Slate nameplate**: a fixed 120×52 tile (`--slate`, `--edge`, `--slate-shadow`) under each opponent's cards, with the name top
 left, the score under it in large tabular digits, and up to two icon badges top right. It has
 to read at a glance on a phone at a full six-seat table: whose turn, who is out, who dropped,
 who left and who is a bot.

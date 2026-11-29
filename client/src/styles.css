@@ -2,36 +2,70 @@
  * Mobile-first: every rule here is written for a phone held in one hand, and the few
  * media queries widen it for a desktop rather than the other way round. Nothing scales
  * a phone screen across a monitor — the layout is capped and centred instead.
- *
- * No image files and no icon fonts. Cards are drawn in CSS, and icons are inline SVG in
- * `currentColor`, written into the component that draws them.
  */
 
 :root {
-  --felt: #14532d;
-  --felt-dark: #0b3018;
+  --turn: #fde047;
+  --main: #fde047;
+  --main-ink: #1c1917;
+  --chosen: #fde047;
   --ink: #f8fafc;
   --ink-dim: #cbd5e1;
-  --accent: #fde047;
+  --muted: #94a3b8;
+  --focus: var(--ink);
   --danger: #fca5a5;
-  /*
-   * A connection that dropped (spec #293): the nameplate's Away badge and the lobby's away
-   * chip. Orange rather than `--accent`, so yellow means only "your turn" and a selection.
-   */
   --away: #fdba74;
   --news: #86efac;
   --surface: rgb(0 0 0 / 25%);
   /* A total a milestone cut (docs/rules.md §7): the scorecard's cell and a count draining. */
   --milestone: #93c5fd;
+  --info: #94a3b8;
+  --card: #fdfdfb;
+  --felt: #14532d;
+  --felt-dark: #0b3018;
 
-  /*
-   * The call banner's two colors, scoped to themselves rather than aliasing `--accent`/
-   * `--danger` directly — those two are shared by outlines, the turn indicator and the
-   * scorecard, and tuning the banner alone must not tune all of those along with it.
-   * Default to the same colors those use today, so this split is a no-op on its own.
-   */
+  --suit-red: #b91c1c;
+  --suit-black: #1c1917;
+  --joker: #7c3aed;
+  --card-back: #1e3a8a;
+  --card-back-stripe: #1e40af;
+
   --announce-yaniv: #ffda1f;
   --announce-assaf: #ff2626;
+  --announce-shade: #000;
+  --comet: #fff;
+  --comet-glow: #e0f2fe;
+
+  --slate-top: #1b3d29;
+  --slate-bottom: #0e2818;
+  --slate: linear-gradient(var(--slate-top), var(--slate-bottom));
+  --raised: linear-gradient(#24503a, #133523);
+  --edge: rgb(255 255 255 / 9%);
+  --slate-shadow: 0 2px 4px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  --slate-out: linear-gradient(
+    color-mix(in srgb, var(--slate-top) 40%, transparent),
+    color-mix(in srgb, var(--slate-bottom) 40%, transparent)
+  );
+  --raised-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  --well: rgb(0 0 0 / 30%);
+  --well-shadow: inset 0 2px 3px rgb(0 0 0 / 25%);
+  --scrim: rgb(0 0 0 / 55%);
+
+  --font-display: "Rubik Variable", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-display: 3.5rem;
+  --text-code: 2.75rem;
+  --text-title: 1.25rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
+
+  --radius-card: 6px;
+  --radius-control: 10px;
+  --radius-dialog: 18px;
+  --radius-round: 999px;
+  --control-h: 3rem;
+  --segment-h: 2.5rem;
 
   /* The smallest comfortable tap target, used for every control. */
   --tap: 3.75rem;
@@ -45,28 +79,23 @@
   --mini-w: min(4.0rem, 9vw);  /* scales bigger on larger screens */
 
   /*
-   * An opponent's nameplate (spec #293): one fixed box at every seat, whatever is in it, so
-   * no seat changes size while a round is played. The milestone ring traces its corner
-   * (`CORNER` in `MilestoneRing.tsx`, which must match `--plate-radius`).
-   *
    * 120px wide rather than the design's 128: at 375×667 with six seats, a side seat whose
    * hand is empty (out, or left) shrinks and its column re-centres, and a 128px plate there
    * overlapped the top seat's by 8px and slid under the Yaniv call. 120 clears both (#297).
    */
   --plate-w: 120px;
   --plate-h: 52px;
-  --plate-radius: 10px;
-  --plate-top: #1b3d29;
-  --plate-bottom: #0e2818;
-  --plate-shadow: 0 2px 4px rgb(0 0 0 / 40%);
-
 
   color-scheme: dark;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
   box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 body {
@@ -74,6 +103,8 @@ body {
   min-height: 100dvh;
   background: radial-gradient(circle at 50% 0%, var(--felt), var(--felt-dark));
   color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
 }
 
 /*
@@ -110,7 +141,8 @@ body {
 
 .menu__title {
   margin: 0;
-  font-size: clamp(2.5rem, 12vw, 3.5rem);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
   font-weight: 800;
   letter-spacing: 0.02em;
   text-align: center;
@@ -188,24 +220,22 @@ body {
 
 .field__label {
   color: var(--ink-dim);
-  font-size: 0.85rem;
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .field__input {
   min-height: var(--tap);
   padding: 0 0.75rem;
   border: 1px solid rgb(255 255 255 / 25%);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--surface);
   color: inherit;
   /* 1rem is the floor iOS Safari will accept without zooming the page on focus. */
   font: inherit;
   font-size: 1rem;
-}
-
-.field__input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .field__input--code {
@@ -218,7 +248,7 @@ body {
   min-height: var(--tap);
   padding: 0 1rem;
   border: 1px solid rgb(255 255 255 / 35%);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--surface);
   color: inherit;
   font: inherit;
@@ -234,14 +264,14 @@ body {
 
 .button--primary {
   border-color: transparent;
-  background: var(--accent);
-  color: #1c1917;
+  background: var(--main);
+  color: var(--main-ink);
 }
 
 .notice {
   margin: 0;
   padding: 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--surface);
   font-size: 0.95rem;
   text-align: center;
@@ -280,7 +310,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding-left: 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--felt-dark);
   box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
   color: var(--danger);
@@ -305,16 +335,11 @@ body {
   height: var(--tap);
   padding: 0;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--ink-dim);
   font-size: 1.1rem;
   cursor: pointer;
-}
-
-.toast__dismiss:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
 }
 
 /* In from above, and only in: ✕ takes a toast away at once. */
@@ -348,7 +373,7 @@ body {
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.5rem 1.25rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   background: var(--surface);
   text-align: center;
 }
@@ -356,13 +381,14 @@ body {
 .dropped__title {
   margin: 0;
   color: var(--danger);
-  font-size: clamp(1.75rem, 8vw, 2.25rem);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
 }
 
 .dropped__detail {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.45;
 }
 
@@ -387,7 +413,7 @@ body {
 .resuming__detail {
   margin: 0;
   color: var(--ink-dim);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 /* Drawn rather than loaded, like the cards: a ring with one quarter left open. */
@@ -395,8 +421,8 @@ body {
   width: 2.25rem;
   height: 2.25rem;
   border: 3px solid rgb(255 255 255 / 20%);
-  border-top-color: var(--accent);
-  border-radius: 50%;
+  border-top-color: var(--ink-dim);
+  border-radius: var(--radius-round);
   animation: spin 0.9s linear infinite;
 }
 
@@ -442,11 +468,13 @@ body {
  */
 .code__value {
   margin: 0;
-  font-size: clamp(3rem, 20vw, 4.5rem);
+  font-family: var(--font-display);
+  font-size: var(--text-code);
   font-weight: 800;
-  letter-spacing: 0.15em;
-  /* Half the tracking is added to the right of the last character; this re-centres. */
-  text-indent: 0.15em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+  /* The tracking is also added after the last character; indenting by as much re-centres it. */
+  text-indent: 0.16em;
 }
 
 .code__hint {
@@ -484,12 +512,7 @@ body {
   --tap-compact: 2.75rem;
 }
 
-/*
- * Still the loudest thing on the screen, but no longer a third of it: a code read out once
- * does not need 72px to be read. Under its label and centred, as on every other screen.
- */
 .lobby .code__value {
-  font-size: 3rem;
   line-height: 1;
 }
 
@@ -550,7 +573,7 @@ body {
   gap: 0.5rem;
   min-height: var(--tap-compact);
   padding: 0 0.875rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--surface);
 }
 
@@ -599,7 +622,7 @@ body {
 .seat__mark {
   padding: 0.1rem 0.4rem;
   border: 1px solid rgb(255 255 255 / 30%);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   color: var(--ink-dim);
   font-size: 0.7rem;
   text-transform: uppercase;
@@ -619,7 +642,7 @@ body {
 .seat__status {
   padding: 0.05rem 0.35rem;
   border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   color: var(--ink);
   font-size: 0.65rem;
   letter-spacing: 0.04em;
@@ -646,7 +669,7 @@ body {
   margin: 0 -0.875rem 0 auto;
   padding: 0;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--ink-dim);
   font-size: 1.1rem;
@@ -654,7 +677,7 @@ body {
 }
 
 .seat__remove:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 
@@ -742,7 +765,7 @@ body {
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.75rem 0.875rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--surface);
 }
 
@@ -790,7 +813,7 @@ body {
   min-height: var(--tap);
   padding: 0 0.5rem;
   border: 1px solid rgb(255 255 255 / 25%);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: none;
   color: inherit;
   font: inherit;
@@ -804,19 +827,14 @@ body {
   cursor: default;
 }
 
-.chip:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
 /*
  * The one that is on. The same yellow the rest of the client uses for "chosen", which is
  * what this is — a choice the host has made and the room is playing by.
  */
 .chip--on {
   border-color: transparent;
-  background: var(--accent);
-  color: #1c1917;
+  background: var(--chosen);
+  color: var(--main-ink);
 }
 
 /* Typed rather than chosen, so it is a field like the name and the code are. */
@@ -979,11 +997,6 @@ body {
   font-weight: 400;
 }
 
-/*
- * A call as the banner will shout it, in the banner's own two colours rather than the
- * accent's — the same variables, so tuning the banner tunes this with it. Weighted and
- * spaced like the banner, at a size a panel row can hold.
- */
 .profile__call {
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1022,16 +1035,11 @@ body {
   height: var(--tap);
   padding: 0;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: none;
   /* Dim, because it is not part of the game — it is there to be found, not noticed. */
   color: var(--ink-dim);
   cursor: pointer;
-}
-
-.topbar__button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .topbar__icon {
@@ -1062,7 +1070,7 @@ body {
   width: 100%;
   max-width: 22rem;
   padding: 1.25rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-dialog);
   /* Opaque, unlike the translucent surfaces on the screens: there is a table behind it. */
   background: var(--felt-dark);
   box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
@@ -1082,8 +1090,9 @@ body {
 
 .modal__title {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
 }
 
 .modal__hint {
@@ -1129,8 +1138,8 @@ body {
   justify-content: center;
   width: var(--card-w);
   aspect-ratio: 5 / 7;
-  border-radius: 0.375rem;
-  background: #fdfdfb;
+  border-radius: var(--radius-card);
+  background: var(--card);
   box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
   font-weight: 700;
   line-height: 1;
@@ -1145,21 +1154,21 @@ body {
 }
 
 .card--red {
-  color: #b91c1c;
+  color: var(--suit-red);
 }
 
 .card--black {
-  color: #1c1917;
+  color: var(--suit-black);
 }
 
 /* A joker is neither red nor black, and reads as neither. */
 .card--joker {
-  color: #7c3aed;
+  color: var(--joker);
 }
 
 .card--back {
-  border: 2px solid #fdfdfb;
-  background: repeating-linear-gradient(45deg, #1e3a8a 0 6px, #1e40af 6px 12px);
+  border: 2px solid var(--card);
+  background: repeating-linear-gradient(45deg, var(--card-back) 0 6px, var(--card-back-stripe) 6px 12px);
 }
 
 /*
@@ -1171,7 +1180,7 @@ body {
 .card--mini {
   --card-w: var(--mini-w);
 
-  border-radius: 0.2rem;
+  border-radius: var(--radius-card);
   box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
 }
 
@@ -1393,7 +1402,7 @@ body {
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.2rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
 }
 
 /* Each seat's label hugs its own edge of the screen, where the seat is. */
@@ -1419,9 +1428,9 @@ body {
  */
 .table-seat--turn .table-seat__label {
   box-shadow:
-    0 0 0 2px var(--accent),
-    0 0 8px 1px rgb(253 224 71 / 55%),
-    var(--plate-shadow);
+    0 0 0 2px var(--turn),
+    0 0 8px 1px color-mix(in srgb, var(--turn) 55%, transparent),
+    var(--slate-shadow);
 }
 
 /*
@@ -1433,8 +1442,8 @@ body {
 .table-seat--went-out .table-seat__label {
   box-shadow:
     0 0 0 2px var(--danger),
-    0 0 8px 1px rgb(252 165 165 / 55%),
-    var(--plate-shadow);
+    0 0 8px 1px color-mix(in srgb, var(--danger) 55%, transparent),
+    var(--slate-shadow);
 }
 
 /*
@@ -1457,10 +1466,7 @@ body {
 }
 
 .table-seat--out .table-seat__label {
-  background: linear-gradient(
-    color-mix(in srgb, var(--plate-top) 40%, transparent),
-    color-mix(in srgb, var(--plate-bottom) 40%, transparent)
-  );
+  background: var(--slate-out);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 4%);
 }
 
@@ -1481,11 +1487,6 @@ body {
  * answered it (issue #156), or the seat's custom call for either (issue #238). No name and no
  * number — position is what says who, which is the whole reason this sits in a seat's box
  * rather than in the middle of the felt.
- *
- * Color is deliberately not set here: `.announce--yaniv` and `.announce--assaf` (below) each
- * set their own, off `--announce-yaniv`/`--announce-assaf` rather than off this shared rule,
- * so the two can be tuned independently of one another and of everything else `--accent`/
- * `--danger` touch.
  *
  * **Sized off the viewport and not off `--card-w`**, which is the one thing the two parents
  * must not be allowed to supply: the seat band and the viewer's own hand row set that
@@ -1530,7 +1531,7 @@ body {
   letter-spacing: 0.12em;
   line-height: 1;
   padding: 0.15em 0.4em;
-  border-radius: 0.3em;
+  border-radius: var(--radius-control);
   /*
    * Then it wraps, as wide as its words up to 90% of a phone's width, every line centred
    * and balanced. `overflow-wrap: anywhere` is what the custom-call cap was measured
@@ -1545,7 +1546,7 @@ body {
   overflow-wrap: anywhere;
   text-wrap: balance;
   pointer-events: none;
-  -webkit-text-stroke: 0.16em color-mix(in oklab, currentColor 70%, #000);
+  -webkit-text-stroke: 0.16em color-mix(in oklab, currentColor 70%, var(--announce-shade));
   paint-order: stroke fill;
 }
 
@@ -1789,12 +1790,9 @@ body {
   width: var(--plate-w);
   height: var(--plate-h);
   padding: 0 10px;
-  border-radius: var(--plate-radius);
-  background: linear-gradient(var(--plate-top), var(--plate-bottom));
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 9%),
-    inset 0 1px 0 rgb(255 255 255 / 7%),
-    var(--plate-shadow);
+  border-radius: var(--radius-control);
+  background: var(--slate);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--slate-shadow);
   color: var(--ink);
 }
 
@@ -1918,7 +1916,7 @@ body {
  * line rather than the plate it lights; given the plate's own corner here.
  */
 .table-seat__label .milestone-glow {
-  border-radius: var(--plate-radius);
+  border-radius: var(--radius-control);
 }
 
 /*
@@ -1932,7 +1930,7 @@ body {
   place-items: center;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: rgb(255 255 255 / 10%);
   color: var(--ink-dim);
 }
@@ -1948,14 +1946,14 @@ body {
   gap: 0.5rem;
   min-height: 2.25rem;
   padding: 0 0.625rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--surface);
   font-size: 0.9rem;
 }
 
 /* Whose turn it is, for the viewer's own row — the same ring an opponent's label wears. */
 .you--turn {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 1px var(--turn);
 }
 
 /*
@@ -2053,10 +2051,10 @@ body {
 
 /* The head: white-hot, wider than the trail and glowing harder than anything behind it. */
 .milestone-ring__head {
-  stroke: #fff;
+  stroke: var(--comet);
   stroke-width: 4.5px;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #e0f2fe)
+  filter: drop-shadow(0 0 2px var(--comet)) drop-shadow(0 0 6px var(--comet-glow))
     drop-shadow(0 0 12px var(--milestone));
 }
 
@@ -2115,7 +2113,7 @@ body {
   margin-left: -0.25rem;
   padding: 0;
   border: 0;
-  border-radius: 0.4rem;
+  border-radius: var(--radius-card);
   background: none;
   color: var(--ink-dim);
   cursor: pointer;
@@ -2131,11 +2129,6 @@ body {
   position: relative;
   z-index: 11;
   color: var(--ink);
-}
-
-.you__card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .you__card .topbar__icon {
@@ -2214,15 +2207,9 @@ body {
  * legend, the card being a sheet of paper rather than a report. Yellow called the Yaniv, red
  * took it off them, blue is a total a milestone cut (docs/rules.md §7). Which of them a
  * cell wears where two apply is `scorecard.ts`'s, not this stylesheet's.
- *
- * The call is the accent yellow the table itself uses for a call that stood, and not a green
- * of its own (issue #156): **yellow is the call and red is the Assaf, everywhere**, so the
- * banner over a seat, the line above the felt and this cell are visibly one fact. The
- * milestone blue is untouched — it answers a different question and has to stay tellable
- * apart from the two the call uses.
  */
 .scorecard__cell--yaniv {
-  color: var(--accent);
+  color: var(--turn);
   font-weight: 700;
 }
 
@@ -2285,7 +2272,7 @@ body {
   display: block;
   padding: 0;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: none;
   color: inherit;
   font: inherit;
@@ -2294,11 +2281,6 @@ body {
 
 .pick:disabled {
   cursor: default;
-}
-
-.pick:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .pick--deck {
@@ -2317,9 +2299,6 @@ body {
 /*
  * A live draw target. The ring appears the moment the selection becomes a legal discard
  * and is the whole of the invitation to commit — there is no button.
- *
- * Pointedly not the accent: yellow means "chosen" on this screen, and a draw target is
- * never chosen. It is where the choice gets played.
  */
 .felt .pick:enabled .card {
   box-shadow: 0 0 0 2px var(--ink), 0 1px 3px rgb(0 0 0 / 45%);
@@ -2328,19 +2307,13 @@ body {
 /*
  * The pile while a slapdown window is open: one control over all of it, in place of the
  * row of draw targets, because there is only one card a tap could be about.
- *
- * It flashes rather than sitting still, and that is the point — the window belongs to a
- * player whose turn has already passed, so nothing else on the screen is asking them for
- * anything, and a static ring is exactly what a player watching somebody else's move
- * does not look at. The accent it flashes is the same yellow that means "chosen and not
- * yet sent" on the hand, which is near enough to what this is: a card on its way down.
  */
 .slapdown {
   display: flex;
   gap: 0.25rem;
   padding: 0.25rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: none;
   color: inherit;
   font: inherit;
@@ -2351,14 +2324,9 @@ body {
   animation: slapdown-flash 900ms ease-in-out infinite;
 }
 
-.slapdown:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 @keyframes slapdown-flash {
   50% {
-    box-shadow: 0 0 0 3px var(--accent);
+    box-shadow: 0 0 0 3px var(--main);
   }
 }
 
@@ -2369,7 +2337,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .slapdown:enabled {
     animation: none;
-    box-shadow: 0 0 0 3px var(--accent);
+    box-shadow: 0 0 0 3px var(--main);
   }
 }
 
@@ -2424,7 +2392,7 @@ body {
   min-height: var(--tap);
   padding: 0;
   border: none;
-  border-radius: 0 0.4rem 0.4rem 0;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
   background: var(--surface);
   color: var(--ink-dim);
   font-size: 1.1rem;
@@ -2457,7 +2425,7 @@ body {
   max-height: min(calc(var(--entry-h) * 5), 55dvh);
   margin: 0;
   padding: 0.35rem;
-  border-radius: 0.8rem 0.8rem 0.8rem 0.8rem;
+  border-radius: var(--radius-control);
   border: 5px solid rgb(0, 0, 0);
   background: rgb(0 0 0 / 80%);
   list-style: none;
@@ -2477,18 +2445,13 @@ body {
   gap: 0.15rem;
   padding: 0.25rem 0.35rem;
   border-left: 2px solid transparent;
-  border-radius: 0.3rem;
+  border-radius: var(--radius-control);
   background: rgb(255 255 255 / 6%);
 }
 
-/*
- * A slapdown, told apart from a turn at a glance (docs/rules.md §9): the accent this client
- * already uses for the window itself, so the row and the moment it records are the same
- * colour. Marked as well as coloured — colour alone would be the only thing saying it.
- */
 .history__move--slap {
-  border-left-color: var(--accent);
-  background: rgb(253 224 71 / 12%);
+  border-left-color: var(--turn);
+  background: color-mix(in srgb, var(--turn) 12%, transparent);
 }
 
 .history__who {
@@ -2512,7 +2475,7 @@ body {
 
 .history__slap {
   padding: 0 0.15rem;
-  color: var(--accent);
+  color: var(--turn);
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2639,7 +2602,7 @@ body {
 /* Chosen, and not yet sent anywhere. */
 .pick--chosen {
   transform: translateY(-0.5rem);
-  outline: 5px solid var(--accent);
+  box-shadow: 0 0 0 5px var(--chosen);
 }
 
 /*
@@ -2665,7 +2628,7 @@ body {
  */
 .turn--yours,
 .turn--slap {
-  color: var(--accent);
+  color: var(--turn);
   font-weight: 700;
 }
 
@@ -2673,13 +2636,9 @@ body {
  * How the round ended, said in the same line and the same place (issue #78) — a heading of
  * its own above the seats would push every one of them down the page at the one moment they
  * must not move.
- *
- * A call that stood wears the accent the call itself did; one that was Assafed wears the
- * danger colour, because the caller took 30 for it and the colour is the first thing that
- * says so (docs/rules.md §6).
  */
 .turn--stood {
-  color: var(--accent);
+  color: var(--turn);
   font-weight: 700;
 }
 
@@ -2700,16 +2659,10 @@ body {
   text-transform: uppercase;
 }
 
-/*
- * Live. Loud on purpose: reaching seven or less is the thing the whole hand is played
- * towards, and a player who cannot see that they have got there has lost the round they
- * won. The accent means "chosen and not yet sent" on the cards below, which is near enough
- * to what this is.
- */
 .call--live {
   border-color: transparent;
-  background: var(--accent);
-  color: #1c1917;
+  background: var(--main);
+  color: var(--main-ink);
   animation: call-in 200ms ease-out;
 }
 
@@ -2780,7 +2733,7 @@ body {
   min-height: 0;
   margin: auto;
   padding: 1.25rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   background: var(--felt-dark);
   box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
 }
@@ -2830,7 +2783,7 @@ body {
    */
   min-height: 2.75rem;
   padding: 0 0.875rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--surface);
 }
 
@@ -2843,13 +2796,9 @@ body {
   min-width: 0;
 }
 
-/*
- * The winner, marked the way the turn is marked on the table — an inset ring rather than a
- * fill, so a row stays readable and the accent keeps meaning "this one".
- */
 .standing--winner {
-  box-shadow: inset 0 0 0 1px var(--accent);
-  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--main);
+  color: var(--main);
 }
 
 /*

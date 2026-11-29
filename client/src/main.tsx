@@ -15,6 +15,7 @@ import { App } from "./App.tsx";
 import { googleSignIn } from "./google.ts";
 import { createSession } from "./session.ts";
 import { accountStore, seatStore } from "./tokens.ts";
+import "@fontsource-variable/rubik";
 import "./styles.css";
 
 /*

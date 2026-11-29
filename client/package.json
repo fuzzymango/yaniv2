@@ -11,6 +11,7 @@
     "test:watch": "node --test --watch \"test/**/*.test.ts\""
   },
   "dependencies": {
+    "@fontsource-variable/rubik": "^5.3.0",
     "@yaniv/shared": "*",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

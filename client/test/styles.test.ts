@@ -1,0 +1,432 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { RING_CORNER } from "../src/milestone.ts";
+
+interface Declaration {
+  property: string;
+  value: string;
+}
+
+interface Rule {
+  at: string[];
+  selector: string;
+  declarations: Declaration[];
+}
+
+function where(rule: Rule): string {
+  return [...rule.at, rule.selector].join(" ");
+}
+
+function declarationsOf(body: string): Declaration[] {
+  return body
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => part.includes(":"))
+    .map((part) => {
+      const colon = part.indexOf(":");
+      return { property: part.slice(0, colon).trim(), value: part.slice(colon + 1).trim() };
+    });
+}
+
+function parse(css: string): Rule[] {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules: Rule[] = [];
+  const at: string[] = [];
+  let open: Rule | null = null;
+  let buffer = "";
+
+  for (const char of text) {
+    if (char === "{") {
+      const prelude = buffer.trim().replace(/\s+/g, " ");
+      buffer = "";
+      if (prelude.startsWith("@")) at.push(prelude);
+      else open = { at: [...at], selector: prelude, declarations: [] };
+    } else if (char === "}") {
+      if (open !== null) {
+        open.declarations = declarationsOf(buffer);
+        rules.push(open);
+        open = null;
+      } else {
+        at.pop();
+      }
+      buffer = "";
+    } else if (char === ";" && open === null) {
+      buffer = "";
+    } else {
+      buffer += char;
+    }
+  }
+  return rules;
+}
+
+/** The first rule for `selector` outside any at-rule, as opposed to one inside `@media`. */
+function topLevel(sheet: Rule[], selector: string): Rule | undefined {
+  return sheet.find((rule) => rule.at.length === 0 && rule.selector === selector);
+}
+
+/** Where every rule in `among` is that has a declaration `breaks` holds for: what a failure names. */
+function offenders(among: Rule[], breaks: (declaration: Declaration) => boolean): string[] {
+  return among.filter((rule) => rule.declarations.some(breaks)).map(where);
+}
+
+/**
+ * Whether `selector` styles a `role` element itself: some part of the list ends in a compound
+ * holding `role` as one of its simple selectors. `.menu__title:hover` does; `.lobby__body` is
+ * not `body`, and `.menu__title span` styles the span.
+ */
+function reaches(selector: string, role: string): boolean {
+  return selector.split(",").some((part) => {
+    const compound = part.trim().split(/\s*[\s>+~]\s*/).at(-1) ?? "";
+    const simple: string[] = compound.match(/[.#]?[\w-]+|\[[^\]]*\]|::?[\w-]+(?:\([^)]*\))?|\*/g) ?? [];
+    return simple.includes(role);
+  });
+}
+
+const TOKENS = [
+  "--turn",
+  "--main",
+  "--main-ink",
+  "--chosen",
+  "--ink",
+  "--ink-dim",
+  "--muted",
+  "--focus",
+  "--danger",
+  "--news",
+  "--away",
+  "--milestone",
+  "--info",
+  "--card",
+  "--felt",
+  "--felt-dark",
+  "--announce-yaniv",
+  "--announce-assaf",
+  "--suit-red",
+  "--suit-black",
+  "--joker",
+  "--card-back",
+  "--card-back-stripe",
+  "--announce-shade",
+  "--comet",
+  "--comet-glow",
+  "--slate",
+  "--raised",
+  "--edge",
+  "--slate-shadow",
+  "--raised-shadow",
+  "--well",
+  "--well-shadow",
+  "--scrim",
+  "--font-display",
+  "--font-body",
+  "--text-display",
+  "--text-code",
+  "--text-title",
+  "--text-body",
+  "--text-small",
+  "--text-label",
+  "--radius-card",
+  "--radius-control",
+  "--radius-dialog",
+  "--radius-round",
+  "--control-h",
+  "--segment-h",
+  "--tap",
+  "--plate-w",
+  "--plate-h",
+];
+
+const TYPE_ROLES: Record<string, Record<string, string>> = {
+  body: { "font-family": "var(--font-body)", "font-size": "var(--text-body)" },
+  ".menu__title": {
+    "font-family": "var(--font-display)",
+    "font-size": "var(--text-display)",
+    "font-weight": "800",
+  },
+  ".code__value": {
+    "font-family": "var(--font-display)",
+    "font-size": "var(--text-code)",
+    "font-weight": "800",
+    "letter-spacing": "0.16em",
+    "text-indent": "0.16em",
+    "font-variant-numeric": "tabular-nums",
+  },
+  ".modal__title": {
+    "font-family": "var(--font-display)",
+    "font-size": "var(--text-title)",
+    "font-weight": "700",
+  },
+  ".dropped__title": {
+    "font-family": "var(--font-display)",
+    "font-size": "var(--text-title)",
+    "font-weight": "700",
+  },
+  ".field__label": {
+    "font-size": "var(--text-label)",
+    "font-weight": "600",
+    "text-transform": "uppercase",
+    "letter-spacing": "0.08em",
+  },
+  ".dropped__detail": { "font-size": "var(--text-body)" },
+  ".resuming__detail": { "font-size": "var(--text-body)" },
+};
+
+/** Rings drawn inside their control rather than around it, and the offset each one takes. */
+const INSET_RINGS: Record<string, string> = { ".seat__remove:focus-visible": "-2px" };
+
+/*
+ * Each rule is a function of a parsed sheet returning what it found wrong, so the suite runs the
+ * same code over styles.css and over a small sheet that breaks it on purpose.
+ */
+
+function missingTokens(sheet: Rule[]): string[] {
+  const defined = new Set(topLevel(sheet, ":root")?.declarations.map((declaration) => declaration.property));
+  return TOKENS.filter((token) => !defined.has(token));
+}
+
+function accentUses(sheet: Rule[]): string[] {
+  return offenders(
+    sheet,
+    (declaration) => declaration.property.includes("--accent") || declaration.value.includes("--accent"),
+  );
+}
+
+function hexOutsideRoot(sheet: Rule[]): string[] {
+  const root = topLevel(sheet, ":root");
+  return offenders(
+    sheet.filter((rule) => rule !== root),
+    (declaration) => /#[0-9a-f]{3,8}\b/i.test(declaration.value),
+  );
+}
+
+function focusRingFaults(sheet: Rule[]): string[] {
+  const root = topLevel(sheet, ":root");
+  const token = root?.declarations.find((declaration) => declaration.property === "--focus")?.value;
+  const faults = token === "var(--ink)" ? [] : [`:root --focus is ${token}, not var(--ink)`];
+
+  for (const rule of sheet) {
+    const ring = rule.selector.includes(":focus-visible");
+    for (const { property, value } of rule.declarations) {
+      if (property === "--focus" && rule !== root) faults.push(`${where(rule)} redefines --focus`);
+      if (!property.startsWith("outline")) continue;
+      if (!ring) {
+        faults.push(`${where(rule)} sets ${property} outside a focus ring`);
+      } else if (property === "outline") {
+        if (value !== "2px solid var(--focus)") faults.push(`${where(rule)} outline is ${value}`);
+      } else if (property === "outline-offset") {
+        const offset = INSET_RINGS[rule.selector] ?? "2px";
+        if (value !== offset) faults.push(`${where(rule)} outline-offset is ${value}, not ${offset}`);
+      } else {
+        faults.push(`${where(rule)} sets ${property}`);
+      }
+    }
+  }
+  return faults;
+}
+
+function radiusLiterals(sheet: Rule[]): string[] {
+  const corner = /^(0|var\(--radius-(card|control|dialog|round)\))$/;
+  return offenders(
+    sheet,
+    (declaration) =>
+      !declaration.property.startsWith("--") &&
+      declaration.property.endsWith("radius") &&
+      declaration.value !== "inherit" &&
+      !declaration.value.split(/\s+/).every((part) => corner.test(part)),
+  );
+}
+
+function typeRolesUnapplied(sheet: Rule[]): string[] {
+  return Object.entries(TYPE_ROLES).flatMap(([selector, role]) => {
+    const rule = topLevel(sheet, selector);
+    if (!rule) return [`${selector} (no rule)`];
+    const set = new Map(rule.declarations.map((declaration) => [declaration.property, declaration.value]));
+    return Object.entries(role)
+      .filter(([property, value]) => set.get(property) !== value)
+      .map(([property, value]) => `${selector} ${property} is ${set.get(property)}, not ${value}`);
+  });
+}
+
+/** Rules other than a role's own that change what the role sets, or any font property. */
+function typeRoleOverrides(sheet: Rule[]): string[] {
+  const found = Object.entries(TYPE_ROLES).flatMap(([selector, role]) => {
+    const own = topLevel(sheet, selector);
+    const guarded = new Set(["font", "font-family", "font-size", "font-weight", ...Object.keys(role)]);
+    return offenders(
+      sheet.filter((rule) => rule !== own && reaches(rule.selector, selector)),
+      (declaration) => guarded.has(declaration.property),
+    );
+  });
+  return [...new Set(found)];
+}
+
+function ringCornerDrift(sheet: Rule[]): string[] {
+  const radius = topLevel(sheet, ":root")?.declarations.find(
+    (declaration) => declaration.property === "--radius-control",
+  )?.value;
+  return radius === `${RING_CORNER}px` ? [] : [`--radius-control is ${radius}, RING_CORNER is ${RING_CORNER}px`];
+}
+
+describe("the stylesheet parser", () => {
+  it("names a keyframe step and a media rule by the at-rule they sit in", () => {
+    const parsed = parse(`
+      /* a comment { with braces } */
+      @import url("x.css");
+      .a { color: red; }
+      @media (min-width: 40rem) { .b { margin: 0; } }
+      @keyframes slap-pulse { 50% { opacity: 0.5; } }
+    `);
+
+    assert.deepEqual(parsed.map(where), [
+      ".a",
+      "@media (min-width: 40rem) .b",
+      "@keyframes slap-pulse 50%",
+    ]);
+    assert.deepEqual(parsed[2]?.declarations, [{ property: "opacity", value: "0.5" }]);
+  });
+});
+
+describe("a role selector", () => {
+  it("reaches the element itself, in any state, but not a lookalike or a descendant", () => {
+    assert.equal(reaches(".menu__title", ".menu__title"), true);
+    assert.equal(reaches(".menu__title:hover", ".menu__title"), true);
+    assert.equal(reaches(".a, .lobby .menu__title.is-big", ".menu__title"), true);
+    assert.equal(reaches(".menu__title span", ".menu__title"), false);
+    assert.equal(reaches(".lobby__body", "body"), false);
+    assert.equal(reaches(".dropped__body", "body"), false);
+    assert.equal(reaches("body", "body"), true);
+  });
+});
+
+describe("styles.css", () => {
+  const sheet = parse(readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"));
+
+  it("defines every role token on the first :root block", () => {
+    const missing = missingTokens(sheet);
+    assert.deepEqual(missing, [], `:root is missing ${missing.join(", ")}`);
+  });
+
+  it("names every yellow by its role, never --accent", () => {
+    const accent = accentUses(sheet);
+    assert.deepEqual(accent, [], `--accent is still used by ${accent.join(", ")}`);
+  });
+
+  it("keeps every hex colour literal inside :root", () => {
+    const literal = hexOutsideRoot(sheet);
+    assert.deepEqual(literal, [], `hex colours outside :root: ${literal.join(", ")}`);
+  });
+
+  it("draws every keyboard focus ring 2px in --focus, and lets nothing else touch an outline", () => {
+    const faults = focusRingFaults(sheet);
+    assert.deepEqual(faults, [], `focus rings: ${faults.join("; ")}`);
+  });
+
+  it("rounds every corner with one of the four radius tokens", () => {
+    const literal = radiusLiterals(sheet);
+    assert.deepEqual(literal, [], `radii not a radius token: ${literal.join(", ")}`);
+  });
+
+  it("sets each element that has exactly one type role in that role", () => {
+    const wrong = typeRolesUnapplied(sheet);
+    assert.deepEqual(wrong, [], `type roles not applied: ${wrong.join("; ")}`);
+  });
+
+  it("lets no other rule restyle an element that has a type role", () => {
+    const resized = typeRoleOverrides(sheet);
+    assert.deepEqual(resized, [], `type roles overridden by ${resized.join(", ")}`);
+  });
+
+  it("rounds the milestone ring with the nameplate's own corner", () => {
+    assert.deepEqual(ringCornerDrift(sheet), []);
+  });
+
+  it("gives a control with no ring of its own the ink ring, not the browser's", () => {
+    const baseline = topLevel(sheet, ":focus-visible");
+
+    assert.ok(baseline, "styles.css has no top-level :focus-visible rule");
+    assert.deepEqual(baseline.declarations, [
+      { property: "outline", value: "2px solid var(--focus)" },
+      { property: "outline-offset", value: "2px" },
+    ]);
+  });
+});
+
+describe("each rule, given a sheet that breaks it", () => {
+  it("names the token :root is missing", () => {
+    const missing = missingTokens(parse(`:root { ${TOKENS.slice(1).map((token) => `${token}: 0;`).join(" ")} }`));
+    assert.deepEqual(missing, ["--turn"]);
+  });
+
+  it("names a rule that still reads --accent", () => {
+    assert.deepEqual(accentUses(parse(`.a { color: var(--ink); } .b { color: var(--accent); }`)), [".b"]);
+  });
+
+  it("names a hex literal outside :root, in any case and inside an at-rule", () => {
+    const literal = hexOutsideRoot(
+      parse(`:root { --ink: #fff; } .a { color: #FDE047; } @media (x) { .b { background: #000 !important; } }`),
+    );
+    assert.deepEqual(literal, [".a", "@media (x) .b"]);
+  });
+
+  it("names a ring that is not ink, a longhand, a wrong offset and an outline outside a ring", () => {
+    const faults = focusRingFaults(
+      parse(`
+        :root { --focus: var(--main); }
+        .a:focus-visible { outline: 2px solid var(--main); }
+        .b:focus-visible { outline: 2px solid var(--focus); outline-color: var(--main); }
+        .c:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; }
+        .seat__remove:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+        .d { outline: none; }
+        .e:focus { outline-style: none; }
+        .f { --focus: red; }
+      `),
+    );
+    assert.deepEqual(faults, [
+      ":root --focus is var(--main), not var(--ink)",
+      ".a:focus-visible outline is 2px solid var(--main)",
+      ".b:focus-visible sets outline-color",
+      ".c:focus-visible outline is 3px solid var(--focus)",
+      ".c:focus-visible outline-offset is 0, not 2px",
+      ".d sets outline outside a focus ring",
+      ".e:focus sets outline-style outside a focus ring",
+      ".f redefines --focus",
+    ]);
+  });
+
+  it("names a literal radius, a longhand and one bad part of a shorthand", () => {
+    const literal = radiusLiterals(
+      parse(`
+        .a { border-radius: 8px; }
+        .b { border-top-left-radius: 50%; }
+        .c { border-radius: 0 var(--radius-control) 3px 0; }
+        .d { border-radius: var(--radius-card) 0; }
+      `),
+    );
+    assert.deepEqual(literal, [".a", ".b", ".c"]);
+  });
+
+  it("names a type role set to the wrong value", () => {
+    const sheet = parse(`.menu__title { font-family: var(--font-display); font-size: 2rem; font-weight: 800; }`);
+    assert.ok(typeRolesUnapplied(sheet).includes(".menu__title font-size is 2rem, not var(--text-display)"));
+  });
+
+  it("names a repeated role rule, a state of it and a role property, but not a lookalike", () => {
+    const overrides = typeRoleOverrides(
+      parse(`
+        .menu__title { font-size: var(--text-display); }
+        .menu__title { font-size: 2rem; }
+        .menu__title:hover { font-weight: 400; }
+        .lobby .code__value { letter-spacing: 0; line-height: 1; }
+        .lobby__body { font-size: 1rem; }
+      `),
+    );
+    assert.deepEqual(overrides, [".menu__title", ".menu__title:hover", ".lobby .code__value"]);
+  });
+
+  it("names a nameplate corner that drifts from the ring's", () => {
+    assert.deepEqual(ringCornerDrift(parse(`:root { --radius-control: 12px; }`)), [
+      `--radius-control is 12px, RING_CORNER is ${RING_CORNER}px`,
+    ]);
+  });
+});
