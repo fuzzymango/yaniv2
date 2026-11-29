@@ -3254,3 +3254,5 @@ body {
 }
 .psE__lane--gone { background: rgb(255 255 255 / 2%); }
 .psE__lane--gone .psC__num { opacity: 0.55; }
+/* E sits on C's felt rather than Raised, so the plates read as on the table. */
+.psA__panel.psE { background: radial-gradient(ellipse at center, var(--felt), var(--felt-dark)); }
