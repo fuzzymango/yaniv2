@@ -27,50 +27,23 @@
 
 import { useState } from "react";
 import type { RoomSettings } from "@yaniv/shared";
+import { IconButton } from "../shared/IconButton.tsx";
 import { Modal } from "../shared/Modal.tsx";
 import { SETTINGS_TITLE } from "./SettingsPanel.tsx";
 import { SettingsValues } from "./SettingsValues.tsx";
-
-/**
- * Drawn rather than loaded, like the cards: two sliders, which is what a settings icon
- * looks like everywhere else. `aria-hidden`, because the button around it already says
- * what it is in words.
- */
-function SlidersIcon() {
-  return (
-    <svg
-      className="topbar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <line x1="3" y1="8" x2="21" y2="8" />
-      <line x1="3" y1="16" x2="21" y2="16" />
-      <circle cx="9" cy="8" r="2.5" />
-      <circle cx="15" cy="16" r="2.5" />
-    </svg>
-  );
-}
 
 export function SettingsDialog({ settings }: { settings: RoomSettings }) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <button
-        className="topbar__button"
-        type="button"
-        aria-label={SETTINGS_TITLE}
+      <IconButton
+        icon="settings"
+        label={SETTINGS_TITLE}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-      >
-        <SlidersIcon />
-      </button>
+      />
 
       {open && (
         // One tap in, and three ways out of it — the backdrop, the control below, and

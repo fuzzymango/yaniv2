@@ -79,7 +79,9 @@ holds across the trees, and is not discoverable by reading one file:
   names and writes no hex, radius or role size of its own; a component sets no colour or size
   either, only a hand-off such as `--seats`. `client/test/styles.test.ts` reads the stylesheet
   as text and enforces it: no hex outside `:root`, no `--accent`, every focus ring `--focus`,
-  every radius one of four tokens, and the elements that have one type role set in it. Rubik
+  every radius one of four tokens, and the elements that have one type role set in it. It
+  reads the components too: no `.tsx` holds an `<svg` but `shared/Icon.tsx`, the one icon
+  family, and `table/MilestoneRing.tsx`, which is a drawing. Rubik
   (Display, Code, Title) comes from `@fontsource-variable/rubik`, imported in `main.tsx` and
   bundled from our own origin; everything else is system type.
 - **One exported component per file, in a folder named after the screen or feature it serves**

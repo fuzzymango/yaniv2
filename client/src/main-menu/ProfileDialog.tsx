@@ -57,6 +57,7 @@ import { useState } from "react";
 import type { Call, Stats } from "@yaniv/shared";
 import type { AccountStanding } from "../session.ts";
 import { CALL_WORD } from "../announcement.ts";
+import { IconButton } from "../shared/IconButton.tsx";
 import { Modal } from "../shared/Modal.tsx";
 
 const PROFILE_TITLE = "Profile";
@@ -74,107 +75,6 @@ const ROWS: ReadonlyArray<readonly [keyof Stats, string]> = [
   ["assafs", "Assafs"],
   ["slapdowns", "Slapdowns"],
 ];
-
-/**
- * Drawn rather than loaded, like the settings' sliders: a head and shoulders, which is
- * what a profile icon looks like everywhere else. `aria-hidden`, because the button around
- * it already says what it is in words.
- */
-function PersonIcon() {
-  return (
-    <svg
-      className="topbar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
-    </svg>
-  );
-}
-
-/** A door with an arrow leaving it: the account, not the panel, being left. */
-function SignOutIcon() {
-  return (
-    <svg
-      className="topbar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4" />
-      <path d="M16 8l4 4-4 4" />
-      <line x1="20" y1="12" x2="10" y2="12" />
-    </svg>
-  );
-}
-
-/** The pencil: a name that can be changed. */
-function PencilIcon() {
-  return (
-    <svg
-      className="topbar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M4 20h4L19 9l-4-4L4 16z" />
-      <path d="M13 7l4 4" />
-    </svg>
-  );
-}
-
-/** The tick: keep what was typed. */
-function CheckIcon() {
-  return (
-    <svg
-      className="topbar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M5 12.5l4.5 4.5L19 7" />
-    </svg>
-  );
-}
-
-/** The cross: put back what was there. */
-function CrossIcon() {
-  return (
-    <svg
-      className="topbar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  );
-}
 
 type SignedIn = Extract<AccountStanding, { status: "signedIn" }>;
 
@@ -211,28 +111,6 @@ const CALL_NAME: Record<Call, string> = {
   yaniv: "Yaniv call",
   assaf: "Assaf call",
 };
-
-interface PencilProps {
-  label: string;
-  autoFocus: boolean;
-  onClick: () => void;
-}
-
-/** The pencil beside something that can be changed in place. */
-function Pencil({ label, autoFocus, onClick }: PencilProps) {
-  return (
-    <button
-      className="topbar__button"
-      type="button"
-      aria-label={label}
-      title={label}
-      autoFocus={autoFocus}
-      onClick={onClick}
-    >
-      <PencilIcon />
-    </button>
-  );
-}
 
 interface EditInPlaceProps {
   /** The field's accessible name, and the save button's. */
@@ -299,27 +177,16 @@ function EditInPlace({
           // while one is out, and cancelling one leaves nothing on screen for its answer.
           readOnly={busy}
         />
-        <button
-          className="topbar__button"
+        <IconButton
+          icon="check"
+          label={saveLabel}
           type="submit"
-          aria-label={saveLabel}
-          title={saveLabel}
           // The field keeps the focus through a click: Safari gives none to a clicked button,
           // so it would otherwise fall to the page, and a refusal — which leaves the field up —
           // would leave Escape with nowhere to land.
           onMouseDown={(event) => event.preventDefault()}
-        >
-          <CheckIcon />
-        </button>
-        <button
-          className="topbar__button"
-          type="button"
-          aria-label="Cancel"
-          title="Cancel"
-          onClick={onCancel}
-        >
-          <CrossIcon />
-        </button>
+        />
+        <IconButton icon="close" label="Cancel" onClick={onCancel} />
       </div>
     </form>
   );
@@ -460,8 +327,10 @@ export function ProfileDialog({
     ) : (
       <div className="profile__row" key={call}>
         <CallValue call={call} text={text} />
-        <Pencil
+        <IconButton
+          icon="pencil"
           label={`Change ${CALL_NAME[call]}`}
+          small
           autoFocus={returnTo === call}
           onClick={() => edit(call)}
         />
@@ -471,11 +340,9 @@ export function ProfileDialog({
 
   return (
     <>
-      <button
-        className="topbar__button"
-        type="button"
-        aria-label={PROFILE_TITLE}
-        title={PROFILE_TITLE}
+      <IconButton
+        icon="profile"
+        label={PROFILE_TITLE}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => {
@@ -483,9 +350,7 @@ export function ProfileDialog({
           setPanel(SHOWING);
           setOpen(true);
         }}
-      >
-        <PersonIcon />
-      </button>
+      />
 
       {open && (
         // The backdrop, the Close below and Escape all land here — see `Modal.tsx`.
@@ -494,15 +359,11 @@ export function ProfileDialog({
           <div className="profile__header">
             <h2 className="modal__title">{PROFILE_TITLE}</h2>
             {panel.kind !== "confirming" && (
-              <button
-                className="topbar__button"
-                type="button"
-                aria-label="Sign out"
-                title="Sign out"
+              <IconButton
+                icon="leave"
+                label="Sign out"
                 onClick={() => setPanel({ kind: "confirming" })}
-              >
-                <SignOutIcon />
-              </button>
+              />
             )}
           </div>
 
@@ -528,8 +389,10 @@ export function ProfileDialog({
               ) : (
                 <div className="profile__row">
                   <strong className="menu__name">{displayName}</strong>
-                  <Pencil
+                  <IconButton
+                    icon="pencil"
                     label="Change name"
+                    small
                     autoFocus={returnTo === "name"}
                     onClick={() => edit("name")}
                   />

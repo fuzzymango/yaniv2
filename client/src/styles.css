@@ -1025,26 +1025,32 @@ body {
 .topbar {
   display: flex;
   justify-content: flex-end;
+  gap: 0.5rem;
 }
 
-.topbar__button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/*
+ * A button that is an icon (`shared/IconButton.tsx`): round Slate, with the icon in grey ink
+ * like every neutral icon — it is there to be found, not noticed.
+ */
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
   width: var(--tap);
   height: var(--tap);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  /* Dim, because it is not part of the game — it is there to be found, not noticed. */
+  border-radius: var(--radius-round);
+  background: var(--slate);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--slate-shadow);
   color: var(--ink-dim);
   cursor: pointer;
 }
 
-.topbar__icon {
-  width: 1.5rem;
-  height: 1.5rem;
+/* Beside the thing it changes in place, as the profile's pencils are. */
+.icon-button--small {
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 /*
@@ -2130,11 +2136,6 @@ body {
   position: relative;
   z-index: 11;
   color: var(--ink);
-}
-
-.you__card .topbar__icon {
-  width: 1.15rem;
-  height: 1.15rem;
 }
 
 /*

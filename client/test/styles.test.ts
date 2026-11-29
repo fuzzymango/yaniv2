@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { RING_CORNER } from "../src/milestone.ts";
 
@@ -268,6 +268,26 @@ function ringCornerDrift(sheet: Rule[]): string[] {
   return radius === `${RING_CORNER}px` ? [] : [`--radius-control is ${radius}, RING_CORNER is ${RING_CORNER}px`];
 }
 
+/**
+ * The two `.tsx` files allowed an `<svg`: `Icon` is the client's one icon family, and the
+ * milestone ring is a drawing traced round a nameplate, not an icon.
+ */
+const SVG_ALLOWED = new Set(["shared/Icon.tsx", "table/MilestoneRing.tsx"]);
+
+function svgOutsideIcon(sources: ReadonlyMap<string, string>): string[] {
+  return [...sources]
+    .filter(([path, text]) => !SVG_ALLOWED.has(path) && text.includes("<svg"))
+    .map(([path]) => path)
+    .sort();
+}
+
+/** Every `.tsx` under `client/src`, by its path from there, with `/` between folders. */
+function clientComponents(): Map<string, string> {
+  const root = new URL("../src/", import.meta.url);
+  const paths = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((path) => path.endsWith(".tsx"));
+  return new Map(paths.map((path) => [path.replaceAll("\\", "/"), readFileSync(new URL(path, root), "utf8")]));
+}
+
 describe("the stylesheet parser", () => {
   it("names a keyframe step and a media rule by the at-rule they sit in", () => {
     const parsed = parse(`
@@ -352,6 +372,13 @@ describe("styles.css", () => {
   });
 });
 
+describe("client components", () => {
+  it("draw every icon through Icon: no other .tsx holds an <svg but the milestone ring", () => {
+    const drawn = svgOutsideIcon(clientComponents());
+    assert.deepEqual(drawn, [], `inline <svg outside Icon: ${drawn.join(", ")}`);
+  });
+});
+
 describe("each rule, given a sheet that breaks it", () => {
   it("names the token :root is missing", () => {
     const missing = missingTokens(parse(`:root { ${TOKENS.slice(1).map((token) => `${token}: 0;`).join(" ")} }`));
@@ -428,5 +455,17 @@ describe("each rule, given a sheet that breaks it", () => {
     assert.deepEqual(ringCornerDrift(parse(`:root { --radius-control: 12px; }`)), [
       `--radius-control is 12px, RING_CORNER is ${RING_CORNER}px`,
     ]);
+  });
+
+  it("names a component drawing its own <svg, but not Icon or the milestone ring", () => {
+    const drawn = svgOutsideIcon(
+      new Map([
+        ["shared/Icon.tsx", "<svg viewBox />"],
+        ["table/MilestoneRing.tsx", "<svg className />"],
+        ["table/LeaveTable.tsx", "<svg className />"],
+        ["lobby/Lobby.tsx", "<Icon name />"],
+      ]),
+    );
+    assert.deepEqual(drawn, ["table/LeaveTable.tsx"]);
   });
 });
