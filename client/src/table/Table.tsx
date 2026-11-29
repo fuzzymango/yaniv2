@@ -598,7 +598,7 @@ export function Table({
     <MoveHistory
       entries={view.moveHistory}
       nameOf={nameOf}
-      icon={variant === "A" ? undefined : <ProtoIcon name="history" />}
+      icon={<ProtoIcon name="history" />}
     />
   ) : variant === "A" ? null : (
     <span className="proto-gap" />
@@ -653,6 +653,7 @@ export function Table({
   const bottom =
     over ? null : variant === "A" ? (
       <footer className={youClass}>
+        {history}
         <Scorecard view={view} />
         {identity}
         {handWorth}
@@ -737,7 +738,6 @@ export function Table({
           because it is the phase the rule is about: `moveHistory` still arrives at
           `roundEnd`, and this screen simply stops drawing it.
         */}
-        {variant === "A" && history}
 
         {/*
           Everybody else, seated round three sides of the felt with the viewer holding the

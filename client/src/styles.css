@@ -3039,12 +3039,14 @@ body {
 }
 
 /* Drawer lists open upward from whatever holds the toggle (B, C, D). */
+.tc--A .history,
 .tc--B .history,
 .tc--C .history,
 .tc--D .history {
   position: static;
 }
 
+.tc--A .history__list,
 .tc--B .history__list,
 .tc--C .history__list,
 .tc--D .history__list {
@@ -3064,6 +3066,7 @@ body {
   color: var(--ink);
 }
 
+.tc--A .history--open .history__toggle svg,
 .tc--B .history--open .history__toggle svg,
 .tc--C .history--open .history__toggle svg,
 .tc--D .history--open .history__toggle svg {
@@ -3075,17 +3078,14 @@ body {
   --you-h: 52px;
 }
 
-.tc--A .history__toggle {
-  width: 24px;
-  height: 48px;
-  border-radius: 0 var(--radius-control) var(--radius-control) 0;
-}
-
 .tc--A .you {
   min-height: var(--you-h);
   padding: 0 12px 0 6px;
+  gap: 6px;
 }
 
+/* History moves into the bar (#306 review): a 36px round twin of the scorecard trigger. */
+.tc--A .history__toggle,
 .tc--A .you__card {
   width: 36px;
   height: 36px;
