@@ -259,9 +259,10 @@ who left and who is a bot.
 - **The facts come off the wire, not off the screen.** `connected` and `spectating` are sent
   for every seat, derived by the server from the sockets in the room at the moment it
   publishes ([ADR-0013](adr/0013-connection-derived-from-the-live-sockets.md)).
-- **Icons, each named in words** (`SeatBadge.tsx`): inline SVG in `currentColor`, a crossed
-  card for out, slashed wifi for away, a door for left, an eye for watching and a robot for a
-  bot, each chip an `img` with the word as its accessible name. Only **away** is coloured
+- **Icons, each named in words** (`SeatBadge.tsx`, through the kit's `shared/Badge.tsx` and
+  `shared/Icon.tsx`): a 12px icon in `currentColor` in an 18px chip, a crossed card for out,
+  slashed wifi for away, a door for left, an eye for watching and a robot for a bot, each chip
+  an `img` with the word as its accessible name and `title`. Only **away** is coloured
   (`--away`, orange), being the one that may yet change; a table with three watchers should
   not look like a table with three problems. Yellow is kept for "your turn" and selection.
 - **Badges survive the fade.** An out seat's cards, name and score are drawn at 40%; its
