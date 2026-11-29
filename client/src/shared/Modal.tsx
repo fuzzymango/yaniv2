@@ -19,8 +19,9 @@
  * that there is one, and there is deliberately no state here to get out of step with the
  * screen behind it.
  *
- * Fixed to the viewport rather than placed in the column, so it is the same panel in the
- * same place on a lobby, a table, a scored round and a finished match.
+ * A bottom sheet, fixed to the viewport rather than placed in the column, so it is the same
+ * panel in the same place on a lobby, a table, a scored round and a finished match. Its look
+ * is all `styles.css`'s `.modal`; nothing here knows where on the screen it sits.
  */
 
 import type { ReactNode } from "react";
@@ -40,12 +41,9 @@ interface ModalProps {
    */
   showTitle?: boolean;
   /**
-   * Whether the panel takes the wider of its two widths. Default no: a question asked
-   * behind one of these is usually a sentence and two buttons, and the narrow width is what
-   * keeps it reading as a dialog rather than a page. The scorecard is the exception, and for
-   * the opposite reason `showTitle` has one — it is a grid of every seat in the room, and a
-   * width sized for a sentence would force it to scroll horizontally for no reason a reader
-   * could see.
+   * Nothing, for now: every panel is one bottom sheet capped to the column (#303), and the
+   * scorecard, the one caller that passes it, keeps it until its own module decides where its
+   * grid sits.
    */
   wide?: boolean;
   /**
@@ -67,7 +65,6 @@ interface ModalProps {
 export function Modal({
   title,
   showTitle = true,
-  wide = false,
   dismissible = true,
   children,
   onDismiss,
@@ -89,7 +86,7 @@ export function Modal({
       }}
     >
       <div
-        className={`modal__panel ${wide ? "modal__panel--wide" : ""}`}
+        className="modal__panel"
         role="dialog"
         aria-modal="true"
         aria-label={title}

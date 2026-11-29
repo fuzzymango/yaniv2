@@ -570,6 +570,24 @@ nor does the menu: a refusal is a toast over whichever is up (`Toasts`, spec #24
 mounts and a failure draws **nothing** (`google.ts`,
 docs/adr/0020) — sign-in is an option, never a wall.
 
+### The client draws from one kit
+
+**Every screen builds its controls from the same few pieces** (spec #303, `client/src/shared/`
+and the role tokens of `docs/adr/0030`), so a button or a dialog looks and behaves alike
+wherever it appears. The pieces are one icon family (`Icon`, the only `<svg>` a component
+draws), an `IconButton`, a `.button` in four variants (plain, main, quiet and destructive), a
+`SegmentedControl`, text fields drawn as Wells, a `Badge`, and the dialog. A screen arranges
+them and does not restyle them, and `client/test/styles.test.ts` guards their sizes, surfaces
+and type roles.
+
+**Every dialog is a bottom sheet.** `Modal` draws a Raised panel over a 55% scrim, 8px in
+from the bottom and sides plus the home indicator, capped to the 30rem column and centred, so
+on a desktop it sits at the foot of the same column every screen does. A panel taller than
+the screen stops 8px from the top and scrolls inside itself, so its top is never out of
+reach. Only the look changed. The backdrop, Escape, `dismissible` and focus contract is the
+one `Modal` always had, with no ✕ added. `wide` does nothing until the scorecard's own
+module decides where its grid sits.
+
 ### The client's session core
 
 The browser client's logic lives in `client/src/session.ts`, a plain module outside React that

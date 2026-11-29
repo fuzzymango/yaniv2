@@ -204,6 +204,26 @@ const SIZES: Record<string, Record<string, string>> = {
   '.segmented__option[aria-pressed="true"]': { background: "var(--chosen)", color: "var(--main-ink)" },
 };
 
+/*
+ * #303's dialog: a bottom sheet on Raised over the scrim, 8px in from the bottom and sides plus
+ * the home indicator, under the notch at most, capped to the column, and the scroller when it is
+ * taller than the screen.
+ */
+const SHEET = "max(8px, env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))";
+const DIALOG: Record<string, Record<string, string>> = {
+  ".modal": { "align-items": "flex-end", padding: SHEET, background: "var(--scrim)" },
+  ".modal__panel": {
+    "max-width": "30rem",
+    "max-height": "100%",
+    "overflow-y": "auto",
+    "border-radius": "var(--radius-dialog)",
+    background: "var(--raised)",
+    "box-shadow": "inset 0 0 0 1px var(--edge), var(--raised-shadow)",
+  },
+  ".modal__hint": { color: "var(--ink-dim)" },
+  ".modal__choice": { display: "flex" },
+};
+
 /** Tokens #303 removed: nothing may define one or read it, in the sheet or a component. */
 const REMOVED_TOKEN = /--(surface|tap-compact)(?![\w-])/;
 
@@ -418,6 +438,11 @@ describe("styles.css", () => {
   it("stands every control at --control-h, makes a text field and a segmented track Wells, and --tap 44px", () => {
     const wrong = unapplied(sheet, SIZES);
     assert.deepEqual(wrong, [], `sizes not applied: ${wrong.join("; ")}`);
+  });
+
+  it("draws every dialog as a bottom sheet on Raised over the scrim, capped to the column", () => {
+    const wrong = unapplied(sheet, DIALOG);
+    assert.deepEqual(wrong, [], `dialog not a bottom sheet: ${wrong.join("; ")}`);
   });
 
   it("lets no other rule restyle an element that has a type role", () => {

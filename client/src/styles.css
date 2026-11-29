@@ -1036,44 +1036,39 @@ body {
 }
 
 /*
- * The panel behind the icon, over whatever screen opened it. Fixed to the viewport rather
- * than placed in the column, so it is the same panel in the same place on a table, a
- * scored round and a finished match.
+ * The panel behind the icon, over whatever screen opened it: a bottom sheet, 8px in from the
+ * bottom and sides and clear of the home indicator, in the same centred column as every
+ * screen. Fixed to the viewport rather than placed in the column, so it is the same panel in
+ * the same place on a table, a scored round and a finished match.
  */
 .modal {
   position: fixed;
   inset: 0;
   z-index: 10;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 1.25rem;
-  background: rgb(0 0 0 / 60%);
+  padding: max(8px, env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
+  background: var(--scrim);
 }
 
+/*
+ * Opaque, unlike the translucent surfaces on the screens: there is a table behind it. Taller
+ * than the screen, it stops at the backdrop's padding and scrolls inside, so its top is never
+ * off the screen and out of reach.
+ */
 .modal__panel {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   width: 100%;
-  max-width: 22rem;
+  max-width: 30rem;
+  max-height: 100%;
+  overflow-y: auto;
   padding: 1.25rem;
   border-radius: var(--radius-dialog);
-  /* Opaque, unlike the translucent surfaces on the screens: there is a table behind it. */
-  background: var(--felt-dark);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
-}
-
-/*
- * The scorecard's panel: **as wide as its grid needs and no wider**, up to what the screen
- * has. The cap alone was not enough — `.modal__panel` above is `width: 100%`, so a panel
- * given a wider cap simply took all of it, and a two-player card came out as wide as a
- * six-player one with acres of felt between the columns. `fit-content` is what makes the
- * width a fact about the room rather than about the dialog.
- */
-.modal__panel--wide {
-  width: fit-content;
-  max-width: min(94dvw, 44rem);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--raised-shadow);
 }
 
 .modal__title {
