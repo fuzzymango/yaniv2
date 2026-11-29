@@ -2839,3 +2839,411 @@ body {
   font-size: 1.5rem;
   font-weight: 700;
 }
+
+/* ======================================================================================
+ * PROTOTYPE (#306) — table-controls variants. Throwaway; lives on prototype/table-controls.
+ * Scoped by `.tc--A` … `.tc--D` on the table's <main>.
+ * ====================================================================================== */
+
+.proto-switcher {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: #f0f;
+  color: #000;
+  font: 600 12px/1 system-ui;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 60%);
+  transform: translateX(-50%);
+}
+
+.proto-switcher button {
+  width: 26px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #000;
+  color: #f0f;
+  font: 700 15px/1 system-ui;
+  cursor: pointer;
+}
+
+.proto-destructive {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--slate);
+  color: var(--danger);
+}
+
+.tc {
+  --viewer-rows: calc(
+    var(--hand-row-h) + 0.75rem + var(--you-h) + max(1.25rem, env(safe-area-inset-bottom))
+  );
+}
+
+/* Shared kit stand-ins: 44px Slate circles for the corner; `.button` at 48px on Slate. */
+.tc .topbar {
+  top: 8px;
+  right: 8px;
+  gap: 8px;
+}
+
+.tc .topbar--left {
+  right: auto;
+  left: 8px;
+}
+
+.tc .topbar__button,
+.tc .you__card,
+.tc .history__toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--slate);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--slate-shadow);
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+
+.tc .topbar__icon {
+  width: 20px;
+  height: 20px;
+}
+
+.tc .you__card .topbar__icon {
+  width: 18px;
+  height: 18px;
+}
+
+.tc .button {
+  min-height: 48px;
+  border: 0;
+  background: var(--slate);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--slate-shadow);
+  font-weight: 700;
+}
+
+.tc .button--primary,
+.tc .call--live {
+  background: var(--main);
+  color: var(--main-ink);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 35%);
+}
+
+.tc .call:disabled {
+  opacity: 1;
+  color: color-mix(in srgb, var(--ink-dim) 55%, transparent);
+}
+
+.tc .call--live {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--main) 40%, transparent),
+    0 0 14px 2px color-mix(in srgb, var(--main) 45%, transparent);
+}
+
+/* The viewer's name and score, set in the plate's type (13/600 over 19/700). */
+.tc .you {
+  gap: 10px;
+  background: var(--slate);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--slate-shadow);
+  font-size: 13px;
+}
+
+.tc .you--turn {
+  box-shadow:
+    0 0 0 2px var(--turn),
+    0 0 8px 1px color-mix(in srgb, var(--turn) 55%, transparent),
+    var(--slate-shadow);
+}
+
+.tc .you--went-out {
+  box-shadow:
+    0 0 0 2px var(--danger),
+    0 0 8px 1px color-mix(in srgb, var(--danger) 55%, transparent),
+    var(--slate-shadow);
+}
+
+.tc .you__id {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tc .player__name {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tc .you .player__score {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.tc .you .player__total {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tc .you .player__pts {
+  margin-left: 0;
+  color: var(--ink-dim);
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.tc .you .player__lead {
+  color: var(--ink-dim);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tc .you__value {
+  flex: none;
+  color: var(--ink-dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.tc .you__value b {
+  color: var(--ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc .proto-gap {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+/* Drawer lists open upward from whatever holds the toggle (B, C, D). */
+.tc--B .history,
+.tc--C .history,
+.tc--D .history {
+  position: static;
+}
+
+.tc--B .history__list,
+.tc--C .history__list,
+.tc--D .history__list {
+  position: absolute;
+  /* Above the hand, not over it: the drawer is read mid-turn. */
+  bottom: calc(100% + var(--hand-row-h) + 0.75rem);
+  left: 0;
+  z-index: 6;
+  width: min(20rem, 70vw);
+  max-height: min(calc(var(--entry-h) * 4), 45dvh);
+  border: 0;
+  background: rgb(0 0 0 / 85%);
+  box-shadow: var(--raised-shadow);
+}
+
+.tc .history--open .history__toggle {
+  color: var(--ink);
+}
+
+.tc--B .history--open .history__toggle svg,
+.tc--C .history--open .history__toggle svg,
+.tc--D .history--open .history__toggle svg {
+  transform: rotate(90deg);
+}
+
+/* ---- A: in place. The kit's sizes on today's layout; the bar becomes a 52px strip. ---- */
+.tc--A {
+  --you-h: 52px;
+}
+
+.tc--A .history__toggle {
+  width: 24px;
+  height: 48px;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.tc--A .you {
+  min-height: var(--you-h);
+  padding: 0 12px 0 6px;
+}
+
+.tc--A .you__card {
+  width: 36px;
+  height: 36px;
+  background: rgb(255 255 255 / 6%);
+  box-shadow: none;
+}
+
+.tc--A .call {
+  min-height: 48px;
+}
+
+/* ---- B: dock. One bar holds every match control; the call row is gone. ---- */
+.tc--B {
+  --you-h: 60px;
+}
+
+.tc--B .you {
+  min-height: var(--you-h);
+  padding: 0 8px;
+  gap: 8px;
+}
+
+.tc--B .you__card,
+.tc--B .history__toggle {
+  width: 40px;
+  height: 40px;
+  background: rgb(255 255 255 / 6%);
+  box-shadow: none;
+}
+
+.tc--B .call,
+.tc--B .deal {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tc--B .call:disabled {
+  background: rgb(0 0 0 / 25%);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.tc--B .hint,
+.tc--D .hint {
+  margin: 0;
+  min-height: 0;
+  color: var(--ink-dim);
+  font-size: 12px;
+}
+
+/* ---- C: corners. The viewer wears a real plate; one control in each corner. ---- */
+.tc--C {
+  --you-h: 52px;
+}
+
+.tc--C .proto-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--you-h);
+}
+
+.tc--C .you {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  width: 144px;
+  height: var(--plate-h);
+  min-height: 0;
+  padding: 0 10px;
+}
+
+.tc--C .you__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tc--C .you__top .player__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tc--C .you__value b {
+  font-size: 11px;
+}
+
+.tc--C .call {
+  min-height: 48px;
+  width: 9.5rem;
+  padding: 0;
+}
+
+/* ---- D: thumb. A round call at the bottom right; one ⋯ menu in the top corner. ---- */
+.tc--D {
+  --you-h: 64px;
+}
+
+.tc--D .proto-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--you-h);
+}
+
+.tc--D .you {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 12px 0 0;
+  gap: 8px;
+  overflow: visible;
+}
+
+.tc--D .history__toggle {
+  width: 24px;
+  height: 52px;
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  background: rgb(255 255 255 / 6%);
+  box-shadow: none;
+}
+
+.tc--D .you__card {
+  width: 32px;
+  height: 32px;
+  margin-left: -4px;
+  background: none;
+  box-shadow: none;
+}
+
+.tc--D .call,
+.tc--D .deal {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--radius-round);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tc--D .call:disabled {
+  background: rgb(0 0 0 / 25%);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.tc--D .hint {
+  flex: none;
+  width: 64px;
+  text-align: center;
+}

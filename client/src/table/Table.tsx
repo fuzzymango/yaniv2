@@ -54,6 +54,9 @@ import type {
 import { handValue } from "@yaniv/shared";
 import { CardsInFlight, useCardFlight } from "./CardsInFlight.tsx";
 import { MoveHistory } from "./MoveHistory.tsx";
+import { PrototypeSwitcher } from "../shared/PrototypeSwitcher.tsx";
+import { ProtoIcon, RoomMenu } from "./PrototypeControls.tsx";
+import { forcedCall, usePrototypeVariant } from "../prototypeVariant.ts";
 import { PlayingCard, cardLabel } from "../shared/PlayingCard.tsx";
 import { CascadeReveal, OpponentSeat, Seat, SeatZone } from "./Seat.tsx";
 import { SettingsDialog } from "../settings/SettingsDialog.tsx";
@@ -552,6 +555,128 @@ export function Table({
           }
         : { said: `${nameOf(view.currentTurnPlayerId)} is playing`, tone: yourTurn ? "turn--yours" : "" };
 
+  /* ---------------- PROTOTYPE (#306): the controls, as pieces each variant lays out ---------------- */
+  const variant = usePrototypeVariant();
+  const callLive = canCall || (live && yours !== null && forcedCall());
+  const short = variant === "B" || variant === "D";
+  const callSlot =
+    over || (live && yours === null) ? null : live ? (
+      <button
+        className={`button call ${callLive ? "call--live" : ""}`}
+        type="button"
+        disabled={!callLive}
+        onClick={onCallYaniv}
+      >
+        Yaniv!
+      </button>
+    ) : dealOffered ? (
+      <button
+        className="button button--primary deal"
+        type="button"
+        disabled={busy || dealHeld}
+        onClick={onNextRound}
+      >
+        {short ? "Deal" : "Deal next round"}
+      </button>
+    ) : (
+      <p className="hint">{short ? "Waiting…" : "Waiting for the next round."}</p>
+    );
+
+  const history = live ? (
+    <MoveHistory
+      entries={view.moveHistory}
+      nameOf={nameOf}
+      icon={variant === "A" ? undefined : <ProtoIcon name="history" />}
+    />
+  ) : variant === "A" ? null : (
+    <span className="proto-gap" />
+  );
+
+  const corner =
+    variant === "C" ? (
+      <>
+        <div className="topbar topbar--left">
+          <LeaveTable busy={busy} onExit={onExit} />
+        </div>
+        <div className="topbar">
+          <SettingsDialog settings={view.settings} />
+        </div>
+      </>
+    ) : variant === "D" ? (
+      <div className="topbar">
+        <RoomMenu settings={view.settings} busy={busy} onExit={onExit} />
+      </div>
+    ) : (
+      <div className="topbar">
+        <LeaveTable busy={busy} onExit={onExit} />
+        <SettingsDialog settings={view.settings} />
+      </div>
+    );
+
+  const scoreLine =
+    result !== null && yourRound !== null ? (
+      <span className="you__scored">
+        <ScoredDetail player={yourRound} clock={clockFor(view.you.id)} still={counting?.still} />
+      </span>
+    ) : (
+      <span className="player__score">
+        <span className="player__total">{view.you.score}</span>
+        <span className="player__pts">pts</span>
+      </span>
+    );
+  const handWorth =
+    live && yours !== null ? (
+      <span className="you__value">
+        <b>{handValue(yours.hand)}</b> in hand
+      </span>
+    ) : null;
+  const youClass = `you ${live && yourTurn ? "you--turn" : ""} ${yourOutShown ? "you--went-out" : ""}`;
+  const identity = (
+    <span className="you__id">
+      <span className="player__name">{view.you.name}</span>
+      {scoreLine}
+    </span>
+  );
+
+  const bottom =
+    over ? null : variant === "A" ? (
+      <footer className={youClass}>
+        <Scorecard view={view} />
+        {identity}
+        {handWorth}
+      </footer>
+    ) : variant === "B" ? (
+      <footer className={youClass}>
+        {history}
+        <Scorecard view={view} />
+        {identity}
+        {handWorth}
+        {callSlot}
+      </footer>
+    ) : variant === "C" ? (
+      <div className="proto-row">
+        {history}
+        <footer className={youClass}>
+          <span className="you__top">
+            <span className="player__name">{view.you.name}</span>
+            {handWorth}
+          </span>
+          {scoreLine}
+        </footer>
+        <Scorecard view={view} />
+      </div>
+    ) : (
+      <div className="proto-row">
+        <footer className={youClass}>
+          {history}
+          <Scorecard view={view} />
+          {identity}
+          {handWorth}
+        </footer>
+        {callSlot}
+      </div>
+    );
+
   return (
     <>
       {/*
@@ -567,7 +692,7 @@ export function Table({
         keeps what it is better at — how far the table moves, and in which directions.
       */}
       <main
-        className={`screen table${jolt ? " table--jolt" : ""}`}
+        className={`screen table tc tc--${variant}${jolt ? " table--jolt" : ""}`}
         style={{ "--jolt-ms": `${SHAKE_MS}ms` } as CSSProperties}
         ref={rootRef}
       >
@@ -590,12 +715,7 @@ export function Table({
           icon and its own way out, and two of each on one screen would be two answers to
           the same tap (issue #130).
         */}
-        {!over && (
-          <div className="topbar">
-            <LeaveTable busy={busy} onExit={onExit} />
-            <SettingsDialog settings={view.settings} />
-          </div>
-        )}
+        {!over && corner}
 
         {/*
           The round so far, behind an arrow on the left edge (issues #89, #91) — and only
@@ -605,7 +725,7 @@ export function Table({
           because it is the phase the rule is about: `moveHistory` still arrives at
           `roundEnd`, and this screen simply stops drawing it.
         */}
-        {live && <MoveHistory entries={view.moveHistory} nameOf={nameOf} />}
+        {variant === "A" && history}
 
         {/*
           Everybody else, seated round three sides of the felt with the viewer holding the
@@ -754,29 +874,7 @@ export function Table({
           scored-round branch below is left alone deliberately — dealing the next round is
           not a move in a hand, and who may ask for it is the server's rule.
         */}
-        {over || (live && yours === null) ? null : live ? (
-          <button
-            className={`button call ${canCall ? "call--live" : ""}`}
-            type="button"
-            disabled={!canCall}
-            onClick={onCallYaniv}
-          >
-            Yaniv!
-          </button>
-        ) : dealOffered ? (
-          <button
-            className="button button--primary deal"
-            type="button"
-            disabled={busy || dealHeld}
-            onClick={onNextRound}
-          >
-            Deal next round
-          </button>
-        ) : (
-          // Its own class rather than `notice`, which carries news that has just arrived.
-          // This is a standing fact about the screen.
-          <p className="hint">Waiting for the next round.</p>
-        )}
+        {(variant === "A" || variant === "C") && callSlot}
 
         {/*
           The viewer's own hand, in the order the server sorted it and in no other: sorting
@@ -848,40 +946,7 @@ export function Table({
           up and that number is there to be read off them, so the row says where the round
           left this player instead, in the words every seat's label uses.
         */}
-        <footer
-          className={`you ${live && yourTurn ? "you--turn" : ""} ${
-            yourOutShown ? "you--went-out" : ""
-          }`}
-        >
-          {/*
-            The way into the match's history, in the bar the player's own standing is in
-            and to the left of their name (docs/adr/0017). Not up in the corner with the
-            settings and the way out: those are about the *room*, and this is about the
-            match being played. It offers itself nothing once the match is over — see
-            `Scorecard.tsx`.
-          */}
-          <Scorecard view={view} />
-          <span className="player__name">{view.you.name}</span>
-          {result !== null && yourRound !== null ? (
-            <ScoredDetail
-              player={yourRound}
-              clock={clockFor(view.you.id)}
-              still={counting?.still}
-            />
-          ) : (
-            <>
-              {/*
-                What the hand is worth, where there is one to weigh: a watcher's row keeps
-                their name and their frozen total, and says nothing about cards they are
-                not holding.
-              */}
-              {yours !== null && (
-                <span className="you__value">{handValue(yours.hand)} in hand</span>
-              )}
-              <span className="player__score">{view.you.score} pts</span>
-            </>
-          )}
-        </footer>
+        {bottom}
       </main>
 
       {/*
@@ -893,6 +958,7 @@ export function Table({
         `CardsInFlight.tsx`.
       */}
       <CardsInFlight flying={flying} onSettled={settle} />
+      <PrototypeSwitcher />
     </>
   );
 }

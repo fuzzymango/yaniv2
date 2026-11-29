@@ -28,6 +28,7 @@ import type {
   SlapdownHistoryEntryView,
   TurnHistoryEntryView,
 } from "@yaniv/shared";
+import type { ReactNode } from "react";
 import { PlayingCard } from "../shared/PlayingCard.tsx";
 
 interface MoveHistoryProps {
@@ -38,6 +39,8 @@ interface MoveHistoryProps {
    * round's own record makes — so the name is looked up against the roster on the screen.
    */
   nameOf: (playerId: string) => string;
+  /** PROTOTYPE (#306): what the toggle draws in place of the arrow, for the variants. */
+  icon?: ReactNode;
 }
 
 /**
@@ -97,11 +100,11 @@ function SlapdownEntry({
   );
 }
 
-export function MoveHistory({ entries, nameOf }: MoveHistoryProps) {
+export function MoveHistory({ entries, nameOf, icon }: MoveHistoryProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="history">
+    <div className={`history ${open ? "history--open" : ""}`}>
       {/*
         The arrow, and the whole of the control. It stays on the edge whether the drawer is
         out or not, so the tap that puts it away is in the place the tap that pulled it out
@@ -114,7 +117,7 @@ export function MoveHistory({ entries, nameOf }: MoveHistoryProps) {
         aria-label={open ? "Hide the round's moves" : "Show the round's moves"}
         onClick={() => setOpen(!open)}
       >
-        <span aria-hidden="true">{open ? "‹" : "›"}</span>
+        {icon ?? <span aria-hidden="true">{open ? "‹" : "›"}</span>}
       </button>
 
       {/*
