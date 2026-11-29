@@ -24,7 +24,7 @@ export default defineConfig({
        * needs CORS, and there is no build-time server URL to get wrong.
        */
       "/socket.io": {
-        target: "http://localhost:3000",
+        target: process.env.YANIV_SERVER ?? "http://localhost:3000", // PROTOTYPE: another session holds 3000
         ws: true,
       },
     },

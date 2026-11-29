@@ -27,10 +27,11 @@
  * frame and then take it away, which reads as an animation, and no animation was asked for.
  */
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import type { PlayerGameView } from "@yaniv/shared";
-import { Modal } from "../shared/Modal.tsx";
-import { scorecardGrid } from "../scorecard.ts";
+// PROTOTYPE (#307): the variants replace the Modal below; `?open` opens the card on load.
+import { PrototypeScorecard } from "./PrototypeScorecard.tsx";
+import { PrototypeSwitcher } from "../shared/PrototypeSwitcher.tsx";
 
 /** What the panel is called to a screen reader. It is never drawn — see below. */
 const TITLE = "Scorecard";
@@ -69,36 +70,12 @@ function CardIcon({ open }: { open: boolean }) {
   );
 }
 
-/**
- * The card scrolled to its newest round **once, as it is attached**, and never again.
- *
- * A stable identity is the whole of it: React runs a callback ref when the element arrives
- * and when it goes, so an inline closure — a new function every render — would re-run on
- * every broadcast underneath the open card, which is about once a second while bots play.
- * A player who had scrolled up to round 2 would be dragged back to the bottom mid-read.
- * The panel is unmounted when the card is closed, so every *opening* is a fresh attach and
- * lands on the newest round again.
- */
-function useScrollToNewest(): (box: HTMLDivElement | null) => void {
-  return useCallback((box: HTMLDivElement | null) => {
-    if (box) box.scrollTop = box.scrollHeight;
-  }, []);
-}
-
 export function Scorecard({ view }: { view: PlayerGameView }) {
-  const [open, setOpen] = useState(false);
-  const scrollToNewest = useScrollToNewest();
+  const [open, setOpen] = useState(() => new URLSearchParams(location.search).has("open"));
 
   // The one read of the phase here, and the reason the card needs no effect to close it.
   const over = view.phase === "gameEnd";
   const showing = open && !over;
-
-  // Assembled only while the card is up: this component re-renders with the table under
-  // it, which is every broadcast and every frame of a card in flight, and the grid is of
-  // no interest to any of them.
-  const { columns, rows } = showing
-    ? scorecardGrid(view)
-    : { columns: [], rows: [] };
 
   return (
     <>
@@ -115,66 +92,8 @@ export function Scorecard({ view }: { view: PlayerGameView }) {
         </button>
       )}
 
-      {showing && (
-        // No visible heading: the names and the numbers are the whole document, and a
-        // caption over them would be the panel talking about itself. The name is still
-        // said to a screen reader — see `Modal.tsx`.
-        <Modal title={TITLE} showTitle={false} wide onDismiss={() => setOpen(false)}>
-          {/*
-            Scrolled to the bottom as it opens, so a long match shows the round it is
-            actually in and "where are we now" needs no scrolling. Earlier rounds are up
-            the way a player would reach for them on paper.
-          */}
-          <div className="scorecard" ref={scrollToNewest}>
-            <table className="scorecard__grid">
-              {/*
-                Column headers for the names and row headers for the round numbers, which
-                is structure rather than labelling: it is what lets a screen reader
-                navigate the grid instead of reading out a stream of numbers.
-              */}
-              <thead>
-                <tr>
-                  {/*
-                    The corner above the round numbers. It names the row headers under it
-                    to a screen reader and draws nothing, there being nothing on paper
-                    above a column of round numbers either.
-                  */}
-                  <th scope="col">
-                    <span className="offscreen">Round</span>
-                  </th>
-                  {columns.map((column) => (
-                    <th scope="col" key={column.playerId}>
-                      {column.name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.roundNumber}>
-                    <th scope="row">{row.roundNumber}</th>
-                    {row.cells.map((cell, index) =>
-                      cell.played ? (
-                        <td
-                          className={cell.tone ? `scorecard__cell--${cell.tone}` : ""}
-                          key={columns[index]!.playerId}
-                        >
-                          {cell.total}
-                        </td>
-                      ) : (
-                        // Empty, and empty means one thing: that seat was out of the match
-                        // by this round. Decided in `scorecard.ts`, not by finding nothing
-                        // to draw here.
-                        <td key={columns[index]!.playerId} />
-                      ),
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Modal>
-      )}
+      <PrototypeSwitcher />
+      {showing && <PrototypeScorecard view={view} onClose={() => setOpen(false)} />}
     </>
   );
 }
