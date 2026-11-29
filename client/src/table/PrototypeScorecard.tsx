@@ -319,7 +319,7 @@ function VariantE({ grid, onClose }: { grid: ProtoGrid; onClose: () => void }) {
   useEscape(onClose);
   const { dy, dragging, panel, handlers } = useSwipeDown(onClose);
   return (
-    <div className="psA" onClick={onClose} style={{ opacity: 1 - Math.min(dy / 600, 0.5) }}>
+    <div className="psA" onClick={onClose} style={{ background: `rgb(0 0 0 / ${55 * (1 - Math.min(dy / 600, 0.5))}%)` }}>
       <div
         ref={panel}
         className="psA__panel psE"
