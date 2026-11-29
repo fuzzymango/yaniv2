@@ -10,6 +10,7 @@ export const VARIANTS = [
   { key: "B", name: "Drawer" },
   { key: "C", name: "Page" },
   { key: "D", name: "Seats down" },
+  { key: "E", name: "Plates down" },
 ] as const;
 
 export type VariantKey = (typeof VARIANTS)[number]["key"];

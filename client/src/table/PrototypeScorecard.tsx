@@ -13,8 +13,10 @@
  * `?fake=0` shows the real match's card instead of the fake one. Copy values, not code.
  * Lives on `prototype/scorecard` only; never merge.
  */
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PlayerGameView } from "@yaniv/shared";
+import type { Badge } from "../status.ts";
+import { SeatBadge } from "./SeatBadge.tsx";
 import { scorecardGrid, type ScorecardCell } from "../scorecard.ts";
 import { fakeGrid, type ProtoGrid } from "../prototypeScorecardData.ts";
 import { param, usePrototypeVariant } from "../prototypeVariant.ts";
@@ -279,6 +281,116 @@ function VariantD({ grid, onClose }: { grid: ProtoGrid; onClose: () => void }) {
   );
 }
 
+/* ------------------------------------------------- E: C's cells, D's layout */
+
+/**
+ * Pull the sheet down to close it: drag from the handle strip, and past a third of the way
+ * (or a quick flick) it goes; short of that it springs back.
+ */
+function useSwipeDown(onClose: () => void) {
+  const [dy, setDy] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const start = useRef<{ y: number; t: number } | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const handlers = {
+    onPointerDown: (e: React.PointerEvent) => {
+      start.current = { y: e.clientY, t: performance.now() };
+      setDragging(true);
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      if (start.current) setDy(Math.max(0, e.clientY - start.current.y));
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      if (!start.current) return;
+      const moved = Math.max(0, e.clientY - start.current.y);
+      const speed = moved / Math.max(1, performance.now() - start.current.t);
+      const height = panel.current?.offsetHeight ?? 400;
+      start.current = null;
+      setDragging(false);
+      if (moved > height / 3 || speed > 0.6) onClose();
+      else setDy(0);
+    },
+  };
+  return { dy, dragging, panel, handlers: { ...handlers, onPointerCancel: handlers.onPointerUp } };
+}
+
+function VariantE({ grid, onClose }: { grid: ProtoGrid; onClose: () => void }) {
+  useEscape(onClose);
+  const { dy, dragging, panel, handlers } = useSwipeDown(onClose);
+  return (
+    <div className="psA" onClick={onClose} style={{ opacity: 1 - Math.min(dy / 600, 0.5) }}>
+      <div
+        ref={panel}
+        className="psA__panel psE"
+        role="dialog"
+        aria-label="Scorecard"
+        onClick={(e) => e.stopPropagation()}
+        style={{ transform: `translateY(${dy}px)`, transition: dragging ? "none" : "transform 160ms ease-out" }}
+      >
+        <div className="psE__grip" {...handlers}>
+          <div className="psA__handle" aria-hidden="true" />
+        </div>
+        <div className="psE__body">
+          {/* The seats: the table's own nameplates, so the card reads as the table's. */}
+          <div className="psE__plates" {...handlers}>
+            <div className="psE__corner" />
+            {grid.columns.map((c) => {
+              const badges: Badge[] =
+                c.status === "left" ? ["left"] : [...(c.status === "out" ? (["out"] as const) : []), ...(c.isBot ? (["bot"] as const) : [])];
+              return (
+                <div key={c.playerId} className={`psE__seat ${c.status !== "in" ? "table-seat--out" : ""}`}>
+                  <div className={`table-seat__label ${c.isYou ? "psE__plate--you" : ""}`}>
+                    <div className="table-seat__top">
+                      <span className="table-seat__name" title={c.name}>{c.name}</span>
+                      {c.isYou && (
+                        <span className="seat-badge" role="img" aria-label="you" title="you"><Person /></span>
+                      )}
+                      {badges.map((b) => <SeatBadge badge={b} key={b} />)}
+                    </div>
+                    <div className="table-seat__detail">
+                      <span className="table-seat__score">
+                        {c.total ?? "–"}
+                        <span className="table-seat__pts">pts</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {/* The rounds, newest at the right, scrolled there as the sheet opens. */}
+          <div className="psE__rounds" ref={toRight}>
+            <div className="psE__head" {...handlers}>
+              {grid.rows.map((r) => <span key={r.roundNumber}>{r.roundNumber}</span>)}
+            </div>
+            {grid.columns.map((c, i) => (
+              <div key={c.playerId} className={`psE__lane ${c.status !== "in" ? "psE__lane--gone" : ""}`}>
+                {grid.rows.map((r) => {
+                  const cell = r.cells[i]!;
+                  return (
+                    <span key={r.roundNumber} className={`psE__cell ${toneClass(cell)}`}>
+                      {cell.played ? (
+                        <>
+                          <span className="psC__num">{cell.total}</span>
+                          {cell.tone && <span className="psC__tag">{TAG[cell.tone]}</span>}
+                          {!cell.tone && cell.total > grid.maxScore && <span className="psC__tag psC__tag--out">out</span>}
+                        </>
+                      ) : (
+                        <span className="psC__blank" aria-hidden="true">·</span>
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PrototypeScorecard({ view, onClose }: { view: PlayerGameView; onClose: () => void }) {
   const variant = usePrototypeVariant();
   const close = useCallback(onClose, [onClose]);
@@ -286,5 +398,6 @@ export function PrototypeScorecard({ view, onClose }: { view: PlayerGameView; on
   if (variant === "B") return <VariantB grid={grid} onClose={close} />;
   if (variant === "C") return <VariantC grid={grid} onClose={close} />;
   if (variant === "D") return <VariantD grid={grid} onClose={close} />;
+  if (variant === "E") return <VariantE grid={grid} onClose={close} />;
   return <VariantA grid={grid} onClose={close} />;
 }
