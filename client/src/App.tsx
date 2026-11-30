@@ -29,9 +29,21 @@ import { Room } from "./table/Room.tsx";
 import { Table } from "./table/Table.tsx";
 import type { Session, SessionSnapshot } from "./session.ts";
 import { useSession } from "./useSession.ts";
+import { PrototypeProfile } from "./main-menu/PrototypeProfile.tsx"; // PROTOTYPE (#309)
+import { PrototypeSwitcher } from "./shared/PrototypeSwitcher.tsx"; // PROTOTYPE (#309)
 
 export function App({ session }: { session: Session }) {
   const snapshot = useSession(session);
+
+  // PROTOTYPE (#309): `?proto=profile` draws the signed-in menu + profile variants on a fake account.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get("proto") === "profile") {
+    return (
+      <>
+        <PrototypeProfile />
+        {!new URLSearchParams(location.search).has("noswitch") && <PrototypeSwitcher />}
+      </>
+    );
+  }
 
   return (
     <>
