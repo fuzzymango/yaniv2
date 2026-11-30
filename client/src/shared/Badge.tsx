@@ -1,7 +1,7 @@
 import { Icon } from "./Icon.tsx";
 import type { IconName } from "./Icon.tsx";
 
-export function Badge({ icon, label, tone }: { icon: IconName; label: string; tone?: "away" | undefined }) {
+export function Badge({ icon, label, tone }: { icon: IconName; label: string; tone?: "away" }) {
   return (
     <span
       className={tone ? `badge badge--${tone}` : "badge"}
