@@ -121,7 +121,7 @@ function Menu({ corner, identity }: { corner?: ReactNode; identity?: ReactNode }
         </button>
         <p className="pp-or">or join one</p>
         <RoomCodeField value={code} disabled={false} onChange={setCode} />
-        <button className="button" type="submit" disabled={code.length < 4}>
+        <button className={code.length < 4 ? "button" : "button button--main"} type="submit" disabled={code.length < 4}>
           Join
         </button>
       </form>
@@ -282,7 +282,7 @@ function VariantB({ fake }: { fake: Fake }) {
       <Menu
         identity={
           <div className="field">
-            <span className="field__label">Playing as</span>
+            <span className="field__label">Welcome</span>
             <button className="pp-plate" type="button" aria-haspopup="dialog" onClick={openProfile}>
               <span className="pp-plate__name">{fake.name}</span>
               <Badge icon="person" label="You" />
