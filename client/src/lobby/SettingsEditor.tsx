@@ -138,7 +138,18 @@ export function SettingsEditor({
         onChoose={(yanivThreshold) => change({ yanivThreshold })}
       />
 
-      <div className="setting">
+      <Choices<number>
+        label="Bots"
+        // Only the seats the humans have left, recomputed as they arrive and leave. A host
+        // who asked for more is not refused — the number simply means less than they asked
+        // for (docs/adr/0006), and this is that same reading, one step earlier.
+        options={Array.from({ length: botSeatLimit(humanCount) + 1 }, (_, n) => n)}
+        chosen={effectiveBotCount(shown, humanCount)}
+        busy={busy}
+        onChoose={(botCount) => change({ botCount })}
+      />
+
+      <div className="setting setting--score">
         <label className="setting__label" htmlFor={scoreId}>
           Match ends at
         </label>
@@ -167,18 +178,8 @@ export function SettingsEditor({
             if (event.key === "Enter") event.currentTarget.blur();
           }}
         />
+        <span className="setting__unit">pts</span>
       </div>
-
-      <Choices<number>
-        label="Bots"
-        // Only the seats the humans have left, recomputed as they arrive and leave. A host
-        // who asked for more is not refused — the number simply means less than they asked
-        // for (docs/adr/0006), and this is that same reading, one step earlier.
-        options={Array.from({ length: botSeatLimit(humanCount) + 1 }, (_, n) => n)}
-        chosen={effectiveBotCount(shown, humanCount)}
-        busy={busy}
-        onChoose={(botCount) => change({ botCount })}
-      />
     </SettingsPanel>
   );
 }
