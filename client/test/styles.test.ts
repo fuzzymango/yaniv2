@@ -166,6 +166,12 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "font-size": "var(--text-display)",
     "font-weight": "800",
   },
+  ".code__label": {
+    "font-size": "var(--text-label)",
+    "font-weight": "600",
+    "text-transform": "uppercase",
+    "letter-spacing": "0.08em",
+  },
   ".code__value": CODE_FACE,
   ".room-code__slot": CODE_FACE,
   ".modal__title": {

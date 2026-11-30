@@ -20,6 +20,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PlayerGameView, RoomSettings } from "@yaniv/shared";
 import { effectiveBotCount } from "@yaniv/shared";
+import { CopyCode } from "./CopyCode.tsx";
 import { SettingsEditor } from "./SettingsEditor.tsx";
 import { SettingsPanel } from "../settings/SettingsPanel.tsx";
 import { SettingsValues } from "../settings/SettingsValues.tsx";
@@ -115,11 +116,14 @@ export function Lobby({
     <main className="screen lobby">
       <header className="code">
         <p className="code__label">Room code</p>
-        {/*
-          Letter-spaced in CSS rather than run together: these are four unrelated
-          characters, read out one at a time and not pronounced as a word.
-        */}
-        <p className="code__value">{view.roomCode}</p>
+        <div className="code__row">
+          {/*
+            Letter-spaced in CSS rather than run together: these are four unrelated
+            characters, read out one at a time and not pronounced as a word.
+          */}
+          <p className="code__value">{view.roomCode}</p>
+          <CopyCode code={view.roomCode} />
+        </div>
       </header>
 
       {/*
@@ -213,8 +217,9 @@ export function Lobby({
 
       <div className="lobby__actions">
         {/*
-          Nothing in Start's place for a guest: the roster's HOST mark and "The host sets
-          these" already say whose the room is, and Leave takes the whole row.
+          Start takes two-thirds of the row and Leave the rest. Nothing in Start's place for a
+          guest: the host's crown and "The host sets these" already say whose the room is, and
+          Leave takes the whole row.
         */}
         {isHost && (
           <button

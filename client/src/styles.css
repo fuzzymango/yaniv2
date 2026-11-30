@@ -129,6 +129,16 @@ body {
   }
 }
 
+/* Read to a screen reader and drawn nowhere: what a live region says, when the screen already shows it. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* --- main menu --- */
 
 .menu {
@@ -517,9 +527,29 @@ body {
 .code__label {
   margin: 0;
   color: var(--ink-dim);
-  font-size: 0.85rem;
+  font-size: var(--text-label);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.08em;
+}
+
+/*
+ * The code with its copy button beside it. Three columns so the code stays dead centre under
+ * its label, the button hanging off its right, and it still does when there is no button.
+ */
+.code__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.code__row > .code__value {
+  grid-column: 2;
+}
+
+.code__row > .icon-button {
+  justify-self: start;
 }
 
 /*
@@ -674,18 +704,14 @@ body {
 }
 
 /*
- * Start and Leave side by side, as the finished match's pair is (`.final__actions`), and for
- * the same reason: two answers to one question. Here it is also the height: a phone's lobby
- * has to fit its four settings and a full table without scrolling (issue #263), and one row
- * costs half of what two stacked rows did. Never wraps, unlike that pair: one-word labels fit
- * half of the narrowest phone, and a second row would give back the height this one saved.
- *
- * Exact halves, whatever the words, so neither reads as the lesser offer. A grid rather than
- * the flex halves that pair uses, so the halves stay equal however the labels measure.
+ * Start and Leave side by side: one row costs half of what two stacked rows did, and a phone's
+ * lobby has to fit its settings and a full table (issue #263). Start takes two-thirds, as
+ * #292 draws it: it is what the room is waiting for, and Leave is the way out beside it. A grid,
+ * so the shares hold however the labels measure.
  */
 .lobby__actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 0.75rem;
 }
 
