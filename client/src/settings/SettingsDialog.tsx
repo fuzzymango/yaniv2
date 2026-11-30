@@ -29,7 +29,7 @@ import { useState } from "react";
 import type { RoomSettings } from "@yaniv/shared";
 import { IconButton } from "../shared/IconButton.tsx";
 import { Modal } from "../shared/Modal.tsx";
-import { SETTINGS_TITLE } from "./SettingsPanel.tsx";
+import { SETTINGS_TITLE } from "./SettingsEditor.tsx";
 import { SettingsValues } from "./SettingsValues.tsx";
 
 export function SettingsDialog({ settings }: { settings: RoomSettings }) {

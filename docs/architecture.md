@@ -535,11 +535,12 @@ and `docs/adr/0018` (the announcement); the code is `fan.ts`, `score.ts`, `seati
 
 ### Settings are edited in one place and shown in another
 
-The lobby is the only screen with the four controls (`SettingsEditor.tsx`, host only) and the
-only one showing the values inline; the three in-match screens carry one icon that opens a
-modal (`SettingsDialog.tsx`), because a room's numbers are worth a tap when somebody asks and
-worth nothing standing over a hand being played. Both read-only listings are one component,
-so a value cannot be worded two ways.
+The lobby is the only screen with the four controls and the only one showing the settings
+inline: `SettingsEditor.tsx`, editable for the host and **locked** for every guest, so a guest
+sees the host's panel itself rather than a listing of it. A locked editor takes no `onChange`,
+so nothing on a guest's screen can send `updateSettings`. The three in-match screens carry one
+icon that opens a modal (`SettingsDialog.tsx`), because a room's numbers are worth a tap when
+somebody asks and worth nothing standing over a hand being played.
 
 **The editor keeps the last settings it sent until the room says the same thing back**
 (`sameSettings`). An edit is acked as soon as the server has it, and the position behind it

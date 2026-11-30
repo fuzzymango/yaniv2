@@ -204,6 +204,7 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "letter-spacing": "0.08em",
   },
   ".setting__label": { "font-size": "var(--text-small)" },
+  ".settings__hint": { "font-size": "var(--text-small)" },
   ".dropped__detail": { "font-size": "var(--text-body)" },
   ".resuming__detail": { "font-size": "var(--text-body)" },
 };
@@ -293,6 +294,13 @@ const PANEL: Record<string, Record<string, string>> = {
   },
   ".field__input--score": { "text-align": "right" },
   ".setting__unit": { color: "var(--muted)" },
+  ".settings__hint": { color: "var(--ink-dim)" },
+};
+
+/* A locked option is the room's choice shown to someone who can't change it, not a control greyed out. */
+const LOCKED: Record<string, Record<string, string>> = {
+  ".segmented--locked .segmented__option:disabled": { opacity: "1" },
+  ".settings--locked .field__input:disabled": { opacity: "1", "-webkit-text-fill-color": "currentColor" },
 };
 
 const TOAST: Record<string, Record<string, string>> = {
@@ -526,6 +534,11 @@ describe("styles.css", () => {
   it("draws the room settings as a Slate panel, the score right-aligned with a muted unit", () => {
     const wrong = unapplied(sheet, PANEL);
     assert.deepEqual(wrong, [], `settings panel not drawn as #292's: ${wrong.join("; ")}`);
+  });
+
+  it("draws a locked segmented option and score field at full strength, where a disabled control fades", () => {
+    const wrong = unapplied(sheet, LOCKED);
+    assert.deepEqual(wrong, [], `locked options faded: ${wrong.join("; ")}`);
   });
 
   it("sizes no settings text with a literal: every .settings* and .setting* font-size is a role", () => {

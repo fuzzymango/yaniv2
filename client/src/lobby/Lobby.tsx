@@ -19,11 +19,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PlayerGameView, RoomSettings } from "@yaniv/shared";
-import { effectiveBotCount } from "@yaniv/shared";
 import { CopyCode } from "./CopyCode.tsx";
-import { SettingsEditor } from "./SettingsEditor.tsx";
-import { SettingsPanel } from "../settings/SettingsPanel.tsx";
-import { SettingsValues } from "../settings/SettingsValues.tsx";
+import { SettingsEditor } from "../settings/SettingsEditor.tsx";
 import { Badge } from "../shared/Badge.tsx";
 import { Icon } from "../shared/Icon.tsx";
 import { IconButton } from "../shared/IconButton.tsx";
@@ -189,7 +186,7 @@ export function Lobby({
         </section>
 
         {/*
-          The host's four choices, or the same four as text for everybody else. Shown on
+          The host's four choices, or the same panel locked for everybody else. Editable on
           this screen and no other, because this is the only phase they can be edited in —
           once the match starts they move behind the icon every in-match screen carries.
 
@@ -204,14 +201,13 @@ export function Lobby({
             onChange={updateSettings}
           />
         ) : (
-          <SettingsPanel>
-            {/* Says whose they are, so a guest is not hunting for the controls. */}
-            <p className="hint hint--inline">The host sets these.</p>
-            <SettingsValues
-              settings={view.settings}
-              botCount={effectiveBotCount(view.settings, humanCount)}
-            />
-          </SettingsPanel>
+          // The hint says whose they are, so a guest is not hunting for a control that works.
+          <SettingsEditor
+            locked
+            hint="The host sets these."
+            settings={view.settings}
+            humanCount={humanCount}
+          />
         )}
       </div>
 
