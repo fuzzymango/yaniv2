@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { normaliseRoomCode, roomCodeSlots } from "../src/roomCode.ts";
+import { normaliseRoomCode, pasteRoomCode, roomCodeSlots } from "../src/roomCode.ts";
 
 describe("normaliseRoomCode", () => {
   it("upper-cases what was typed", () => {
@@ -76,5 +76,23 @@ describe("roomCodeSlots", () => {
       { char: "Z", current: false },
       { char: "H", current: false },
     ]);
+  });
+});
+
+describe("pasteRoomCode", () => {
+  it("fills an empty field from a pasted code longer than the field, dashes and all", () => {
+    assert.equal(pasteRoomCode("", 0, 0, "j6-zh", 4), "J6ZH");
+  });
+
+  it("lands what was pasted at the caret", () => {
+    assert.equal(pasteRoomCode("JH", 1, 1, "6z", 4), "J6ZH");
+  });
+
+  it("replaces the selection, so pasting over a selected code swaps it", () => {
+    assert.equal(pasteRoomCode("ABCD", 0, 4, "j6-zh", 4), "J6ZH");
+  });
+
+  it("keeps the first length characters once the paste overflows the field", () => {
+    assert.equal(pasteRoomCode("AB", 2, 2, "j6-zh", 4), "ABJ6");
   });
 });

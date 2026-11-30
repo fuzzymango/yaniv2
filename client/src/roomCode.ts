@@ -23,3 +23,12 @@ export function roomCodeSlots(value: string, length: number, focused: boolean): 
     current: focused && i === value.length,
   }));
 }
+
+/**
+ * What a paste leaves in the field: the pasted text spliced over the selection, as a field
+ * with no limit would take it, then normalised. The field's `maxLength` would otherwise cut
+ * "j6-zh" to "j6-z" before its dashes were dropped.
+ */
+export function pasteRoomCode(value: string, start: number, end: number, pasted: string, length: number): string {
+  return normaliseRoomCode(value.slice(0, start) + pasted + value.slice(end), length);
+}

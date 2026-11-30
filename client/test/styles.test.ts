@@ -137,6 +137,16 @@ const TOKENS = [
   "--plate-h",
 ];
 
+/** The Code face: the lobby's room code, and each slot the main menu's code is typed into. */
+const CODE = {
+  "font-family": "var(--font-display)",
+  "font-size": "var(--text-code)",
+  "font-weight": "800",
+  "letter-spacing": "0.16em",
+  "text-indent": "0.16em",
+  "font-variant-numeric": "tabular-nums",
+};
+
 const TYPE_ROLES: Record<string, Record<string, string>> = {
   body: { "font-family": "var(--font-body)", "font-size": "var(--text-body)" },
   ".menu__title": {
@@ -144,14 +154,8 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "font-size": "var(--text-display)",
     "font-weight": "800",
   },
-  ".code__value": {
-    "font-family": "var(--font-display)",
-    "font-size": "var(--text-code)",
-    "font-weight": "800",
-    "letter-spacing": "0.16em",
-    "text-indent": "0.16em",
-    "font-variant-numeric": "tabular-nums",
-  },
+  ".code__value": CODE,
+  ".room-code__slot": CODE,
   ".modal__title": {
     "font-family": "var(--font-display)",
     "font-size": "var(--text-title)",
@@ -202,6 +206,20 @@ const SIZES: Record<string, Record<string, string>> = {
     background: "var(--well)",
   },
   '.segmented__option[aria-pressed="true"]': { background: "var(--chosen)", color: "var(--main-ink)" },
+  ".room-code__slot": {
+    width: "3.25rem",
+    height: "3.25rem",
+    "border-radius": "var(--radius-control)",
+    background: "var(--well)",
+    "box-shadow": "var(--well-shadow)",
+  },
+  /* Transparent over the slots, and 16px so iOS does not zoom the page on focus. */
+  ".room-code__input": {
+    color: "transparent",
+    "caret-color": "transparent",
+    background: "transparent",
+    "font-size": "var(--text-body)",
+  },
 };
 
 /*
@@ -456,7 +474,7 @@ describe("styles.css", () => {
     assert.deepEqual(wrong, [], `type roles not applied: ${wrong.join("; ")}`);
   });
 
-  it("stands every control at --control-h, makes a text field and a segmented track Wells, and --tap 44px", () => {
+  it("stands every control at --control-h, makes a text field, a segmented track and a room-code slot Wells, and --tap 44px", () => {
     const wrong = unapplied(sheet, SIZES);
     assert.deepEqual(wrong, [], `sizes not applied: ${wrong.join("; ")}`);
   });
