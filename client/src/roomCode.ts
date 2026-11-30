@@ -17,6 +17,15 @@ export function roomCodeSlots(value: string, length: number, focused: boolean): 
 }
 
 /**
+ * Where a caret the player put inside the code belongs: at its end, since the slots draw the
+ * next character there and the caret itself is invisible. `null` leaves it be, as for a caret
+ * already at the end or a selection, which a paste or a keystroke replaces whole.
+ */
+export function roomCodeCaret(value: string, start: number, end: number): number | null {
+  return start === end && end !== value.length ? value.length : null;
+}
+
+/**
  * What a paste leaves in the field: the pasted text spliced over the selection, as a field
  * with no limit would take it, then normalised. The field's `maxLength` would otherwise cut
  * "j6-zh" to "j6-z" before its dashes were dropped.

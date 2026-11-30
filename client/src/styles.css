@@ -2115,7 +2115,6 @@ body {
  */
 .scorecard {
   max-height: 70dvh;
-  max-width: 70dvw;
   overflow: auto;
 }
 

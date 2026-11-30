@@ -216,6 +216,27 @@ const SIZES: Record<string, Record<string, string>> = {
   },
 };
 
+const DISABLED = { opacity: "0.45" };
+const BUTTONS: Record<string, Record<string, string>> = {
+  ".button": { background: "var(--slate)", color: "var(--ink)" },
+  ".button:disabled": DISABLED,
+  ".button--main": { background: "var(--main)", color: "var(--main-ink)" },
+  ".button--quiet": { background: "none", color: "var(--ink-dim)" },
+  ".button--destructive": {
+    "border-color": "color-mix(in srgb, var(--danger) 45%, transparent)",
+    color: "var(--danger)",
+  },
+  ".icon-button": {
+    width: "var(--tap)",
+    height: "var(--tap)",
+    "border-radius": "var(--radius-round)",
+    background: "var(--slate)",
+  },
+  ".icon-button--small": { width: "2.25rem", height: "2.25rem" },
+  ".icon-button:disabled": DISABLED,
+  ".segmented__option:disabled": DISABLED,
+};
+
 const SHEET = "max(8px, env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))";
 const DIALOG: Record<string, Record<string, string>> = {
   ".modal": { "align-items": "flex-end", padding: SHEET, background: "var(--scrim)" },
@@ -445,6 +466,11 @@ describe("styles.css", () => {
   it("stands every control at --control-h, makes a text field, a segmented track and a room-code slot Wells, and --tap 44px", () => {
     const wrong = unapplied(sheet, SIZES);
     assert.deepEqual(wrong, [], `sizes not applied: ${wrong.join("; ")}`);
+  });
+
+  it("draws each button variant, the icon button's round Slate circle at both sizes, and disabled at 45%", () => {
+    const wrong = unapplied(sheet, BUTTONS);
+    assert.deepEqual(wrong, [], `buttons not drawn as the kit's: ${wrong.join("; ")}`);
   });
 
   it("draws every dialog as a bottom sheet on Raised over the scrim, capped to the column", () => {

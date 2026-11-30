@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { normaliseRoomCode, pasteRoomCode, roomCodeSlots } from "../src/roomCode.ts";
+import { normaliseRoomCode, pasteRoomCode, roomCodeCaret, roomCodeSlots } from "../src/roomCode.ts";
 
 describe("normaliseRoomCode", () => {
   it("upper-cases what was typed", () => {
@@ -89,5 +89,22 @@ describe("pasteRoomCode", () => {
 
   it("keeps the first length characters once the paste overflows the field", () => {
     assert.equal(pasteRoomCode("AB", 2, 2, "j6-zh", 4), "ABJ6");
+  });
+});
+
+describe("roomCodeCaret", () => {
+  it("moves a caret placed inside the code to its end, where the current slot is drawn", () => {
+    assert.equal(roomCodeCaret("J6Z", 0, 0), 3);
+    assert.equal(roomCodeCaret("J6Z", 1, 1), 3);
+  });
+
+  it("leaves a caret already at the end where it is", () => {
+    assert.equal(roomCodeCaret("J6Z", 3, 3), null);
+    assert.equal(roomCodeCaret("", 0, 0), null);
+  });
+
+  it("leaves a selection alone, so pasting over a selected code still replaces it", () => {
+    assert.equal(roomCodeCaret("ABCD", 0, 4), null);
+    assert.equal(roomCodeCaret("ABCD", 1, 3), null);
   });
 });

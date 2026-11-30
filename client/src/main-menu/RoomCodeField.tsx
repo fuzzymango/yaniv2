@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ROOM_CODE_LENGTH } from "@yaniv/shared";
-import { normaliseRoomCode, pasteRoomCode, roomCodeSlots } from "../roomCode.ts";
+import { normaliseRoomCode, pasteRoomCode, roomCodeCaret, roomCodeSlots } from "../roomCode.ts";
 
 interface RoomCodeFieldProps {
   value: string;
@@ -33,6 +33,11 @@ export function RoomCodeField({ value, disabled, onChange }: RoomCodeFieldProps)
             const { selectionStart, selectionEnd } = event.currentTarget;
             const pasted = event.clipboardData.getData("text");
             onChange(pasteRoomCode(value, selectionStart ?? value.length, selectionEnd ?? value.length, pasted, ROOM_CODE_LENGTH));
+          }}
+          onSelect={(event) => {
+            const input = event.currentTarget;
+            const caret = roomCodeCaret(input.value, input.selectionStart ?? 0, input.selectionEnd ?? 0);
+            if (caret !== null) input.setSelectionRange(caret, caret);
           }}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
