@@ -296,7 +296,6 @@ function VariantE(props: Props) {
   return (
     <div className="final">
       <div className="topbar">
-        <Scorecard view={props.view} trigger="icon" />
         <SettingsDialog settings={props.view.settings} />
       </div>
       <section className="final__panel pge-e__panel" aria-labelledby="final-headline">
@@ -312,7 +311,9 @@ function VariantE(props: Props) {
               <span className="pge-e__name" title={r.name}>
                 {r.name}
               </span>
-              <Badges r={r} />
+              <span className="pge-e__badges">
+                <Badges r={r} />
+              </span>
               <span className="pge-e__score">
                 {r.score}
                 <span className="pge-e__pts">pts</span>
@@ -320,7 +321,13 @@ function VariantE(props: Props) {
             </li>
           ))}
         </ul>
-        <Actions {...props} className="pge-e__actions" />
+        <div className="pge-e__actions">
+          <Scorecard view={props.view} trigger="icon" />
+          <button className="button button--main" type="button" onClick={props.onPlayAgain} disabled={props.busy}>
+            Play again
+          </button>
+          <WayOut busy={props.busy} onExit={props.onExit} />
+        </div>
       </section>
     </div>
   );
