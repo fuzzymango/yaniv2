@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { normaliseRoomCode, pasteRoomCode, roomCodeCaret, roomCodeSlots } from "../src/roomCode.ts";
+import { normaliseRoomCode, roomCodeCaret, roomCodeSlots } from "../src/roomCode.ts";
 
 describe("normaliseRoomCode", () => {
   it("upper-cases what was typed", () => {
@@ -74,24 +74,6 @@ describe("roomCodeSlots", () => {
   });
 });
 
-describe("pasteRoomCode", () => {
-  it("fills an empty field from a pasted code longer than the field, dashes and all", () => {
-    assert.equal(pasteRoomCode("", 0, 0, "j6-zh", 4), "J6ZH");
-  });
-
-  it("lands what was pasted at the caret", () => {
-    assert.equal(pasteRoomCode("JH", 1, 1, "6z", 4), "J6ZH");
-  });
-
-  it("replaces the selection, so pasting over a selected code swaps it", () => {
-    assert.equal(pasteRoomCode("ABCD", 0, 4, "j6-zh", 4), "J6ZH");
-  });
-
-  it("keeps the first length characters once the paste overflows the field", () => {
-    assert.equal(pasteRoomCode("AB", 2, 2, "j6-zh", 4), "ABJ6");
-  });
-});
-
 describe("roomCodeCaret", () => {
   it("moves a caret placed inside the code to its end, where the current slot is drawn", () => {
     assert.equal(roomCodeCaret("J6Z", 0, 0), 3);
@@ -103,7 +85,7 @@ describe("roomCodeCaret", () => {
     assert.equal(roomCodeCaret("", 0, 0), null);
   });
 
-  it("leaves a selection alone, so pasting over a selected code still replaces it", () => {
+  it("leaves a selection alone, so typing or pasting over a selected code replaces it", () => {
     assert.equal(roomCodeCaret("ABCD", 0, 4), null);
     assert.equal(roomCodeCaret("ABCD", 1, 3), null);
   });

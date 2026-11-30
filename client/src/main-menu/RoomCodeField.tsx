@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ROOM_CODE_LENGTH } from "@yaniv/shared";
-import { normaliseRoomCode, pasteRoomCode, roomCodeCaret, roomCodeSlots } from "../roomCode.ts";
+import { normaliseRoomCode, roomCodeCaret, roomCodeSlots } from "../roomCode.ts";
 
 interface RoomCodeFieldProps {
   value: string;
@@ -27,13 +27,9 @@ export function RoomCodeField({ value, disabled, onChange }: RoomCodeFieldProps)
         <input
           className="room-code__input"
           value={value}
+          // No maxLength: it would cut a pasted, dropped or suggested "j6-zh" to "j6-z" before
+          // the dash was dropped. normaliseRoomCode is the only length cap.
           onChange={(event) => onChange(normaliseRoomCode(event.target.value, ROOM_CODE_LENGTH))}
-          onPaste={(event) => {
-            event.preventDefault();
-            const { selectionStart, selectionEnd } = event.currentTarget;
-            const pasted = event.clipboardData.getData("text");
-            onChange(pasteRoomCode(value, selectionStart ?? value.length, selectionEnd ?? value.length, pasted, ROOM_CODE_LENGTH));
-          }}
           onSelect={(event) => {
             const input = event.currentTarget;
             const caret = roomCodeCaret(input.value, input.selectionStart ?? 0, input.selectionEnd ?? 0);
@@ -41,7 +37,6 @@ export function RoomCodeField({ value, disabled, onChange }: RoomCodeFieldProps)
           }}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          maxLength={ROOM_CODE_LENGTH}
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
