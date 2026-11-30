@@ -79,7 +79,9 @@ holds across the trees, and is not discoverable by reading one file:
   names and writes no hex, radius or role size of its own; a component sets no colour or size
   either, only a hand-off such as `--seats`. `client/test/styles.test.ts` reads the stylesheet
   as text and enforces it: no hex outside `:root`, no `--accent`, every focus ring `--focus`,
-  every radius one of four tokens, and the elements that have one type role set in it. Rubik
+  every radius one of four tokens, and the elements that have one type role set in it. It
+  reads the components too: no `.tsx` holds an `<svg` but `shared/Icon.tsx`, the one icon
+  family, and `table/MilestoneRing.tsx`, which is a drawing. Rubik
   (Display, Code, Title) comes from `@fontsource-variable/rubik`, imported in `main.tsx` and
   bundled from our own origin; everything else is system type.
 - **One exported component per file, in a folder named after the screen or feature it serves**
@@ -567,6 +569,24 @@ nor does the menu: a refusal is a toast over whichever is up (`Toasts`, spec #24
 `App` draws once over every screen, and which leaves on its ✕ alone (docs/adr/0027). Google's script is fetched when the signed-out form
 mounts and a failure draws **nothing** (`google.ts`,
 docs/adr/0020) — sign-in is an option, never a wall.
+
+### The client draws from one kit
+
+**Every screen builds its controls from the same few pieces** (spec #303, `client/src/shared/`
+and the role tokens of `docs/adr/0030`), so a button or a dialog looks and behaves alike
+wherever it appears. The pieces are one icon family (`Icon`, the only `<svg>` a component
+draws), an `IconButton`, a `.button` in four variants (plain, main, quiet and destructive), a
+`SegmentedControl`, text fields drawn as Wells, a `Badge`, and the dialog. A screen arranges
+them and does not restyle them, and `client/test/styles.test.ts` guards their sizes, surfaces
+and type roles.
+
+**Every dialog is a bottom sheet.** `Modal` draws a Raised panel over a 55% scrim, 8px in
+from the bottom and sides plus the home indicator, capped to the 30rem column and centred, so
+on a desktop it sits at the foot of the same column every screen does. A panel taller than
+the screen stops 8px from the top and scrolls inside itself, so its top is never out of
+reach. Only the look changed. The backdrop, Escape, `dismissible` and focus contract is the
+one `Modal` always had, with no ✕ added. The old `wide` prop is gone, since every panel is
+now the same width.
 
 ### The client's session core
 

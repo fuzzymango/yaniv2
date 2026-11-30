@@ -41,6 +41,7 @@ import type { AccountStanding } from "../session.ts";
 import { GoogleButton } from "./GoogleButton.tsx";
 import { NameDialog } from "./NameDialog.tsx";
 import { ProfileDialog } from "./ProfileDialog.tsx";
+import { RoomCodeField } from "./RoomCodeField.tsx";
 
 interface MainMenuProps {
   account: AccountStanding;
@@ -151,7 +152,7 @@ export function MainMenu({
         )}
 
         <button
-          className="button button--primary"
+          className="button button--main"
           type="button"
           onClick={() => onCreate(name)}
           disabled={busy}
@@ -161,22 +162,7 @@ export function MainMenu({
 
         <p className="menu__or">or join one</p>
 
-        <label className="field">
-          <span className="field__label">Room code</span>
-          <input
-            className="field__input field__input--code"
-            value={roomCode}
-            onChange={(event) => setRoomCode(event.target.value)}
-            // Typed off a code somebody read aloud, so case is not the player's problem:
-            // the keyboard is asked for capitals and the session normalises regardless.
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            autoComplete="off"
-            enterKeyHint="go"
-            disabled={busy}
-          />
-        </label>
+        <RoomCodeField value={roomCode} disabled={busy} onChange={setRoomCode} />
 
         <button className="button" type="submit" disabled={busy || !canJoin}>
           Join

@@ -16,7 +16,6 @@
   --danger: #fca5a5;
   --away: #fdba74;
   --news: #86efac;
-  --surface: rgb(0 0 0 / 25%);
   /* A total a milestone cut (docs/rules.md §7): the scorecard's cell and a count draining. */
   --milestone: #93c5fd;
   --info: #94a3b8;
@@ -67,8 +66,7 @@
   --control-h: 3rem;
   --segment-h: 2.5rem;
 
-  /* The smallest comfortable tap target, used for every control. */
-  --tap: 3.75rem;
+  --tap: 2.75rem;
 
   /*
    * A card drawn as an icon rather than as a card (`.card--mini`, issue #91): the move
@@ -186,7 +184,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 0.75rem;
-  min-height: var(--tap);
+  min-height: var(--control-h);
 }
 
 .menu__welcome {
@@ -227,52 +225,116 @@ body {
 }
 
 .field__input {
-  min-height: var(--tap);
+  min-height: var(--control-h);
   padding: 0 0.75rem;
-  border: 1px solid rgb(255 255 255 / 25%);
+  border: 0;
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--well);
+  box-shadow: var(--well-shadow);
   color: inherit;
-  /* 1rem is the floor iOS Safari will accept without zooming the page on focus. */
+  /* 16px is the floor iOS Safari will accept without zooming the page on focus. */
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
-.field__input--code {
-  font-size: 1.5rem;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
+.field__input::placeholder {
+  color: var(--muted);
+}
+
+.room-code {
+  position: relative;
+  display: flex;
+  align-self: center;
+  gap: 0.5rem;
+}
+
+.room-code__slot {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-control);
+  background: var(--well);
+  box-shadow: var(--well-shadow);
+  font-family: var(--font-display);
+  font-size: var(--text-code);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+  /* The tracking is also added after the character; indenting by as much re-centres it. */
+  text-indent: 0.16em;
+  line-height: 1;
+}
+
+.room-code__slot--current {
+  box-shadow: var(--well-shadow), inset 0 0 0 2px var(--ink-dim);
+}
+
+.room-code__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: transparent;
+  caret-color: transparent;
+  background: transparent;
+  /* 16px is the floor iOS Safari will accept without zooming the page on focus. */
+  font: inherit;
+  font-size: var(--text-body);
+}
+
+.room-code__input::selection {
+  background: transparent;
+}
+
+.room-code__input:disabled {
+  cursor: default;
 }
 
 .button {
-  min-height: var(--tap);
+  min-height: var(--control-h);
   padding: 0 1rem;
-  border: 1px solid rgb(255 255 255 / 35%);
+  border: 1px solid var(--edge);
   border-radius: var(--radius-control);
-  background: var(--surface);
-  color: inherit;
+  background: var(--slate);
+  box-shadow: var(--slate-shadow);
+  color: var(--ink);
   font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: 700;
   cursor: pointer;
 }
 
 .button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
-.button--primary {
+.button--main {
   border-color: transparent;
   background: var(--main);
   color: var(--main-ink);
+}
+
+.button--quiet {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-dim);
+}
+
+.button--destructive {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
 }
 
 .notice {
   margin: 0;
   padding: 0.75rem;
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--well);
   font-size: 0.95rem;
   text-align: center;
 }
@@ -309,17 +371,28 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding-left: 0.75rem;
+  min-height: var(--control-h);
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
   border-radius: var(--radius-control);
-  background: var(--felt-dark);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
-  color: var(--danger);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--raised-shadow);
+  color: var(--ink);
   pointer-events: auto;
   animation: toast-in 0.25s ease-out;
 }
 
-/* News rather than a refusal: the same toast, and only the colour says it is not one. */
-.toast--news {
+.toast__tone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-round);
+  background: var(--well);
+  color: var(--danger);
+}
+
+.toast--news .toast__tone {
   color: var(--news);
 }
 
@@ -327,19 +400,6 @@ body {
   flex: 1;
   margin: 0;
   font-size: 0.95rem;
-}
-
-.toast__dismiss {
-  flex: none;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--ink-dim);
-  font-size: 1.1rem;
-  cursor: pointer;
 }
 
 /* In from above, and only in: ✕ takes a toast away at once. */
@@ -374,7 +434,7 @@ body {
   gap: 0.75rem;
   padding: 1.5rem 1.25rem;
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--well);
   text-align: center;
 }
 
@@ -504,12 +564,6 @@ body {
   gap: 0.75rem;
   padding: max(0.75rem, env(safe-area-inset-top)) 1rem
     max(0.75rem, env(safe-area-inset-bottom));
-  /*
-   * The lobby's tap target: Apple's 44px minimum rather than `--tap`'s 60. Every lobby control
-   * is one, and there are up to six seats and four settings' worth of them, so 16px each is
-   * the difference between a lobby that fits a phone and one that scrolls.
-   */
-  --tap-compact: 2.75rem;
 }
 
 .lobby .code__value {
@@ -552,18 +606,18 @@ body {
   padding: 0;
   list-style: none;
   display: grid;
-  flex: 0 1 calc(var(--seats) * var(--tap-compact) + (var(--seats) - 1) * var(--seat-gap));
+  flex: 0 1 calc(var(--seats) * var(--tap) + (var(--seats) - 1) * var(--seat-gap));
   grid-auto-flow: column;
   /*
    * Whole rows only, so a roster given back part of a row's height would leave it as a gap
    * under the seats; the rows stretch into it instead. One column is asked for exactly, so
    * this only ever adds the remainder of a row to a two-across roster.
    */
-  grid-template-rows: repeat(auto-fill, minmax(var(--tap-compact), auto));
+  grid-template-rows: repeat(auto-fill, minmax(var(--tap), auto));
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--seat-gap);
   min-height: calc(
-    var(--seat-rows) * var(--tap-compact) + (var(--seat-rows) - 1) * var(--seat-gap)
+    var(--seat-rows) * var(--tap) + (var(--seat-rows) - 1) * var(--seat-gap)
   );
 }
 
@@ -571,10 +625,10 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: var(--tap-compact);
+  min-height: var(--tap);
   padding: 0 0.875rem;
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--well);
 }
 
 /*
@@ -629,16 +683,6 @@ body {
   letter-spacing: 0.08em;
 }
 
-/*
- * The status slot: one word about the player rather than about their round — left, away, or
- * watching (issue #146). A chip like the marks above, because it sits in the same row and
- * reads at the same glance, but in lower case and unspaced: those are stamps on a scored
- * round, this is a note about somebody.
- *
- * The lobby's roster rows wear it; the table's seats say the same things with the
- * nameplate's badges instead (`.seat-badge`, spec #293). Full ink and a stronger border than
- * a mark, being a note about a person rather than a stamp on a round.
- */
 .seat__status {
   padding: 0.05rem 0.35rem;
   border: 1px solid rgb(255 255 255 / 45%);
@@ -656,34 +700,6 @@ body {
 .seat__status--away {
   border-color: var(--away);
   color: var(--away);
-}
-
-/*
- * The host's ✕ on a lobby row: pushed to the far end, away from the name and its chips, and
- * flush with the row's edge so a full tap target costs the row no height or width.
- */
-.seat__remove {
-  flex: none;
-  width: var(--tap-compact);
-  height: var(--tap-compact);
-  margin: 0 -0.875rem 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--ink-dim);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-.seat__remove:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
-.seat__remove:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 /*
@@ -708,14 +724,6 @@ body {
 }
 
 /*
- * Shorter than `--tap`: this row is the last thing on the screen, so a thumb reaches it
- * without aiming, but it is still at least the 44px a touch target needs.
- */
-.lobby__actions > .button {
-  min-height: 3rem;
-}
-
-/*
  * Where the deal sits at a scored round for a player still in the match, so a player the match
  * has gone on without sees the reason there is no button rather than a gap. Sized like the
  * control it stands in for, but plainly not one.
@@ -724,7 +732,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--tap);
+  min-height: var(--control-h);
   margin: 0;
   color: var(--ink-dim);
   text-align: center;
@@ -748,7 +756,7 @@ body {
     flex: none;
     grid-auto-flow: row;
     grid-template-rows: none;
-    grid-auto-rows: var(--tap-compact);
+    grid-auto-rows: var(--tap);
     min-height: 0;
   }
 }
@@ -766,7 +774,7 @@ body {
   gap: 0.5rem;
   padding: 0.75rem 0.875rem;
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--well);
 }
 
 /* The same treatment as the room code's label: a quiet heading over what it names. */
@@ -779,11 +787,6 @@ body {
   letter-spacing: 0.15em;
 }
 
-/*
- * One setting: its name, and the control under it rather than beside it. Stacked because
- * six chips and a label do not fit across a 320px phone side by side, and a control that
- * shrank to fit would take the tap targets with it.
- */
 .setting {
   display: flex;
   flex-direction: column;
@@ -795,45 +798,36 @@ body {
   font-size: 0.85rem;
 }
 
-/* A row of options, wrapping rather than shrinking when a narrow screen runs out. */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: var(--segment-h);
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background: var(--well);
 }
 
-/*
- * One option. Sized to a thumb in both directions — the height is a full tap target (the
- * lobby's compact one, below), and the width is only slightly under it so that all six bot
- * counts sit on one line from a 360px phone up. Narrower than that, the row wraps.
- */
-.chip {
-  flex: 1 0 auto;
-  min-width: 2.5rem;
-  min-height: var(--tap);
-  padding: 0 0.5rem;
-  border: 1px solid rgb(255 255 255 / 25%);
-  border-radius: var(--radius-control);
+.segmented__option {
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 3px);
   background: none;
-  color: inherit;
+  color: var(--ink);
   font: inherit;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
-.chip:disabled {
-  opacity: 0.5;
+.segmented__option:disabled {
+  opacity: 0.45;
   cursor: default;
 }
 
-/*
- * The one that is on. The same yellow the rest of the client uses for "chosen", which is
- * what this is — a choice the host has made and the room is playing by.
- */
-.chip--on {
-  border-color: transparent;
+.segmented__option[aria-pressed="true"] {
   background: var(--chosen);
+  box-shadow: var(--slate-shadow);
   color: var(--main-ink);
 }
 
@@ -841,16 +835,6 @@ body {
 .field__input--score {
   max-width: 8rem;
   font-variant-numeric: tabular-nums;
-}
-
-/*
- * The settings at the lobby's size: its compact tap target rather than `--tap`, and a tighter
- * box. Four settings at 60px with a label over each were most of a phone's height on their
- * own (issue #263). Scoped to the lobby, so the in-match modal's read-only list is untouched.
- */
-.lobby .chip,
-.lobby .field__input--score {
-  min-height: var(--tap-compact);
 }
 
 .lobby .settings {
@@ -869,14 +853,7 @@ body {
   flex: 1 0 auto;
 }
 
-/*
- * Each setting takes an equal share of the box's spare height, its content centred in it,
- * but only up to `6rem`: uncapped, a tall phone with one seat spread them ~100px apart, and
- * stopped them reading as one form. What the settings cannot take sits at the foot of the
- * box. The floor is the content (`min-content`, stated so that it outranks the cap), so a
- * setting whose chips wrap is never cut short. None is a `<label>` wrapping its control —
- * the score's names its field by id — so a grown setting is no taller a tap target.
- */
+/* `min-content` stated outright: flexbox's automatic minimum would be clamped by `max-height`. */
 .lobby .setting {
   flex: 1 0 auto;
   justify-content: center;
@@ -931,7 +908,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: var(--tap);
+  min-height: var(--control-h);
 }
 
 /* The question that stands in for the profile's contents, spaced as the panel's own are. */
@@ -956,7 +933,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: var(--tap);
+  min-height: var(--control-h);
   /* A twenty-character name with no spaces in it still has to fit a phone. */
   overflow-wrap: anywhere;
 }
@@ -1025,42 +1002,43 @@ body {
 .topbar {
   display: flex;
   justify-content: flex-end;
+  gap: 0.5rem;
 }
 
-.topbar__button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
   width: var(--tap);
   height: var(--tap);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  /* Dim, because it is not part of the game — it is there to be found, not noticed. */
+  border-radius: var(--radius-round);
+  background: var(--slate);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--slate-shadow);
   color: var(--ink-dim);
   cursor: pointer;
 }
 
-.topbar__icon {
-  width: 1.5rem;
-  height: 1.5rem;
+.icon-button--small {
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
-/*
- * The panel behind the icon, over whatever screen opened it. Fixed to the viewport rather
- * than placed in the column, so it is the same panel in the same place on a table, a
- * scored round and a finished match.
- */
+.icon-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .modal {
   position: fixed;
   inset: 0;
   z-index: 10;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 1.25rem;
-  background: rgb(0 0 0 / 60%);
+  padding: max(8px, env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
+  background: var(--scrim);
 }
 
 .modal__panel {
@@ -1068,24 +1046,13 @@ body {
   flex-direction: column;
   gap: 0.75rem;
   width: 100%;
-  max-width: 22rem;
+  max-width: 30rem;
+  max-height: 100%;
+  overflow-y: auto;
   padding: 1.25rem;
   border-radius: var(--radius-dialog);
-  /* Opaque, unlike the translucent surfaces on the screens: there is a table behind it. */
-  background: var(--felt-dark);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
-}
-
-/*
- * The scorecard's panel: **as wide as its grid needs and no wider**, up to what the screen
- * has. The cap alone was not enough — `.modal__panel` above is `width: 100%`, so a panel
- * given a wider cap simply took all of it, and a two-player card came out as wide as a
- * six-player one with acres of felt between the columns. `fit-content` is what makes the
- * width a fact about the room rather than about the dialog.
- */
-.modal__panel--wide {
-  width: fit-content;
-  max-width: min(94dvw, 44rem);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--raised-shadow);
 }
 
 .modal__title {
@@ -1919,12 +1886,7 @@ body {
   border-radius: var(--radius-control);
 }
 
-/*
- * One badge (`SeatBadge.tsx`): a 12px icon in an 18px chip. Grey, all but one: Away is the one
- * that may yet change, and the only one the table is arguably waiting on, so it is the one in
- * colour — a table with three watchers should not look like a table with three problems.
- */
-.seat-badge {
+.badge {
   display: grid;
   flex: none;
   place-items: center;
@@ -1935,7 +1897,7 @@ body {
   color: var(--ink-dim);
 }
 
-.seat-badge--away {
+.badge--away {
   color: var(--away);
 }
 
@@ -1947,7 +1909,7 @@ body {
   min-height: 2.25rem;
   padding: 0 0.625rem;
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--well);
   font-size: 0.9rem;
 }
 
@@ -2131,11 +2093,6 @@ body {
   color: var(--ink);
 }
 
-.you__card .topbar__icon {
-  width: 1.15rem;
-  height: 1.15rem;
-}
-
 /*
  * Said to a screen reader and drawn nowhere: the corner cell above the round numbers, which
  * names the row headers under it and has nothing to put on paper.
@@ -2158,7 +2115,6 @@ body {
  */
 .scorecard {
   max-height: 70dvh;
-  max-width: 70dvw;
   overflow: auto;
 }
 
@@ -2199,7 +2155,7 @@ body {
 }
 
 .scorecard__grid tbody tr:nth-child(even) {
-  background: var(--surface);
+  background: var(--well);
 }
 
 /*
@@ -2389,11 +2345,11 @@ body {
   align-items: center;
   justify-content: center;
   width: 1.25rem;
-  min-height: var(--tap);
+  min-height: var(--control-h);
   padding: 0;
   border: none;
   border-radius: 0 var(--radius-control) var(--radius-control) 0;
-  background: var(--surface);
+  background: var(--well);
   color: var(--ink-dim);
   font-size: 1.1rem;
   line-height: 1;
@@ -2776,15 +2732,10 @@ body {
   grid-template-columns: subgrid;
   align-items: center;
   gap: 0.5rem;
-  /*
-   * Its own height and not `--tap`, which is the rest of this client's floor: a row here is
-   * read and never tapped, and a panel floating over a table has to leave the table showing
-   * — six tap targets' worth of rows nobody taps is the panel taking the screen back.
-   */
   min-height: 2.75rem;
   padding: 0 0.875rem;
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--well);
 }
 
 /* The name and whatever is worth saying about it, in the column the names are in. */

@@ -22,6 +22,8 @@ export {
   YANIV_THRESHOLD,
 } from "./config.ts";
 
+export { ROOM_CODE_LENGTH } from "./roomCode.ts";
+
 export {
   canCallYaniv,
   canonicalizeSet,

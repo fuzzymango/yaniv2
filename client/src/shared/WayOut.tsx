@@ -17,15 +17,21 @@
 interface WayOutProps {
   busy: boolean;
   onExit: () => void;
+  destructive?: boolean;
 }
 
-export function WayOut({ busy, onExit }: WayOutProps) {
+export function WayOut({ busy, onExit, destructive = false }: WayOutProps) {
   // Promises nothing about the rest of the table, because leaving costs it nothing: the
   // room plays on without whoever goes. One word, so it fits half of a phone-width row
   // beside whatever it is offered against (issue #263), and the same word on every screen
   // that offers it, those screens included.
   return (
-    <button className="button" type="button" onClick={onExit} disabled={busy}>
+    <button
+      className={destructive ? "button button--destructive" : "button"}
+      type="button"
+      onClick={onExit}
+      disabled={busy}
+    >
       Leave
     </button>
   );

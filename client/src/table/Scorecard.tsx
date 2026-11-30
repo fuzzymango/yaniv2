@@ -29,45 +29,12 @@
 
 import { useCallback, useState } from "react";
 import type { PlayerGameView } from "@yaniv/shared";
+import { Icon } from "../shared/Icon.tsx";
 import { Modal } from "../shared/Modal.tsx";
 import { scorecardGrid } from "../scorecard.ts";
 
 /** What the panel is called to a screen reader. It is never drawn — see below. */
 const TITLE = "Scorecard";
-
-/**
- * A grid of rows, which is what a scorecard looks like on paper — and an X once the card is
- * up, in the same place, because the way out of something should be where the way in was.
- * `aria-hidden`: the button around it says what it is in words.
- */
-function CardIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      className="topbar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {open ? (
-        <>
-          <line x1="6" y1="6" x2="18" y2="18" />
-          <line x1="18" y1="6" x2="6" y2="18" />
-        </>
-      ) : (
-        <>
-          <rect x="3.5" y="4.5" width="17" height="15" rx="1.5" />
-          <line x1="3.5" y1="9.5" x2="20.5" y2="9.5" />
-          <line x1="3.5" y1="14.5" x2="20.5" y2="14.5" />
-          <line x1="9" y1="4.5" x2="9" y2="19.5" />
-        </>
-      )}
-    </svg>
-  );
-}
 
 /**
  * The card scrolled to its newest round **once, as it is attached**, and never again.
@@ -111,7 +78,7 @@ export function Scorecard({ view }: { view: PlayerGameView }) {
           aria-expanded={showing}
           onClick={() => setOpen(!showing)}
         >
-          <CardIcon open={showing} />
+          <Icon name={showing ? "close" : "scorecard"} size={18} />
         </button>
       )}
 
@@ -119,7 +86,7 @@ export function Scorecard({ view }: { view: PlayerGameView }) {
         // No visible heading: the names and the numbers are the whole document, and a
         // caption over them would be the panel talking about itself. The name is still
         // said to a screen reader — see `Modal.tsx`.
-        <Modal title={TITLE} showTitle={false} wide onDismiss={() => setOpen(false)}>
+        <Modal title={TITLE} showTitle={false} onDismiss={() => setOpen(false)}>
           {/*
             Scrolled to the bottom as it opens, so a long match shows the round it is
             actually in and "where are we now" needs no scrolling. Earlier rounds are up

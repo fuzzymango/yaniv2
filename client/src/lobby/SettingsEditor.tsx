@@ -26,6 +26,7 @@ import {
   isValidSettings,
 } from "@yaniv/shared";
 import { SettingsPanel } from "../settings/SettingsPanel.tsx";
+import { SegmentedControl } from "../shared/SegmentedControl.tsx";
 import { sameSettings, wholeNumber } from "../settings.ts";
 
 interface SettingsEditorProps {
@@ -43,21 +44,11 @@ interface SettingsEditorProps {
 interface ChoicesProps<T extends number> {
   label: string;
   options: readonly T[];
-  /** Which option is on. Not typed as `T`: a stored bot count can sit above what the table currently offers. */
-  chosen: number;
+  chosen: T;
   busy: boolean;
   onChoose: (option: T) => void;
 }
 
-/**
- * One row of a settings form: a label, and the values it may take laid out as a row of
- * chips.
- *
- * Chips rather than a `<select>` because a phone is what this is played on — every option
- * is a tap target of its own, visible without opening anything, and there are never more
- * than six of them. The chosen one carries `aria-pressed`, so a screen reader is told
- * which it is without relying on the colour that says so on screen.
- */
 function Choices<T extends number>({
   label,
   options,
@@ -68,25 +59,13 @@ function Choices<T extends number>({
   return (
     <div className="setting">
       <span className="setting__label">{label}</span>
-      {/*
-        Named again for a screen reader rather than pointed at the label beside it: the
-        chips carry bare numbers, and "5, pressed" out of context says nothing about what
-        five of anything is.
-      */}
-      <div className="chips" role="group" aria-label={label}>
-        {options.map((option) => (
-          <button
-            className={`chip ${option === chosen ? "chip--on" : ""}`}
-            type="button"
-            key={option}
-            aria-pressed={option === chosen}
-            disabled={busy}
-            onClick={() => onChoose(option)}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl<T>
+        label={label}
+        options={options}
+        chosen={chosen}
+        disabled={busy}
+        onChoose={onChoose}
+      />
     </div>
   );
 }
@@ -140,14 +119,6 @@ export function SettingsEditor({
    */
   const scoreId = useId();
 
-  /**
-   * One control's worth of change, sent as the whole object the event asks for — and only
-   * if the whole object is one the room would take.
-   *
-   * That guard is `isValidSettings`, the same one the server judges the payload by
-   * (ADR-0002). The chips cannot produce anything it refuses, since their options are its
-   * own; the typed score is why it is asked at all.
-   */
   const change = (choice: Partial<RoomSettings>): void => {
     const next = { ...shown, ...choice };
     if (!isValidSettings(next)) return;

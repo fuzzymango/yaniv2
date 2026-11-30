@@ -35,12 +35,14 @@ had to give up to make room for the lot:
 - **Only the nameplate is ringed on turn**, not the seat's box — which is mostly the space
   reserved for an arc turned inside it and hung off the edge, so a ring there reads as a box
   near a player rather than round them. A 2px `--turn` ring with a soft glow (spec #293).
-- **The table's settings icon is pinned out of flow too** (`.table > .topbar`), since the
-  band covers the top of the screen the column's first row would sit in: it belongs to the
-  table's corner, above the band. That is now the corner in both phases (issue #78) — the
-  lobby and `GameEnd` have no band and keep theirs in the flow of their own column. At
-  `gameEnd` the table has no icon at all (issue #130): the panel over it carries the only
-  one, so the corner holds one control rather than two stacked in the same place.
+- **The table's top bar is pinned out of flow too** (`.table > .topbar`), since the band
+  covers the top of the screen the column's first row would sit in: it belongs to the table's
+  corner, above the band. It holds two icon buttons (`shared/IconButton.tsx`, round Slate in
+  grey ink, half a rem apart): leave (`LeaveTable`) and the room settings (`SettingsDialog`).
+  That is the corner in both phases (issue #78) — the lobby and `GameEnd` have no band and keep
+  theirs in the flow of their own column. At `gameEnd` the table has no top bar at all (issue
+  #130): the panel over it carries its own settings button, so the corner never holds the same
+  control twice.
 - **The felt gave way to the seats** (issue #59, `.felt`): the deck stacks above the discard
   and the pair is pinned against the hand, not centred in a height the seats are out of the
   flow of and float up into — and side by side at the card size the ticket keeps, the two of
@@ -259,9 +261,10 @@ who left and who is a bot.
 - **The facts come off the wire, not off the screen.** `connected` and `spectating` are sent
   for every seat, derived by the server from the sockets in the room at the moment it
   publishes ([ADR-0013](adr/0013-connection-derived-from-the-live-sockets.md)).
-- **Icons, each named in words** (`SeatBadge.tsx`): inline SVG in `currentColor`, a crossed
-  card for out, slashed wifi for away, a door for left, an eye for watching and a robot for a
-  bot, each chip an `img` with the word as its accessible name. Only **away** is coloured
+- **Icons, each named in words** (`SeatBadge.tsx`, through the kit's `shared/Badge.tsx` and
+  `shared/Icon.tsx`): a 12px icon in `currentColor` in an 18px chip, a crossed card for out,
+  slashed wifi for away, a door for left, an eye for watching and a robot for a bot, each chip
+  an `img` with the word as its accessible name and `title`. Only **away** is coloured
   (`--away`, orange), being the one that may yet change; a table with three watchers should
   not look like a table with three problems. Yellow is kept for "your turn" and selection.
 - **Badges survive the fade.** An out seat's cards, name and score are drawn at 40%; its
@@ -286,9 +289,9 @@ reading the same `roundResult` the serializer already populates there — no sec
 codepath, and therefore no way for the final round to be revealed differently from every other
 one. `GameEnd` is drawn over it.
 
-- **The table gives up its controls, and only those.** The topbar (the settings icon) and the
-  bottom slot (the Yaniv call, or the deal) do not render at `gameEnd`: the panel carries a
-  settings icon and the way out itself, and two of each on one screen would be two answers to
+- **The table gives up its controls, and only those.** The topbar (leave and the settings) and
+  the bottom slot (the Yaniv call, or the deal) do not render at `gameEnd`: the panel carries a
+  settings button and the way out itself, and two of each on one screen would be two answers to
   the same tap. The felt keeps rendering — the deck count, the
   last discard and the line saying how the final round ended are the context the panel floats
   over, and all three are inert already. The hand and the seats are the scored round's, which is

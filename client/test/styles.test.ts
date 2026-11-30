@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { RING_CORNER } from "../src/milestone.ts";
 
@@ -70,6 +70,19 @@ function offenders(among: Rule[], breaks: (declaration: Declaration) => boolean)
   return among.filter((rule) => rule.declarations.some(breaks)).map(where);
 }
 
+/** Where every rule is whose selector `pattern` matches. */
+function selectedBy(sheet: Rule[], pattern: RegExp): string[] {
+  return sheet.filter((rule) => pattern.test(rule.selector)).map(where);
+}
+
+/** The path of every component whose source `pattern` matches, sorted. */
+function filesNaming(sources: ReadonlyMap<string, string>, pattern: RegExp): string[] {
+  return [...sources]
+    .filter(([, text]) => pattern.test(text))
+    .map(([path]) => path)
+    .sort();
+}
+
 /**
  * Whether `selector` styles a `role` element itself: some part of the list ends in a compound
  * holding `role` as one of its simple selectors. `.menu__title:hover` does; `.lobby__body` is
@@ -137,6 +150,15 @@ const TOKENS = [
   "--plate-h",
 ];
 
+const CODE_FACE = {
+  "font-family": "var(--font-display)",
+  "font-size": "var(--text-code)",
+  "font-weight": "800",
+  "letter-spacing": "0.16em",
+  "text-indent": "0.16em",
+  "font-variant-numeric": "tabular-nums",
+};
+
 const TYPE_ROLES: Record<string, Record<string, string>> = {
   body: { "font-family": "var(--font-body)", "font-size": "var(--text-body)" },
   ".menu__title": {
@@ -144,14 +166,8 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "font-size": "var(--text-display)",
     "font-weight": "800",
   },
-  ".code__value": {
-    "font-family": "var(--font-display)",
-    "font-size": "var(--text-code)",
-    "font-weight": "800",
-    "letter-spacing": "0.16em",
-    "text-indent": "0.16em",
-    "font-variant-numeric": "tabular-nums",
-  },
+  ".code__value": CODE_FACE,
+  ".room-code__slot": CODE_FACE,
   ".modal__title": {
     "font-family": "var(--font-display)",
     "font-size": "var(--text-title)",
@@ -172,8 +188,100 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
   ".resuming__detail": { "font-size": "var(--text-body)" },
 };
 
-/** Rings drawn inside their control rather than around it, and the offset each one takes. */
-const INSET_RINGS: Record<string, string> = { ".seat__remove:focus-visible": "-2px" };
+const CONTROL_H = { "min-height": "var(--control-h)" };
+const SIZES: Record<string, Record<string, string>> = {
+  ":root": { "--tap": "2.75rem", "--control-h": "3rem" },
+  ".button": CONTROL_H,
+  ".field__input": {
+    ...CONTROL_H,
+    border: "0",
+    "border-radius": "var(--radius-control)",
+    background: "var(--well)",
+    "box-shadow": "var(--well-shadow)",
+    "font-size": "var(--text-body)",
+  },
+  ".field__input::placeholder": { color: "var(--muted)" },
+  ".hint": CONTROL_H,
+  ".menu__identity": CONTROL_H,
+  ".profile__header": CONTROL_H,
+  ".profile__row": CONTROL_H,
+  ".history__toggle": CONTROL_H,
+  ".segmented": {
+    height: "var(--segment-h)",
+    padding: "3px",
+    "border-radius": "var(--radius-control)",
+    background: "var(--well)",
+  },
+  '.segmented__option[aria-pressed="true"]': { background: "var(--chosen)", color: "var(--main-ink)" },
+  ".room-code__slot": {
+    width: "3.25rem",
+    height: "3.25rem",
+    "border-radius": "var(--radius-control)",
+    background: "var(--well)",
+    "box-shadow": "var(--well-shadow)",
+  },
+  /* 16px so iOS Safari does not zoom the page on focus. */
+  ".room-code__input": {
+    color: "transparent",
+    "caret-color": "transparent",
+    background: "transparent",
+    "font-size": "var(--text-body)",
+  },
+};
+
+const DISABLED = { opacity: "0.45" };
+const BUTTONS: Record<string, Record<string, string>> = {
+  ".button": { background: "var(--slate)", color: "var(--ink)" },
+  ".button:disabled": DISABLED,
+  ".button--main": { background: "var(--main)", color: "var(--main-ink)" },
+  ".button--quiet": { background: "none", color: "var(--ink-dim)" },
+  ".button--destructive": {
+    "border-color": "color-mix(in srgb, var(--danger) 45%, transparent)",
+    color: "var(--danger)",
+  },
+  ".icon-button": {
+    width: "var(--tap)",
+    height: "var(--tap)",
+    "border-radius": "var(--radius-round)",
+    background: "var(--slate)",
+  },
+  ".icon-button--small": { width: "2.25rem", height: "2.25rem" },
+  ".icon-button:disabled": DISABLED,
+  ".segmented__option:disabled": DISABLED,
+};
+
+const SHEET = "max(8px, env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))";
+const DIALOG: Record<string, Record<string, string>> = {
+  ".modal": { "align-items": "flex-end", padding: SHEET, background: "var(--scrim)" },
+  ".modal__panel": {
+    "max-width": "30rem",
+    "max-height": "100%",
+    "overflow-y": "auto",
+    "border-radius": "var(--radius-dialog)",
+    background: "var(--raised)",
+    "box-shadow": "inset 0 0 0 1px var(--edge), var(--raised-shadow)",
+  },
+  ".modal__hint": { color: "var(--ink-dim)" },
+  ".modal__choice": { display: "flex" },
+};
+
+const TOAST: Record<string, Record<string, string>> = {
+  ".toast": {
+    "min-height": "var(--control-h)",
+    "border-radius": "var(--radius-control)",
+    background: "var(--raised)",
+    "box-shadow": "inset 0 0 0 1px var(--edge), var(--raised-shadow)",
+    color: "var(--ink)",
+  },
+  ".toast__tone": { "border-radius": "var(--radius-round)", color: "var(--danger)" },
+  ".toast--news .toast__tone": { color: "var(--news)" },
+};
+
+function toastDismissRules(sheet: Rule[]): string[] {
+  return selectedBy(sheet, /\.toast__dismiss(?![\w-])/);
+}
+
+const REMOVED_TOKEN = /--(surface|tap-compact)(?![\w-])/;
 
 /*
  * Each rule is a function of a parsed sheet returning what it found wrong, so the suite runs the
@@ -215,8 +323,7 @@ function focusRingFaults(sheet: Rule[]): string[] {
       } else if (property === "outline") {
         if (value !== "2px solid var(--focus)") faults.push(`${where(rule)} outline is ${value}`);
       } else if (property === "outline-offset") {
-        const offset = INSET_RINGS[rule.selector] ?? "2px";
-        if (value !== offset) faults.push(`${where(rule)} outline-offset is ${value}, not ${offset}`);
+        if (value !== "2px") faults.push(`${where(rule)} outline-offset is ${value}, not 2px`);
       } else {
         faults.push(`${where(rule)} sets ${property}`);
       }
@@ -224,6 +331,8 @@ function focusRingFaults(sheet: Rule[]): string[] {
   }
   return faults;
 }
+
+const NESTED_CORNER = /^calc\(var\(--radius-(card|control|dialog|round)\) - \d+px\)$/;
 
 function radiusLiterals(sheet: Rule[]): string[] {
   const corner = /^(0|var\(--radius-(card|control|dialog|round)\))$/;
@@ -233,12 +342,13 @@ function radiusLiterals(sheet: Rule[]): string[] {
       !declaration.property.startsWith("--") &&
       declaration.property.endsWith("radius") &&
       declaration.value !== "inherit" &&
+      !NESTED_CORNER.test(declaration.value) &&
       !declaration.value.split(/\s+/).every((part) => corner.test(part)),
   );
 }
 
-function typeRolesUnapplied(sheet: Rule[]): string[] {
-  return Object.entries(TYPE_ROLES).flatMap(([selector, role]) => {
+function unapplied(sheet: Rule[], wanted: Record<string, Record<string, string>>): string[] {
+  return Object.entries(wanted).flatMap(([selector, role]) => {
     const rule = topLevel(sheet, selector);
     if (!rule) return [`${selector} (no rule)`];
     const set = new Map(rule.declarations.map((declaration) => [declaration.property, declaration.value]));
@@ -261,11 +371,39 @@ function typeRoleOverrides(sheet: Rule[]): string[] {
   return [...new Set(found)];
 }
 
+function removedTokenUses(sheet: Rule[], sources: ReadonlyMap<string, string>): string[] {
+  const rules = offenders(
+    sheet,
+    (declaration) => REMOVED_TOKEN.test(declaration.property) || REMOVED_TOKEN.test(declaration.value),
+  );
+  return [...rules, ...filesNaming(sources, REMOVED_TOKEN)];
+}
+
 function ringCornerDrift(sheet: Rule[]): string[] {
   const radius = topLevel(sheet, ":root")?.declarations.find(
     (declaration) => declaration.property === "--radius-control",
   )?.value;
   return radius === `${RING_CORNER}px` ? [] : [`--radius-control is ${radius}, RING_CORNER is ${RING_CORNER}px`];
+}
+
+const SVG_ALLOWED = new Set(["shared/Icon.tsx", "table/MilestoneRing.tsx"]);
+
+function svgOutsideIcon(sources: ReadonlyMap<string, string>): string[] {
+  return filesNaming(sources, /<svg/).filter((path) => !SVG_ALLOWED.has(path));
+}
+
+function primaryButtonUses(sheet: Rule[], sources: ReadonlyMap<string, string>): string[] {
+  return [...selectedBy(sheet, /\.button--primary/), ...filesNaming(sources, /button--primary/)];
+}
+
+function chipRules(sheet: Rule[]): string[] {
+  return selectedBy(sheet, /\.chip(s|--[\w-]+)?(?![\w-])/);
+}
+
+function clientComponents(): Map<string, string> {
+  const root = new URL("../src/", import.meta.url);
+  const paths = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((path) => path.endsWith(".tsx"));
+  return new Map(paths.map((path) => [path.replaceAll("\\", "/"), readFileSync(new URL(path, root), "utf8")]));
 }
 
 describe("the stylesheet parser", () => {
@@ -328,8 +466,33 @@ describe("styles.css", () => {
   });
 
   it("sets each element that has exactly one type role in that role", () => {
-    const wrong = typeRolesUnapplied(sheet);
+    const wrong = unapplied(sheet, TYPE_ROLES);
     assert.deepEqual(wrong, [], `type roles not applied: ${wrong.join("; ")}`);
+  });
+
+  it("stands every control at --control-h, makes a text field, a segmented track and a room-code slot Wells, and --tap 44px", () => {
+    const wrong = unapplied(sheet, SIZES);
+    assert.deepEqual(wrong, [], `sizes not applied: ${wrong.join("; ")}`);
+  });
+
+  it("draws each button variant, the icon button's round Slate circle at both sizes, and disabled at 45%", () => {
+    const wrong = unapplied(sheet, BUTTONS);
+    assert.deepEqual(wrong, [], `buttons not drawn as the kit's: ${wrong.join("; ")}`);
+  });
+
+  it("draws every dialog as a bottom sheet on Raised over the scrim, capped to the column", () => {
+    const wrong = unapplied(sheet, DIALOG);
+    assert.deepEqual(wrong, [], `dialog not a bottom sheet: ${wrong.join("; ")}`);
+  });
+
+  it("draws every toast on Raised in ink, its tone carried by a round icon", () => {
+    const wrong = unapplied(sheet, TOAST);
+    assert.deepEqual(wrong, [], `toast not restyled: ${wrong.join("; ")}`);
+  });
+
+  it("styles no .toast__dismiss: the toast's ✕ is an IconButton", () => {
+    const left = toastDismissRules(sheet);
+    assert.deepEqual(left, [], `.toast__dismiss rules remain: ${left.join(", ")}`);
   });
 
   it("lets no other rule restyle an element that has a type role", () => {
@@ -341,6 +504,11 @@ describe("styles.css", () => {
     assert.deepEqual(ringCornerDrift(sheet), []);
   });
 
+  it("styles no option chip: the segmented control took the place of .chip, .chips and .chip--*", () => {
+    const left = chipRules(sheet);
+    assert.deepEqual(left, [], `chip rules remain: ${left.join(", ")}`);
+  });
+
   it("gives a control with no ring of its own the ink ring, not the browser's", () => {
     const baseline = topLevel(sheet, ":focus-visible");
 
@@ -349,6 +517,26 @@ describe("styles.css", () => {
       { property: "outline", value: "2px solid var(--focus)" },
       { property: "outline-offset", value: "2px" },
     ]);
+  });
+});
+
+describe("client components", () => {
+  const sheet = parse(readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"));
+  const components = clientComponents();
+
+  it("draw every icon through Icon: no other .tsx holds an <svg but the milestone ring", () => {
+    const drawn = svgOutsideIcon(components);
+    assert.deepEqual(drawn, [], `inline <svg outside Icon: ${drawn.join(", ")}`);
+  });
+
+  it("ask for the main button as .button--main: .button--primary is named nowhere", () => {
+    const left = primaryButtonUses(sheet, components);
+    assert.deepEqual(left, [], `.button--primary is still named by ${left.join(", ")}`);
+  });
+
+  it("neither define nor read --surface or --tap-compact, in the sheet or a component", () => {
+    const left = removedTokenUses(sheet, components);
+    assert.deepEqual(left, [], `removed tokens still named by ${left.join(", ")}`);
   });
 });
 
@@ -376,7 +564,6 @@ describe("each rule, given a sheet that breaks it", () => {
         .a:focus-visible { outline: 2px solid var(--main); }
         .b:focus-visible { outline: 2px solid var(--focus); outline-color: var(--main); }
         .c:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; }
-        .seat__remove:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
         .d { outline: none; }
         .e:focus { outline-style: none; }
         .f { --focus: red; }
@@ -401,14 +588,17 @@ describe("each rule, given a sheet that breaks it", () => {
         .b { border-top-left-radius: 50%; }
         .c { border-radius: 0 var(--radius-control) 3px 0; }
         .d { border-radius: var(--radius-card) 0; }
+        .e { border-radius: calc(var(--radius-control) - 3px); }
+        .f { border-radius: calc(10px - 3px); }
+        .g { border-radius: calc(var(--radius-control) + 3px); }
       `),
     );
-    assert.deepEqual(literal, [".a", ".b", ".c"]);
+    assert.deepEqual(literal, [".a", ".b", ".c", ".f", ".g"]);
   });
 
   it("names a type role set to the wrong value", () => {
     const sheet = parse(`.menu__title { font-family: var(--font-display); font-size: 2rem; font-weight: 800; }`);
-    assert.ok(typeRolesUnapplied(sheet).includes(".menu__title font-size is 2rem, not var(--text-display)"));
+    assert.ok(unapplied(sheet, TYPE_ROLES).includes(".menu__title font-size is 2rem, not var(--text-display)"));
   });
 
   it("names a repeated role rule, a state of it and a role property, but not a lookalike", () => {
@@ -424,9 +614,83 @@ describe("each rule, given a sheet that breaks it", () => {
     assert.deepEqual(overrides, [".menu__title", ".menu__title:hover", ".lobby .code__value"]);
   });
 
+  it("names a control below --control-h, a field that is not a Well and a missing rule", () => {
+    const wrong = unapplied(
+      parse(`.button { min-height: var(--tap); } .field__input { min-height: var(--control-h); }`),
+      { ".button": CONTROL_H, ".field__input": { background: "var(--well)" }, ".hint": CONTROL_H },
+    );
+    assert.deepEqual(wrong, [
+      ".button min-height is var(--tap), not var(--control-h)",
+      ".field__input background is undefined, not var(--well)",
+      ".hint (no rule)",
+    ]);
+  });
+
+  it("names a rule and a component naming a removed token, but not a longer name or --tap", () => {
+    const left = removedTokenUses(
+      parse(`
+        :root { --surface: 0; }
+        .a { min-height: var(--tap-compact); }
+        .b { background: var(--surface-2); min-height: var(--tap); }
+      `),
+      new Map([
+        ["lobby/Lobby.tsx", `style={{ background: "var(--surface)" }}`],
+        ["shared/IconButton.tsx", `// --tap across`],
+      ]),
+    );
+    assert.deepEqual(left, [":root", ".a", "lobby/Lobby.tsx"]);
+  });
+
+  it("names a chip rule in any state or at-rule, but not .seat__chips or a longer name", () => {
+    const left = chipRules(
+      parse(`
+        .chips { display: flex; }
+        .chip:disabled { opacity: 0.5; }
+        @media (x) { .lobby .chip--on { color: var(--main-ink); } }
+        .seat__chips { gap: 0.5rem; }
+        .chipper { margin: 0; }
+      `),
+    );
+    assert.deepEqual(left, [".chips", ".chip:disabled", "@media (x) .lobby .chip--on"]);
+  });
+
+  it("names a .toast__dismiss rule in any state or at-rule, but not a longer name", () => {
+    const left = toastDismissRules(
+      parse(`
+        .toast__dismiss { width: var(--tap); }
+        @media (x) { .toast__dismiss:hover { color: var(--ink); } }
+        .toast__dismissed { opacity: 0; }
+      `),
+    );
+    assert.deepEqual(left, [".toast__dismiss", "@media (x) .toast__dismiss:hover"]);
+  });
+
   it("names a nameplate corner that drifts from the ring's", () => {
     assert.deepEqual(ringCornerDrift(parse(`:root { --radius-control: 12px; }`)), [
       `--radius-control is 12px, RING_CORNER is ${RING_CORNER}px`,
     ]);
+  });
+
+  it("names a component drawing its own <svg, but not Icon or the milestone ring", () => {
+    const drawn = svgOutsideIcon(
+      new Map([
+        ["shared/Icon.tsx", "<svg viewBox />"],
+        ["table/MilestoneRing.tsx", "<svg className />"],
+        ["table/LeaveTable.tsx", "<svg className />"],
+        ["lobby/Lobby.tsx", "<Icon name />"],
+      ]),
+    );
+    assert.deepEqual(drawn, ["table/LeaveTable.tsx"]);
+  });
+
+  it("names a rule and a component still asking for .button--primary, but not .button--main", () => {
+    const left = primaryButtonUses(
+      parse(`.button--main { color: var(--main-ink); } .lobby .button--primary:disabled { opacity: 0; }`),
+      new Map([
+        ["lobby/Lobby.tsx", `className="button button--primary"`],
+        ["game-end/GameEnd.tsx", `className="button button--main"`],
+      ]),
+    );
+    assert.deepEqual(left, [".lobby .button--primary:disabled", "lobby/Lobby.tsx"]);
   });
 });

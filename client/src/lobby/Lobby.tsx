@@ -24,6 +24,7 @@ import { effectiveBotCount } from "@yaniv/shared";
 import { SettingsEditor } from "./SettingsEditor.tsx";
 import { SettingsPanel } from "../settings/SettingsPanel.tsx";
 import { SettingsValues } from "../settings/SettingsValues.tsx";
+import { IconButton } from "../shared/IconButton.tsx";
 import { WayOut } from "../shared/WayOut.tsx";
 import { bySeat } from "../seating.ts";
 import { STATUS_LABEL, seatStatus } from "../status.ts";
@@ -146,15 +147,13 @@ export function Lobby({
                   worth freeing. Never the host's own row — leaving is the way out below.
                 */}
                 {isHost && seat.id !== view.you.id && (
-                  <button
-                    className="seat__remove"
-                    type="button"
-                    aria-label={`Remove ${seat.name}`}
+                  <IconButton
+                    icon="close"
+                    label={`Remove ${seat.name}`}
+                    small
                     onClick={() => kick(seat.id)}
                     disabled={busy}
-                  >
-                    ✕
-                  </button>
+                  />
                 )}
               </li>
             );
@@ -195,7 +194,7 @@ export function Lobby({
         */}
         {isHost && (
           <button
-            className="button button--primary"
+            className="button button--main"
             type="button"
             onClick={onStart}
             disabled={busy}

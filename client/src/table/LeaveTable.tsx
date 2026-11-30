@@ -25,34 +25,11 @@
  */
 
 import { useState } from "react";
+import { IconButton } from "../shared/IconButton.tsx";
 import { Modal } from "../shared/Modal.tsx";
 import { WayOut } from "../shared/WayOut.tsx";
 
 const TITLE = "Leave the match?";
-
-/**
- * Drawn rather than loaded, like every other icon here: a door with an arrow going out of
- * it. `aria-hidden`, because the button around it already says what it is in words.
- */
-function ExitIcon() {
-  return (
-    <svg
-      className="topbar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8" />
-      <path d="M17 8l4 4-4 4" />
-      <line x1="21" y1="12" x2="10" y2="12" />
-    </svg>
-  );
-}
 
 interface LeaveTableProps {
   busy: boolean;
@@ -64,16 +41,13 @@ export function LeaveTable({ busy, onExit }: LeaveTableProps) {
 
   return (
     <>
-      <button
-        className="topbar__button"
-        type="button"
-        aria-label="Leave the match"
+      <IconButton
+        icon="leave"
+        label="Leave the match"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-      >
-        <ExitIcon />
-      </button>
+      />
 
       {open && (
         <Modal title={TITLE} onDismiss={() => setOpen(false)}>
@@ -93,11 +67,7 @@ export function LeaveTable({ busy, onExit }: LeaveTableProps) {
             >
               Stay
             </button>
-            {/*
-              The same button every other screen's way out is, word for word, because it is
-              the same action: all this adds is the question in front of it.
-            */}
-            <WayOut busy={busy} onExit={onExit} />
+            <WayOut busy={busy} onExit={onExit} destructive />
           </div>
         </Modal>
       )}

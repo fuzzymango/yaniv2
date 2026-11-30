@@ -8,14 +8,15 @@
  * player is looking at moves when a toast comes or goes.
  *
  * The session's list, drawn as it stands: each toast an id, a tone and what it says, ✕
- * handing back the id, and ✕ the only way one goes (`dismissToast`). A refusal is drawn red
- * and news green (`toast--news`).
+ * handing back the id, and ✕ the only way one goes (`dismissToast`).
  *
  * The layer is inert to every tap and each toast is not, so the felt around a toast still
  * takes a tap meant for it.
  */
 
 import type { Toast } from "../session.ts";
+import { Icon } from "./Icon.tsx";
+import { IconButton } from "./IconButton.tsx";
 
 interface ToastsProps {
   /** Oldest first, so a toast already on screen never moves when another arrives below it. */
@@ -32,17 +33,13 @@ export function Toasts({ toasts, onDismiss }: ToastsProps) {
           className={toast.tone === "news" ? "toast toast--news" : "toast"}
           role="alert"
         >
+          <span className="toast__tone">
+            <Icon name={toast.tone === "news" ? "check" : "alert"} size={20} />
+          </span>
           <p className="toast__message">
             {toast.tone === "news" ? toast.message : toast.error.message}
           </p>
-          <button
-            className="toast__dismiss"
-            type="button"
-            aria-label="Dismiss"
-            onClick={() => onDismiss(toast.id)}
-          >
-            ✕
-          </button>
+          <IconButton icon="close" label="Dismiss" onClick={() => onDismiss(toast.id)} />
         </div>
       ))}
     </div>

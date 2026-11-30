@@ -12,6 +12,11 @@ constants (`HAND_SIZE`, `YANIV_THRESHOLD`, `MIN_RUN_LENGTH`, `MIN_RUN_REAL_CARDS
 and `ROOM_CODE_*`, which are operational rather than rules, stay on the server. `shared/`
 remains dependency-free — every function in `rules.ts` is already pure over `Card` values.
 
+Amended (spec #303): `ROOM_CODE_LENGTH` moved to `shared/` once the client needed it, to
+draw one slot per character of the room-code entry. It is still no rule, so it has a module
+of its own, `shared/src/roomCode.ts`, rather than a line among the rule constants. `ROOM_CODE_ALPHABET` stays on the server: the client does not filter to it, and
+leaves a mistyped code for the server to refuse.
+
 `rankToValue` went with them, from `deck.ts` to `cards.ts`. It was not in the original
 list, but the scoring table is `docs/rules.md` §1 as much as the threshold is §6, and the
 move exposed that: `shared`'s own tests need to build cards, and leaving the table on the
