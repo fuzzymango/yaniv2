@@ -27,9 +27,13 @@ import {
 } from "@yaniv/shared";
 import { SettingsPanel } from "../settings/SettingsPanel.tsx";
 import { SegmentedControl } from "../shared/SegmentedControl.tsx";
-import { sameSettings, wholeNumber } from "../settings.ts";
+import { wholeNumber } from "../settings.ts";
 
 interface SettingsEditorProps {
+  /**
+   * The settings to show: the room's own, or what the host last asked for while the room
+   * catches up. The lobby holds that pending choice, because its seat grid follows it too.
+   */
   settings: RoomSettings;
   /**
    * How many people are in the room. Every seat in a lobby holds one — bots are seated at
@@ -71,35 +75,11 @@ function Choices<T extends number>({
 }
 
 export function SettingsEditor({
-  settings,
+  settings: shown,
   humanCount,
   busy,
   onChange,
 }: SettingsEditorProps) {
-  /**
-   * The last whole set of choices sent, until the room comes back saying the same thing —
-   * or null, when the room's own settings are all there is to show.
-   *
-   * This is what makes four controls out of one whole-object event. A second tap builds on
-   * what the first one asked for rather than on the position on screen, which may still be
-   * the one before it: an edit is acked as soon as the server has it, and the view behind it
-   * arrives separately. Two quick taps read from the screen would send the second with the
-   * first still undone in it, and the room would land on hand size 5 a moment after the host
-   * asked for 6.
-   *
-   * It is a draft of a form and nothing more, which is why it lives here rather than in the
-   * session core: nothing outside this screen has any use for a setting nobody has been
-   * told about yet. A refusal would leave it standing, since a refused edit is broadcast to
-   * nobody — but every way one can be refused takes this screen with it (the phase moved on,
-   * or the room did), so there is nothing left to be stale.
-   */
-  const [asked, setAsked] = useState<RoomSettings | null>(null);
-
-  /* The room has caught up with what was asked for, so it is the room that is read again. */
-  if (asked !== null && sameSettings(asked, settings)) setAsked(null);
-
-  const shown = asked ?? settings;
-
   /**
    * What the host has typed into the score field and not yet finished typing, or null
    * when the field is simply showing the number the room is set to.
@@ -123,7 +103,6 @@ export function SettingsEditor({
     const next = { ...shown, ...choice };
     if (!isValidSettings(next)) return;
 
-    setAsked(next);
     onChange(next);
   };
 

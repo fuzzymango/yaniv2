@@ -273,9 +273,10 @@ who left and who is a bot.
   there is as true while the table waits on the deal as while it waits on a turn. The one
   difference is the round that knocked a seat out, whose Out (and Watching) wait for
   `outShown`, so they arrive with the red ring after any milestone count has landed.
-- **The lobby keeps words** (`seatStatus`, one of left › away › watching, in a chip). Only
-  "away" can come up there — nobody is out of a match that has not been dealt, and a player
-  who leaves a lobby is spliced out of the roster — and it is orange there too.
+- **The lobby's tiles wear badges too** (spec #305): `crown` for the host, `person` for
+  "you", and the orange Away badge when `seatStatus` says away. Away is the only status that
+  can come up there: nobody is out of a match that has not been dealt, and a player who
+  leaves a lobby is spliced out of the roster.
 - **The viewer's own row has no badges yet**, and needs few. They are connected by definition,
   they have not left, and if they are watching the bar where their hand was says so in words
   (issue #143).

@@ -17,23 +17,26 @@
  * seat, which arrives here as an ordinary roster update with the marker on somebody else.
  */
 
-import { useEffect, useRef } from "react";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PlayerGameView, RoomSettings } from "@yaniv/shared";
 import { effectiveBotCount } from "@yaniv/shared";
 import { SettingsEditor } from "./SettingsEditor.tsx";
 import { SettingsPanel } from "../settings/SettingsPanel.tsx";
 import { SettingsValues } from "../settings/SettingsValues.tsx";
+import { Badge } from "../shared/Badge.tsx";
+import { Icon } from "../shared/Icon.tsx";
 import { IconButton } from "../shared/IconButton.tsx";
 import { WayOut } from "../shared/WayOut.tsx";
+import { lobbySeats } from "../lobbySeats.ts";
 import { bySeat } from "../seating.ts";
-import { STATUS_LABEL, seatStatus } from "../status.ts";
+import { sameSettings } from "../settings.ts";
+import { seatStatus } from "../status.ts";
 
 /**
- * How long a ✕ ignores taps, counted from the last tap and from the last time the rows moved
- * (docs/adr/0028). `busy` lets go on the ack and the rows below close up, so a tap meant for one
- * player would land on the next player's ✕. A tap that is ignored still counts, or a third tap
- * of a burst would get through. It outlasts a double tap's gap and is short enough for a
+ * How long a ✕ ignores taps, counted from the last tap and from the last time the tiles moved
+ * (docs/adr/0028). `busy` lets go on the ack and the tiles after it close up, so a tap meant for
+ * one player would land on the next player's ✕. A tap that is ignored still counts, or a third
+ * tap of a burst would get through. It outlasts a double tap's gap and is short enough for a
  * deliberate second kick.
  */
 const KICK_HOLD_MS = 400;
@@ -70,12 +73,43 @@ export function Lobby({
     if (!held) onKick(playerId);
   };
 
+  /**
+   * The last whole set of choices the host sent, until the room comes back saying the same
+   * thing — or null, when the room's own settings are all there is to show.
+   *
+   * This is what makes four controls out of one whole-object event. A second tap builds on
+   * what the first one asked for rather than on the position on screen, which may still be
+   * the one before it: an edit is acked as soon as the server has it, and the view behind it
+   * arrives separately. Two quick taps read from the screen would send the second with the
+   * first still undone in it, and the room would land on hand size 5 a moment after the host
+   * asked for 6.
+   *
+   * It lives here rather than in the editor because the seat grid reads it too: a tap on Bots
+   * moves tiles between Bot and Open before the room answers. It is a draft of a form and
+   * nothing more, so not the session core's: nothing outside this screen has any use for a
+   * setting nobody has been told about yet. A refusal would leave it standing, since a refused
+   * edit is broadcast to nobody — but every way one can be refused takes this screen with it
+   * (the phase moved on, or the room did), so there is nothing left to be stale.
+   */
+  const [asked, setAsked] = useState<RoomSettings | null>(null);
+
+  /* The room has caught up with what was asked for, so it is the room that is read again. */
+  if (asked !== null && sameSettings(asked, view.settings)) setAsked(null);
+
+  const shown = asked ?? view.settings;
+
+  const updateSettings = (next: RoomSettings): void => {
+    setAsked(next);
+    onUpdateSettings(next);
+  };
+
   /*
    * Everyone in a lobby is a person: bots are seated by `startGame` and not before, so
    * the roster is the human count the bot setting is read against (docs/adr/0006). This
    * is the one phase where that is true, and the only phase this screen renders in.
    */
   const humanCount = seats.length;
+  const { bots, open } = lobbySeats(humanCount, shown);
 
   return (
     <main className="screen lobby">
@@ -89,62 +123,40 @@ export function Lobby({
       </header>
 
       {/*
-        The roster and the room's settings scroll together, so that however many seats fill
-        and however tall the settings are, the controls stay at the bottom of the phone
-        where a thumb is. The roster goes two across before it comes to that (issue #263).
+        The seats and the room's settings scroll together, so that however tall the settings
+        are, the controls stay at the bottom of the phone where a thumb is (issue #263).
       */}
       <div className="lobby__body">
-        {/*
-          The rows the roster asks for — one per seat — and its floor, half of them, which
-          caps it at two across. Arithmetic on the count, not a measurement: CSS decides
-          whether one column fits.
-        */}
-        <ul
-          className="seats"
-          style={
-            {
-              "--seats": seats.length,
-              "--seat-rows": Math.ceil(seats.length / 2),
-            } as CSSProperties
-          }
-        >
-          {seats.map((seat) => {
-            const status = seatStatus(seat);
-            return (
+        <section className="seats">
+          <h2 className="seats__title">Seats</h2>
+          {/*
+            Every seat the room has, people first in seat order, then a tile for each bot the
+            deal will seat and one for each seat still open.
+          */}
+          <ul className="seats__grid">
+            {seats.map((seat) => (
               <li className="seat" key={seat.id}>
-                {/*
-                  The name and its chips, apart from the ✕: where a two-across row is too
-                  narrow for both on one line, the chips move under the name as one group.
-                */}
-                <span className="seat__who">
-                  <span className="seat__name">{seat.name}</span>
-                  <span className="seat__chips">
-                    {/*
-                      "you" can only be decided here — it depends on whose screen this is,
-                      which is why it is never stored or sent over the wire.
-                    */}
-                    {seat.id === view.you.id && <span className="seat__mark">you</span>}
-                    {seat.id === view.hostId && <span className="seat__mark">host</span>}
-                    {/*
-                      The same status slot the felt's seats carry (issue #146), off the same
-                      rule. In a lobby only one of its three words can ever come up — nobody
-                      is out of a match that has not been dealt, and a player who leaves one
-                      is spliced out of the roster — so this row says "away" or nothing.
-                      Worth saying here for the reason it is worth saying at the table: a
-                      room waiting to start should not be waiting on somebody whose phone
-                      locked itself.
-                    */}
-                    {status && (
-                      <span className={`seat__status seat__status--${status}`}>
-                        {STATUS_LABEL[status]}
-                      </span>
-                    )}
-                  </span>
+                <span className="seat__name" title={seat.name}>
+                  {seat.name}
                 </span>
                 {/*
+                  "you" can only be decided here — it depends on whose screen this is,
+                  which is why it is never stored or sent over the wire.
+                */}
+                {seat.id === view.hostId && <Badge icon="crown" label="host" />}
+                {seat.id === view.you.id && <Badge icon="person" label="you" />}
+                {/*
+                  The felt's status rule (issue #146). In a lobby only "away" can come up:
+                  nobody is out of a match that has not been dealt, and a player who leaves
+                  one is spliced out of the roster. Worth saying for the reason it is worth
+                  saying at the table: a room waiting to start should not be waiting on
+                  somebody whose phone locked itself.
+                */}
+                {seatStatus(seat) === "away" && <Badge icon="away" label="away" tone="away" />}
+                {/*
                   One tap and no confirm (docs/adr/0028): a seat removed by mistake costs that
-                  player the code again, and an "away" row gets one too, being the seat most
-                  worth freeing. Never the host's own row — leaving is the way out below.
+                  player the code again, and an away tile gets one too, being the seat most
+                  worth freeing. Never the host's own tile — leaving is the way out below.
                 */}
                 {isHost && seat.id !== view.you.id && (
                   <IconButton
@@ -156,9 +168,21 @@ export function Lobby({
                   />
                 )}
               </li>
-            );
-          })}
-        </ul>
+            ))}
+            {/* Placeholders: no bot is in the room until the deal seats it. */}
+            {Array.from({ length: bots }, (_, n) => (
+              <li className="seat seat--bot" key={`bot-${n}`}>
+                <Icon name="robot" size={16} />
+                Bot
+              </li>
+            ))}
+            {Array.from({ length: open }, (_, n) => (
+              <li className="seat seat--open" key={`open-${n}`}>
+                Open seat
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/*
           The host's four choices, or the same four as text for everybody else. Shown on
@@ -170,10 +194,10 @@ export function Lobby({
         */}
         {isHost ? (
           <SettingsEditor
-            settings={view.settings}
+            settings={shown}
             humanCount={humanCount}
             busy={busy}
-            onChange={onUpdateSettings}
+            onChange={updateSettings}
           />
         ) : (
           <SettingsPanel>

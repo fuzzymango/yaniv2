@@ -184,6 +184,13 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "text-transform": "uppercase",
     "letter-spacing": "0.08em",
   },
+  ".seats__title": {
+    "font-size": "var(--text-label)",
+    "font-weight": "600",
+    "text-transform": "uppercase",
+    "letter-spacing": "0.08em",
+  },
+  ".seat__name": { "font-size": "var(--text-body)", "font-weight": "700" },
   ".dropped__detail": { "font-size": "var(--text-body)" },
   ".resuming__detail": { "font-size": "var(--text-body)" },
 };

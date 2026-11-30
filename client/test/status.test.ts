@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { STATUS_LABEL, seatBadges, seatStatus } from "../src/status.ts";
+import { seatBadges, seatStatus } from "../src/status.ts";
 
 /**
  * A seat as the wire describes it, with everything ordinary — still playing, still there.
@@ -59,13 +59,6 @@ describe("seatStatus", () => {
     // spectating, whether it is still playing or was knocked out three rounds ago.
     assert.equal(seatStatus(seat()), null);
     assert.equal(seatStatus(seat({ connected: true, spectating: false })), null);
-  });
-
-  it("has a word for each of the three", () => {
-    assert.deepEqual(Object.keys(STATUS_LABEL).sort(), ["away", "left", "watching"]);
-    for (const word of Object.values(STATUS_LABEL)) {
-      assert.ok(word.length > 0);
-    }
   });
 });
 
