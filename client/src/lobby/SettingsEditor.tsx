@@ -44,16 +44,11 @@ interface SettingsEditorProps {
 interface ChoicesProps<T extends number> {
   label: string;
   options: readonly T[];
-  /** Which option is on. Not typed as `T`: a stored bot count can sit above what the table currently offers. */
-  chosen: number;
+  chosen: T;
   busy: boolean;
   onChoose: (option: T) => void;
 }
 
-/**
- * One row of a settings form: a label, and the values it may take as a segmented control.
- * There are never more than six of them, so every one fits across a phone.
- */
 function Choices<T extends number>({
   label,
   options,
@@ -124,14 +119,6 @@ export function SettingsEditor({
    */
   const scoreId = useId();
 
-  /**
-   * One control's worth of change, sent as the whole object the event asks for — and only
-   * if the whole object is one the room would take.
-   *
-   * That guard is `isValidSettings`, the same one the server judges the payload by
-   * (ADR-0002). The segmented controls cannot produce anything it refuses, since their
-   * options are its own; the typed score is why it is asked at all.
-   */
   const change = (choice: Partial<RoomSettings>): void => {
     const next = { ...shown, ...choice };
     if (!isValidSettings(next)) return;

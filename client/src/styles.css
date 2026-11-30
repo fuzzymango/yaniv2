@@ -66,7 +66,6 @@
   --control-h: 3rem;
   --segment-h: 2.5rem;
 
-  /* A square button's side: an icon button, and a lobby seat's row. */
   --tap: 2.75rem;
 
   /*
@@ -225,7 +224,6 @@ body {
   letter-spacing: 0.08em;
 }
 
-/* A text field is a Well: sunk into the felt, where a button stands on it. */
 .field__input {
   min-height: var(--control-h);
   padding: 0 0.75rem;
@@ -243,11 +241,6 @@ body {
   color: var(--muted);
 }
 
-/*
- * The main menu's room code (spec #303): four Well slots in the Code face, under one real
- * input that is transparent and spans them all, so a tap on any slot focuses it.
- */
-/* Centred at the slots' own width, so the focus ring traces the four of them. */
 .room-code {
   position: relative;
   display: flex;
@@ -273,7 +266,6 @@ body {
   line-height: 1;
 }
 
-/* The slot the next character lands in, while the field is focused. */
 .room-code__slot--current {
   box-shadow: var(--well-shadow), inset 0 0 0 2px var(--ink-dim);
 }
@@ -301,10 +293,6 @@ body {
   cursor: default;
 }
 
-/*
- * #292's four buttons. Plain is Slate, the surface every neutral control stands on; the
- * variants change only its colours, so each is the same size as the plain one beside it.
- */
 .button {
   min-height: var(--control-h);
   padding: 0 1rem;
@@ -324,14 +312,12 @@ body {
   cursor: default;
 }
 
-/* The one thing a screen is for: yellow, so a thumb finds it without reading. */
 .button--main {
   border-color: transparent;
   background: var(--main);
   color: var(--main-ink);
 }
 
-/* A way to say no, beside the button that says yes ("Not now"): there, but not on offer. */
 .button--quiet {
   border-color: transparent;
   background: none;
@@ -339,7 +325,6 @@ body {
   color: var(--ink-dim);
 }
 
-/* An answer that costs the person tapping it something, such as Leave mid-match. */
 .button--destructive {
   border-color: color-mix(in srgb, var(--danger) 45%, transparent);
   color: var(--danger);
@@ -382,10 +367,6 @@ body {
 }
 
 /* Opaque, like the modal: it can sit over cards, and a sentence read through a fan is not. */
-/*
- * Raised, like every panel held over a screen, with the message in ink. What it is — refused
- * or news — is the round icon on its left, and ✕ is an `IconButton` on its right, 4px in.
- */
 .toast {
   display: flex;
   align-items: center;
@@ -400,7 +381,6 @@ body {
   animation: toast-in 0.25s ease-out;
 }
 
-/* The tone, on a Well disc so a tick and a ringed "!" read as the same kind of mark. */
 .toast__tone {
   display: grid;
   flex: none;
@@ -412,7 +392,6 @@ body {
   color: var(--danger);
 }
 
-/* News rather than a refusal: the same toast, and only the icon says it is not one. */
 .toast--news .toast__tone {
   color: var(--news);
 }
@@ -704,16 +683,6 @@ body {
   letter-spacing: 0.08em;
 }
 
-/*
- * The status slot: one word about the player rather than about their round — left, away, or
- * watching (issue #146). A chip like the marks above, because it sits in the same row and
- * reads at the same glance, but in lower case and unspaced: those are stamps on a scored
- * round, this is a note about somebody.
- *
- * The lobby's roster rows wear it; the table's seats say the same things with the
- * nameplate's badges instead (`.badge`, spec #293). Full ink and a stronger border than
- * a mark, being a note about a person rather than a stamp on a round.
- */
 .seat__status {
   padding: 0.05rem 0.35rem;
   border: 1px solid rgb(255 255 255 / 45%);
@@ -818,10 +787,6 @@ body {
   letter-spacing: 0.15em;
 }
 
-/*
- * One setting: its name, and the control under it rather than beside it. Stacked because
- * six options and a label do not fit across a 320px phone side by side.
- */
 .setting {
   display: flex;
   flex-direction: column;
@@ -833,10 +798,6 @@ body {
   font-size: 0.85rem;
 }
 
-/*
- * A segmented control (`shared/SegmentedControl.tsx`, spec #303): a Well track, every option an
- * equal share of it. Six options at a 320px phone are about 45px each, so it never wraps.
- */
 .segmented {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -847,7 +808,6 @@ body {
   background: var(--well);
 }
 
-/* Ink on the track, its corner the track's less the padding, so the two curves stay concentric. */
 .segmented__option {
   padding: 0;
   border: 0;
@@ -865,10 +825,6 @@ body {
   cursor: default;
 }
 
-/*
- * The chosen one rises out of the track in `--chosen`: a choice the host has made and the room
- * is playing by. Read off `aria-pressed`, so it is drawn from the fact a screen reader is told.
- */
 .segmented__option[aria-pressed="true"] {
   background: var(--chosen);
   box-shadow: var(--slate-shadow);
@@ -881,11 +837,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/*
- * The settings at the lobby's size: a tighter box, since four settings with a label over each
- * were most of a phone's height on their own (issue #263). Scoped to the lobby, so the
- * in-match modal's read-only list is untouched.
- */
 .lobby .settings {
   gap: 0.375rem;
   padding: 0.625rem 0.75rem;
@@ -902,14 +853,7 @@ body {
   flex: 1 0 auto;
 }
 
-/*
- * Each setting takes an equal share of the box's spare height, its content centred in it,
- * but only up to `6rem`: uncapped, a tall phone with one seat spread them ~100px apart, and
- * stopped them reading as one form. What the settings cannot take sits at the foot of the
- * box. The floor is the content (`min-content`, stated so that it outranks the cap), so a
- * setting is never cut short. None is a `<label>` wrapping its control —
- * the score's names its field by id — so a grown setting is no taller a tap target.
- */
+/* `min-content` stated outright: flexbox's automatic minimum would be clamped by `max-height`. */
 .lobby .setting {
   flex: 1 0 auto;
   justify-content: center;
@@ -1061,10 +1005,6 @@ body {
   gap: 0.5rem;
 }
 
-/*
- * A button that is an icon (`shared/IconButton.tsx`): round Slate, with the icon in grey ink
- * like every neutral icon — it is there to be found, not noticed.
- */
 .icon-button {
   display: grid;
   flex: none;
@@ -1080,7 +1020,6 @@ body {
   cursor: pointer;
 }
 
-/* Beside the thing it changes in place, as the profile's pencils and the lobby's ✕ are. */
 .icon-button--small {
   width: 2.25rem;
   height: 2.25rem;
@@ -1091,12 +1030,6 @@ body {
   cursor: default;
 }
 
-/*
- * The panel behind the icon, over whatever screen opened it: a bottom sheet, 8px in from the
- * bottom and sides and clear of the home indicator, in the same centred column as every
- * screen. Fixed to the viewport rather than placed in the column, so it is the same panel in
- * the same place on a table, a scored round and a finished match.
- */
 .modal {
   position: fixed;
   inset: 0;
@@ -1108,11 +1041,6 @@ body {
   background: var(--scrim);
 }
 
-/*
- * Opaque, unlike the translucent surfaces on the screens: there is a table behind it. Taller
- * than the screen, it stops at the backdrop's padding and scrolls inside, so its top is never
- * off the screen and out of reach.
- */
 .modal__panel {
   display: flex;
   flex-direction: column;
@@ -1958,12 +1886,6 @@ body {
   border-radius: var(--radius-control);
 }
 
-/*
- * One badge (`shared/Badge.tsx`, spec #303): a 12px icon in an 18px chip. Grey, all but one: on
- * the nameplate Away is the one that may yet change, and the only one the table is arguably
- * waiting on, so it is the one in colour — a table with three watchers should not look like a
- * table with three problems.
- */
 .badge {
   display: grid;
   flex: none;
@@ -2811,11 +2733,6 @@ body {
   grid-template-columns: subgrid;
   align-items: center;
   gap: 0.5rem;
-  /*
-   * Its own height and not `--control-h`, which every control stands at: a row here is
-   * read and never tapped, and a panel floating over a table has to leave the table showing
-   * — six tap targets' worth of rows nobody taps is the panel taking the screen back.
-   */
   min-height: 2.75rem;
   padding: 0 0.875rem;
   border-radius: var(--radius-control);

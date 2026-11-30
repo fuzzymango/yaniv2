@@ -17,7 +17,6 @@
 interface WayOutProps {
   busy: boolean;
   onExit: () => void;
-  /** Drawn as an answer that costs something: only mid-match, behind `LeaveTable`'s question. */
   destructive?: boolean;
 }
 

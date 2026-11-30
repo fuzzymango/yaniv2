@@ -585,8 +585,8 @@ from the bottom and sides plus the home indicator, capped to the 30rem column an
 on a desktop it sits at the foot of the same column every screen does. A panel taller than
 the screen stops 8px from the top and scrolls inside itself, so its top is never out of
 reach. Only the look changed. The backdrop, Escape, `dismissible` and focus contract is the
-one `Modal` always had, with no ✕ added. `wide` does nothing until the scorecard's own
-module decides where its grid sits.
+one `Modal` always had, with no ✕ added. The old `wide` prop is gone, since every panel is
+now the same width.
 
 ### The client's session core
 

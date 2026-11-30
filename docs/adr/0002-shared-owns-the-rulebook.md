@@ -13,8 +13,8 @@ and `ROOM_CODE_*`, which are operational rather than rules, stay on the server. 
 remains dependency-free — every function in `rules.ts` is already pure over `Card` values.
 
 Amended (spec #303): `ROOM_CODE_LENGTH` moved to `shared/` once the client needed it, to
-draw one slot per character of the room-code entry. It is still no rule, and says so where
-it stands. `ROOM_CODE_ALPHABET` stays on the server: the client does not filter to it, and
+draw one slot per character of the room-code entry. It is still no rule, so it has a module
+of its own, `shared/src/roomCode.ts`, rather than a line among the rule constants. `ROOM_CODE_ALPHABET` stays on the server: the client does not filter to it, and
 leaves a mistyped code for the server to refuse.
 
 `rankToValue` went with them, from `deck.ts` to `cards.ts`. It was not in the original

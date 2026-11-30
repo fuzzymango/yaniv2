@@ -1,10 +1,3 @@
-/**
- * The main menu's room code, typed into four slots (spec #303). It is one real `<input>`,
- * transparent and laid over the slots, so the keyboard, paste, autofill and a screen reader
- * all meet an ordinary text field. The slots only draw what it holds, as `roomCodeSlots`
- * lays it out.
- */
-
 import { useState } from "react";
 import { ROOM_CODE_LENGTH } from "@yaniv/shared";
 import { normaliseRoomCode, pasteRoomCode, roomCodeSlots } from "../roomCode.ts";
@@ -44,7 +37,6 @@ export function RoomCodeField({ value, disabled, onChange }: RoomCodeFieldProps)
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           maxLength={ROOM_CODE_LENGTH}
-          // Typed off a code somebody read aloud, so case is not the player's problem.
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}

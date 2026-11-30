@@ -18,10 +18,6 @@
  * Whether it is open belongs to whoever opened it. This draws a panel; it does not decide
  * that there is one, and there is deliberately no state here to get out of step with the
  * screen behind it.
- *
- * A bottom sheet, fixed to the viewport rather than placed in the column, so it is the same
- * panel in the same place on a lobby, a table, a scored round and a finished match. Its look
- * is all `styles.css`'s `.modal`; nothing here knows where on the screen it sits.
  */
 
 import type { ReactNode } from "react";
@@ -40,12 +36,6 @@ interface ModalProps {
    * reason: it draws the same heading itself, so its sign-out icon can share the row.
    */
   showTitle?: boolean;
-  /**
-   * Nothing, for now: every panel is one bottom sheet capped to the column (#303), and the
-   * scorecard, the one caller that passes it, keeps it until its own module decides where its
-   * grid sits.
-   */
-  wide?: boolean;
   /**
    * Whether the backdrop and Escape close the panel. Default yes, as every panel here but one
    * wants. The exception is a first sign-in's name (#174 §4): a tap that misses the panel

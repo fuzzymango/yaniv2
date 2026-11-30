@@ -1,11 +1,3 @@
-/**
- * The room-code entry's logic (spec #303): one real input drawn as slots, so everything
- * the field shows is decided here and the component only draws it.
- *
- * Nothing filters to the server's alphabet. A mistyped `O` is left for the server to
- * refuse rather than silently dropped.
- */
-
 export interface RoomCodeSlot {
   readonly char: string | null;
   /** The slot the next character lands in: only while focused, and never once full. */

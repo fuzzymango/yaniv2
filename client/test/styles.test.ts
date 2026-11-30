@@ -137,8 +137,7 @@ const TOKENS = [
   "--plate-h",
 ];
 
-/** The Code face: the lobby's room code, and each slot the main menu's code is typed into. */
-const CODE = {
+const CODE_FACE = {
   "font-family": "var(--font-display)",
   "font-size": "var(--text-code)",
   "font-weight": "800",
@@ -154,8 +153,8 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "font-size": "var(--text-display)",
     "font-weight": "800",
   },
-  ".code__value": CODE,
-  ".room-code__slot": CODE,
+  ".code__value": CODE_FACE,
+  ".room-code__slot": CODE_FACE,
   ".modal__title": {
     "font-family": "var(--font-display)",
     "font-size": "var(--text-title)",
@@ -176,11 +175,6 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
   ".resuming__detail": { "font-size": "var(--text-body)" },
 };
 
-/*
- * The heights #303 landed and the text field it made a Well: what each rule must set, in the
- * same shape as a type role. `--tap` is a square button's side; a control with words in it is
- * `--control-h`.
- */
 const CONTROL_H = { "min-height": "var(--control-h)" };
 const SIZES: Record<string, Record<string, string>> = {
   ":root": { "--tap": "2.75rem", "--control-h": "3rem" },
@@ -213,7 +207,7 @@ const SIZES: Record<string, Record<string, string>> = {
     background: "var(--well)",
     "box-shadow": "var(--well-shadow)",
   },
-  /* Transparent over the slots, and 16px so iOS does not zoom the page on focus. */
+  /* 16px so iOS Safari does not zoom the page on focus. */
   ".room-code__input": {
     color: "transparent",
     "caret-color": "transparent",
@@ -222,11 +216,6 @@ const SIZES: Record<string, Record<string, string>> = {
   },
 };
 
-/*
- * #303's dialog: a bottom sheet on Raised over the scrim, 8px in from the bottom and sides plus
- * the home indicator, under the notch at most, capped to the column, and the scroller when it is
- * taller than the screen.
- */
 const SHEET = "max(8px, env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))";
 const DIALOG: Record<string, Record<string, string>> = {
   ".modal": { "align-items": "flex-end", padding: SHEET, background: "var(--scrim)" },
@@ -242,10 +231,6 @@ const DIALOG: Record<string, Record<string, string>> = {
   ".modal__choice": { display: "flex" },
 };
 
-/*
- * #303's toast: Raised, a control's corner and at least a control's height, with the message in
- * ink and the tone carried by the round icon on its left, red for a refusal and green for news.
- */
 const TOAST: Record<string, Record<string, string>> = {
   ".toast": {
     "min-height": "var(--control-h)",
@@ -258,12 +243,10 @@ const TOAST: Record<string, Record<string, string>> = {
   ".toast--news .toast__tone": { color: "var(--news)" },
 };
 
-/** Where the toast's own ✕ is still styled: `IconButton` took its place. */
 function toastDismissRules(sheet: Rule[]): string[] {
   return sheet.filter((rule) => /\.toast__dismiss(?![\w-])/.test(rule.selector)).map(where);
 }
 
-/** Tokens #303 removed: nothing may define one or read it, in the sheet or a component. */
 const REMOVED_TOKEN = /--(surface|tap-compact)(?![\w-])/;
 
 /*
@@ -315,10 +298,6 @@ function focusRingFaults(sheet: Rule[]): string[] {
   return faults;
 }
 
-/**
- * A corner inside a padded parent is the parent's token less the padding, so the two curves
- * stay concentric: a segmented control's chosen option is `--radius-control` less 3px.
- */
 const NESTED_CORNER = /^calc\(var\(--radius-(card|control|dialog|round)\) - \d+px\)$/;
 
 function radiusLiterals(sheet: Rule[]): string[] {
@@ -334,7 +313,6 @@ function radiusLiterals(sheet: Rule[]): string[] {
   );
 }
 
-/** Each rule in `wanted` that is missing, or that sets one of its properties to anything else. */
 function unapplied(sheet: Rule[], wanted: Record<string, Record<string, string>>): string[] {
   return Object.entries(wanted).flatMap(([selector, role]) => {
     const rule = topLevel(sheet, selector);
@@ -375,10 +353,6 @@ function ringCornerDrift(sheet: Rule[]): string[] {
   return radius === `${RING_CORNER}px` ? [] : [`--radius-control is ${radius}, RING_CORNER is ${RING_CORNER}px`];
 }
 
-/**
- * The two `.tsx` files allowed an `<svg`: `Icon` is the client's one icon family, and the
- * milestone ring is a drawing traced round a nameplate, not an icon.
- */
 const SVG_ALLOWED = new Set(["shared/Icon.tsx", "table/MilestoneRing.tsx"]);
 
 function svgOutsideIcon(sources: ReadonlyMap<string, string>): string[] {
@@ -388,22 +362,16 @@ function svgOutsideIcon(sources: ReadonlyMap<string, string>): string[] {
     .sort();
 }
 
-/**
- * Where the button variant renamed to `.button--main` is still named: a rule of the sheet, or
- * a component that still asks for it.
- */
 function primaryButtonUses(sheet: Rule[], sources: ReadonlyMap<string, string>): string[] {
   const rules = sheet.filter((rule) => rule.selector.includes(".button--primary")).map(where);
   const files = [...sources].filter(([, text]) => text.includes("button--primary")).map(([path]) => path);
   return [...rules, ...files.sort()];
 }
 
-/** Where the lobby's old option chips are still styled: `.chip`, `.chips` or `.chip--*`, but not `.seat__chips`. */
 function chipRules(sheet: Rule[]): string[] {
   return sheet.filter((rule) => /\.chip(s|--[\w-]+)?(?![\w-])/.test(rule.selector)).map(where);
 }
 
-/** Every `.tsx` under `client/src`, by its path from there, with `/` between folders. */
 function clientComponents(): Map<string, string> {
   const root = new URL("../src/", import.meta.url);
   const paths = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((path) => path.endsWith(".tsx"));

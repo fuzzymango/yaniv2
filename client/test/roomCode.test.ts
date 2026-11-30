@@ -1,8 +1,3 @@
-/**
- * The room-code entry's logic (spec #303): what was typed or pasted, normalised to what a
- * code can hold, and laid out as the slots the field draws.
- */
-
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { normaliseRoomCode, pasteRoomCode, roomCodeSlots } from "../src/roomCode.ts";

@@ -8,9 +8,7 @@
  * player is looking at moves when a toast comes or goes.
  *
  * The session's list, drawn as it stands: each toast an id, a tone and what it says, ✕
- * handing back the id, and ✕ the only way one goes (`dismissToast`). The message is ink
- * either way; the round icon on its left says which it is (spec #303), `alert` in red for a
- * refusal and `check` in green for news (`toast--news`).
+ * handing back the id, and ✕ the only way one goes (`dismissToast`).
  *
  * The layer is inert to every tap and each toast is not, so the felt around a toast still
  * takes a tap meant for it.
