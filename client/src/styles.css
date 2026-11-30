@@ -330,21 +330,38 @@ body {
 }
 
 /* Opaque, like the modal: it can sit over cards, and a sentence read through a fan is not. */
+/*
+ * Raised, like every panel held over a screen, with the message in ink. What it is — refused
+ * or news — is the round icon on its left, and ✕ is an `IconButton` on its right, 4px in.
+ */
 .toast {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding-left: 0.75rem;
+  min-height: var(--control-h);
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
   border-radius: var(--radius-control);
-  background: var(--felt-dark);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
-  color: var(--danger);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--raised-shadow);
+  color: var(--ink);
   pointer-events: auto;
   animation: toast-in 0.25s ease-out;
 }
 
-/* News rather than a refusal: the same toast, and only the colour says it is not one. */
-.toast--news {
+/* The tone, on a Well disc so a tick and a ringed "!" read as the same kind of mark. */
+.toast__tone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-round);
+  background: var(--well);
+  color: var(--danger);
+}
+
+/* News rather than a refusal: the same toast, and only the icon says it is not one. */
+.toast--news .toast__tone {
   color: var(--news);
 }
 
@@ -352,19 +369,6 @@ body {
   flex: 1;
   margin: 0;
   font-size: 0.95rem;
-}
-
-.toast__dismiss {
-  flex: none;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--ink-dim);
-  font-size: 1.1rem;
-  cursor: pointer;
 }
 
 /* In from above, and only in: ✕ takes a toast away at once. */

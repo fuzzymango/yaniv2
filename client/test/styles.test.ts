@@ -224,6 +224,27 @@ const DIALOG: Record<string, Record<string, string>> = {
   ".modal__choice": { display: "flex" },
 };
 
+/*
+ * #303's toast: Raised, a control's corner and at least a control's height, with the message in
+ * ink and the tone carried by the round icon on its left, red for a refusal and green for news.
+ */
+const TOAST: Record<string, Record<string, string>> = {
+  ".toast": {
+    "min-height": "var(--control-h)",
+    "border-radius": "var(--radius-control)",
+    background: "var(--raised)",
+    "box-shadow": "inset 0 0 0 1px var(--edge), var(--raised-shadow)",
+    color: "var(--ink)",
+  },
+  ".toast__tone": { "border-radius": "var(--radius-round)", color: "var(--danger)" },
+  ".toast--news .toast__tone": { color: "var(--news)" },
+};
+
+/** Where the toast's own ✕ is still styled: `IconButton` took its place. */
+function toastDismissRules(sheet: Rule[]): string[] {
+  return sheet.filter((rule) => /\.toast__dismiss(?![\w-])/.test(rule.selector)).map(where);
+}
+
 /** Tokens #303 removed: nothing may define one or read it, in the sheet or a component. */
 const REMOVED_TOKEN = /--(surface|tap-compact)(?![\w-])/;
 
@@ -445,6 +466,16 @@ describe("styles.css", () => {
     assert.deepEqual(wrong, [], `dialog not a bottom sheet: ${wrong.join("; ")}`);
   });
 
+  it("draws every toast on Raised in ink, its tone carried by a round icon", () => {
+    const wrong = unapplied(sheet, TOAST);
+    assert.deepEqual(wrong, [], `toast not restyled: ${wrong.join("; ")}`);
+  });
+
+  it("styles no .toast__dismiss: the toast's ✕ is an IconButton", () => {
+    const left = toastDismissRules(sheet);
+    assert.deepEqual(left, [], `.toast__dismiss rules remain: ${left.join(", ")}`);
+  });
+
   it("lets no other rule restyle an element that has a type role", () => {
     const resized = typeRoleOverrides(sheet);
     assert.deepEqual(resized, [], `type roles overridden by ${resized.join(", ")}`);
@@ -601,6 +632,17 @@ describe("each rule, given a sheet that breaks it", () => {
       `),
     );
     assert.deepEqual(left, [".chips", ".chip:disabled", "@media (x) .lobby .chip--on"]);
+  });
+
+  it("names a .toast__dismiss rule in any state or at-rule, but not a longer name", () => {
+    const left = toastDismissRules(
+      parse(`
+        .toast__dismiss { width: var(--tap); }
+        @media (x) { .toast__dismiss:hover { color: var(--ink); } }
+        .toast__dismissed { opacity: 0; }
+      `),
+    );
+    assert.deepEqual(left, [".toast__dismiss", "@media (x) .toast__dismiss:hover"]);
   });
 
   it("names a nameplate corner that drifts from the ring's", () => {
