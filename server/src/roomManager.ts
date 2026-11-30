@@ -4,12 +4,13 @@ import {
   MAX_DISPLAY_NAME_LENGTH,
   MAX_PLAYERS,
   MAX_SCORE,
+  ROOM_CODE_LENGTH,
   YANIV_THRESHOLD,
   effectiveBotCount,
   normalizeDisplayName,
   type RoomSettings,
 } from "@yaniv/shared";
-import { BOT_NAMES, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from "./config.ts";
+import { BOT_NAMES, ROOM_CODE_ALPHABET } from "./config.ts";
 import { err, ok, type Result } from "./result.ts";
 import { randomInt, systemRng, type Rng } from "./rng.ts";
 import type { ActionResult, GameState, GameStateLobby, Player } from "./state.ts";

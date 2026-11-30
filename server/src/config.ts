@@ -51,7 +51,5 @@ export const AUTO_DEAL_MS = 10_000;
  */
 export const ROOM_SWEEP_MS = 60_000;
 
-export const ROOM_CODE_LENGTH = 4;
-
 /** Room code alphabet, with visually ambiguous characters (O/0, I/1) removed. */
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
