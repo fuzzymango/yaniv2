@@ -39,7 +39,8 @@ export function App({ session }: { session: Session }) {
   return (
     <>
       <Screen session={session} snapshot={snapshot} />
-      {snapshot.view?.phase === "gameEnd" || new URLSearchParams(location.search).has("fake") ? <PrototypeSwitcher /> : null}
+      {(snapshot.view?.phase === "gameEnd" || new URLSearchParams(location.search).has("fake")) &&
+      !new URLSearchParams(location.search).has("noswitch") ? <PrototypeSwitcher /> : null}
       <Toasts toasts={snapshot.toasts} onDismiss={session.dismissToast} />
     </>
   );

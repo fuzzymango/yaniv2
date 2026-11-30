@@ -30,6 +30,7 @@
 import { useCallback, useState } from "react";
 import type { PlayerGameView } from "@yaniv/shared";
 import { Icon } from "../shared/Icon.tsx";
+import { IconButton } from "../shared/IconButton.tsx";
 import { Modal } from "../shared/Modal.tsx";
 import { scorecardGrid } from "../scorecard.ts";
 
@@ -52,12 +53,13 @@ function useScrollToNewest(): (box: HTMLDivElement | null) => void {
   }, []);
 }
 
-export function Scorecard({ view }: { view: PlayerGameView }) {
+// PROTOTYPE (#308): `trigger="icon"` is the game-end screen's icon button, open after the match.
+export function Scorecard({ view, trigger = "bar" }: { view: PlayerGameView; trigger?: "bar" | "icon" }) {
   const [open, setOpen] = useState(false);
   const scrollToNewest = useScrollToNewest();
 
   // The one read of the phase here, and the reason the card needs no effect to close it.
-  const over = view.phase === "gameEnd";
+  const over = view.phase === "gameEnd" && trigger === "bar";
   const showing = open && !over;
 
   // Assembled only while the card is up: this component re-renders with the table under
@@ -69,7 +71,10 @@ export function Scorecard({ view }: { view: PlayerGameView }) {
 
   return (
     <>
-      {!over && (
+      {trigger === "icon" && (
+        <IconButton icon="scorecard" label={TITLE} aria-haspopup="dialog" aria-expanded={showing} onClick={() => setOpen(true)} />
+      )}
+      {!over && trigger === "bar" && (
         <button
           className={`you__card ${showing ? "you__card--open" : ""}`}
           type="button"

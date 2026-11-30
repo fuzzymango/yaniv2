@@ -7,6 +7,8 @@
  *   B  Results sheet      a short sheet, no scrim: ranked rows with how long each seat lasted
  *   C  On the table       no panel: each plate wears its place, the bar becomes the actions
  *   D  Last one standing  a page over the scrim: a survival chart, and a peek at the table
+ *   E  A, revised         the pick: A's panel on Raised, nameplate rows, actions side by side,
+ *                         and a scorecard button in the top bar
  */
 import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -16,6 +18,7 @@ import { Badge } from "../shared/Badge.tsx";
 import { Icon } from "../shared/Icon.tsx";
 import { WayOut } from "../shared/WayOut.tsx";
 import { SettingsDialog } from "../settings/SettingsDialog.tsx";
+import { Scorecard } from "../table/Scorecard.tsx";
 
 interface Props {
   view: PlayerGameView;
@@ -286,7 +289,45 @@ function VariantD(props: Props) {
   );
 }
 
-export function PrototypeGameEnd({ variant, ...props }: Props & { variant: "B" | "C" | "D" }) {
+/* ── E: A, revised (the pick, with review notes 1–6) ─────────────────────── */
+
+function VariantE(props: Props) {
+  const rows = rowsOf(props.view);
+  return (
+    <div className="final">
+      <div className="topbar">
+        <Scorecard view={props.view} trigger="icon" />
+        <SettingsDialog settings={props.view.settings} />
+      </div>
+      <section className="final__panel pge-e__panel" aria-labelledby="final-headline">
+        <h1 className="final__headline" id="final-headline">
+          {headline(rows)}
+        </h1>
+        <ul className="pge-e__list">
+          {rows.map((r) => (
+            <li
+              key={r.id}
+              className={`pge-e__plate${r.won ? " pge-e__plate--won" : ""}${r.departed ? " pge-e__plate--left" : ""}`}
+            >
+              <span className="pge-e__name" title={r.name}>
+                {r.name}
+              </span>
+              <Badges r={r} />
+              <span className="pge-e__score">
+                {r.score}
+                <span className="pge-e__pts">pts</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Actions {...props} className="pge-e__actions" />
+      </section>
+    </div>
+  );
+}
+
+export function PrototypeGameEnd({ variant, ...props }: Props & { variant: "B" | "C" | "D" | "E" }) {
+  if (variant === "E") return <VariantE {...props} />;
   if (variant === "B") return <VariantB {...props} />;
   if (variant === "C") return <VariantC {...props} />;
   return <VariantD {...props} />;
