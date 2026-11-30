@@ -97,6 +97,12 @@ one file you are editing. The reasoning is in `docs/architecture.md`.
 - `docs/client-table.md` and `docs/client-session.md` — the felt, and the session core and wire
   behind it. Read before changing either; update them with it.
 - `docs/backend-archetechture.md` — the original design sketch, stale, kept for history only.
+- `.claude/skills/verify-yaniv/` — drives the built client in headless Chrome against an isolated
+  in-memory server. Use it to prove a change a player can see; components have no tests.
+- `.claude/skills/verify-cards/` — tries every move sequence to a depth on the real engine: no card
+  lost, duplicated or leaked. Run it after touching `game.ts`, `serialize.ts` or the rulebook.
+- `.claude/skills/verify-room-timing/` — TLA+ model of a room's timers racing its players. Run it,
+  and update the model, after touching `rooms.ts`, the timers or the attendance handlers.
 - `README.md` — commands and navigation for humans. Update it when a command or flag changes;
   keep it high-level.
 - `CLAUDE.md` — this file. Edit it when you judge an agent would work better for it, by the test
