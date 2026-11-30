@@ -70,6 +70,19 @@ function offenders(among: Rule[], breaks: (declaration: Declaration) => boolean)
   return among.filter((rule) => rule.declarations.some(breaks)).map(where);
 }
 
+/** Where every rule is whose selector `pattern` matches. */
+function selectedBy(sheet: Rule[], pattern: RegExp): string[] {
+  return sheet.filter((rule) => pattern.test(rule.selector)).map(where);
+}
+
+/** The path of every component whose source `pattern` matches, sorted. */
+function filesNaming(sources: ReadonlyMap<string, string>, pattern: RegExp): string[] {
+  return [...sources]
+    .filter(([, text]) => pattern.test(text))
+    .map(([path]) => path)
+    .sort();
+}
+
 /**
  * Whether `selector` styles a `role` element itself: some part of the list ends in a compound
  * holding `role` as one of its simple selectors. `.menu__title:hover` does; `.lobby__body` is
@@ -265,7 +278,7 @@ const TOAST: Record<string, Record<string, string>> = {
 };
 
 function toastDismissRules(sheet: Rule[]): string[] {
-  return sheet.filter((rule) => /\.toast__dismiss(?![\w-])/.test(rule.selector)).map(where);
+  return selectedBy(sheet, /\.toast__dismiss(?![\w-])/);
 }
 
 const REMOVED_TOKEN = /--(surface|tap-compact)(?![\w-])/;
@@ -363,8 +376,7 @@ function removedTokenUses(sheet: Rule[], sources: ReadonlyMap<string, string>): 
     sheet,
     (declaration) => REMOVED_TOKEN.test(declaration.property) || REMOVED_TOKEN.test(declaration.value),
   );
-  const files = [...sources].filter(([, text]) => REMOVED_TOKEN.test(text)).map(([path]) => path);
-  return [...rules, ...files.sort()];
+  return [...rules, ...filesNaming(sources, REMOVED_TOKEN)];
 }
 
 function ringCornerDrift(sheet: Rule[]): string[] {
@@ -377,20 +389,15 @@ function ringCornerDrift(sheet: Rule[]): string[] {
 const SVG_ALLOWED = new Set(["shared/Icon.tsx", "table/MilestoneRing.tsx"]);
 
 function svgOutsideIcon(sources: ReadonlyMap<string, string>): string[] {
-  return [...sources]
-    .filter(([path, text]) => !SVG_ALLOWED.has(path) && text.includes("<svg"))
-    .map(([path]) => path)
-    .sort();
+  return filesNaming(sources, /<svg/).filter((path) => !SVG_ALLOWED.has(path));
 }
 
 function primaryButtonUses(sheet: Rule[], sources: ReadonlyMap<string, string>): string[] {
-  const rules = sheet.filter((rule) => rule.selector.includes(".button--primary")).map(where);
-  const files = [...sources].filter(([, text]) => text.includes("button--primary")).map(([path]) => path);
-  return [...rules, ...files.sort()];
+  return [...selectedBy(sheet, /\.button--primary/), ...filesNaming(sources, /button--primary/)];
 }
 
 function chipRules(sheet: Rule[]): string[] {
-  return sheet.filter((rule) => /\.chip(s|--[\w-]+)?(?![\w-])/.test(rule.selector)).map(where);
+  return selectedBy(sheet, /\.chip(s|--[\w-]+)?(?![\w-])/);
 }
 
 function clientComponents(): Map<string, string> {
@@ -514,20 +521,21 @@ describe("styles.css", () => {
 });
 
 describe("client components", () => {
+  const sheet = parse(readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"));
+  const components = clientComponents();
+
   it("draw every icon through Icon: no other .tsx holds an <svg but the milestone ring", () => {
-    const drawn = svgOutsideIcon(clientComponents());
+    const drawn = svgOutsideIcon(components);
     assert.deepEqual(drawn, [], `inline <svg outside Icon: ${drawn.join(", ")}`);
   });
 
   it("ask for the main button as .button--main: .button--primary is named nowhere", () => {
-    const sheet = parse(readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"));
-    const left = primaryButtonUses(sheet, clientComponents());
+    const left = primaryButtonUses(sheet, components);
     assert.deepEqual(left, [], `.button--primary is still named by ${left.join(", ")}`);
   });
 
   it("neither define nor read --surface or --tap-compact, in the sheet or a component", () => {
-    const sheet = parse(readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"));
-    const left = removedTokenUses(sheet, clientComponents());
+    const left = removedTokenUses(sheet, components);
     assert.deepEqual(left, [], `removed tokens still named by ${left.join(", ")}`);
   });
 });
