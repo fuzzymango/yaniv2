@@ -1,0 +1,2075 @@
+{
+ "win": {
+  "roomCode": "WAS9",
+  "phase": "gameEnd",
+  "roundNumber": 8,
+  "hostId": null,
+  "settings": {
+   "handSize": 5,
+   "yanivThreshold": 7,
+   "maxScore": 100,
+   "botCount": 0
+  },
+  "you": {
+   "id": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+   "name": "Ada",
+   "score": 27,
+   "accountId": null,
+   "customYanivCall": null,
+   "customAssafCall": null,
+   "outInRound": null,
+   "departed": false,
+   "connected": true,
+   "spectating": false,
+   "hand": [
+    {
+     "id": "clubs-2",
+     "suit": "clubs",
+     "rank": "2",
+     "value": 2
+    },
+    {
+     "id": "hearts-3",
+     "suit": "hearts",
+     "rank": "3",
+     "value": 3
+    }
+   ],
+   "slapdownEligible": false
+  },
+  "opponents": [
+   {
+    "id": "9ddb66db-075a-4ba1-9574-b869771710af",
+    "name": "Grace",
+    "score": 106,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 7,
+    "departed": false,
+    "connected": false,
+    "isBot": true,
+    "spectating": false,
+    "handSize": 0
+   },
+   {
+    "id": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "name": "Edsger",
+    "score": 120,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 8,
+    "departed": false,
+    "connected": false,
+    "isBot": true,
+    "spectating": false,
+    "handSize": 3
+   },
+   {
+    "id": "2ff27d06-c010-4c9f-8dab-52456cbf1b05",
+    "name": "Barbara",
+    "score": 101,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 5,
+    "departed": false,
+    "connected": false,
+    "isBot": true,
+    "spectating": false,
+    "handSize": 0
+   },
+   {
+    "id": "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+    "name": "Shoshana Rosenberg",
+    "score": 134,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 5,
+    "departed": false,
+    "connected": true,
+    "isBot": false,
+    "spectating": true,
+    "handSize": 0
+   },
+   {
+    "id": "1f1db73d-b35a-44e1-ac8a-cbe406860e5d",
+    "name": "Noa",
+    "score": 31,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 4,
+    "departed": true,
+    "connected": false,
+    "isBot": false,
+    "spectating": false,
+    "handSize": 0
+   }
+  ],
+  "seating": [
+   "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+   "9ddb66db-075a-4ba1-9574-b869771710af",
+   "a1a31660-5ffd-4922-963c-e9cb47f90969",
+   "2ff27d06-c010-4c9f-8dab-52456cbf1b05",
+   "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+   "1f1db73d-b35a-44e1-ac8a-cbe406860e5d"
+  ],
+  "turnOrder": [
+   "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+   "a1a31660-5ffd-4922-963c-e9cb47f90969"
+  ],
+  "currentTurnPlayerId": null,
+  "drawPileCount": 27,
+  "lastDiscard": [
+   {
+    "id": "diamonds-J",
+    "suit": "diamonds",
+    "rank": "J",
+    "value": 10
+   }
+  ],
+  "buriedCount": 21,
+  "lastMove": {
+   "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+   "drawSource": "discard",
+   "drawnCard": {
+    "id": "hearts-3",
+    "suit": "hearts",
+    "rank": "3",
+    "value": 3
+   }
+  },
+  "lastSlapdown": null,
+  "moveHistory": [
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "hearts-Q",
+      "suit": "hearts",
+      "rank": "Q",
+      "value": 10
+     },
+     {
+      "id": "spades-Q",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 10
+     }
+    ],
+    "drawSource": "discard",
+    "drawnCard": {
+     "id": "clubs-2",
+     "suit": "clubs",
+     "rank": "2",
+     "value": 2
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "diamonds-9",
+      "suit": "diamonds",
+      "rank": "9",
+      "value": 9
+     },
+     {
+      "id": "clubs-9",
+      "suit": "clubs",
+      "rank": "9",
+      "value": 9
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "diamonds-8",
+      "suit": "diamonds",
+      "rank": "8",
+      "value": 8
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "clubs-10",
+     "suit": "clubs",
+     "rank": "10",
+     "value": 10
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "spades-J",
+      "suit": "spades",
+      "rank": "J",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "clubs-10",
+      "suit": "clubs",
+      "rank": "10",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "spades-5",
+     "suit": "spades",
+     "rank": "5",
+     "value": 5
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "clubs-5",
+      "suit": "clubs",
+      "rank": "5",
+      "value": 5
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "spades-6",
+      "suit": "spades",
+      "rank": "6",
+      "value": 6
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "clubs-J",
+     "suit": "clubs",
+     "rank": "J",
+     "value": 10
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "hearts-10",
+      "suit": "hearts",
+      "rank": "10",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "clubs-J",
+      "suit": "clubs",
+      "rank": "J",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "hearts-3",
+     "suit": "hearts",
+     "rank": "3",
+     "value": 3
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "diamonds-6",
+      "suit": "diamonds",
+      "rank": "6",
+      "value": 6
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "spades-5",
+      "suit": "spades",
+      "rank": "5",
+      "value": 5
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "hearts-K",
+     "suit": "hearts",
+     "rank": "K",
+     "value": 10
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "clubs-8",
+      "suit": "clubs",
+      "rank": "8",
+      "value": 8
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "hearts-K",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "diamonds-3",
+     "suit": "diamonds",
+     "rank": "3",
+     "value": 3
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "clubs-7",
+      "suit": "clubs",
+      "rank": "7",
+      "value": 7
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "hearts-3",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3
+     },
+     {
+      "id": "diamonds-3",
+      "suit": "diamonds",
+      "rank": "3",
+      "value": 3
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "diamonds-4",
+     "suit": "diamonds",
+     "rank": "4",
+     "value": 4
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "spades-8",
+      "suit": "spades",
+      "rank": "8",
+      "value": 8
+     }
+    ],
+    "drawSource": "discard",
+    "drawnCard": {
+     "id": "hearts-3",
+     "suit": "hearts",
+     "rank": "3",
+     "value": 3
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "diamonds-4",
+      "suit": "diamonds",
+      "rank": "4",
+      "value": 4
+     },
+     {
+      "id": "clubs-4",
+      "suit": "clubs",
+      "rank": "4",
+      "value": 4
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "diamonds-J",
+     "suit": "diamonds",
+     "rank": "J",
+     "value": 10
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "discarded": [
+     {
+      "id": "hearts-3",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3
+     },
+     {
+      "id": "clubs-3",
+      "suit": "clubs",
+      "rank": "3",
+      "value": 3
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "discarded": [
+     {
+      "id": "diamonds-J",
+      "suit": "diamonds",
+      "rank": "J",
+      "value": 10
+     }
+    ],
+    "drawSource": "discard",
+    "drawnCard": {
+     "id": "hearts-3",
+     "suit": "hearts",
+     "rank": "3",
+     "value": 3
+    }
+   }
+  ],
+  "roundResult": {
+   "roundNumber": 8,
+   "callerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+   "assaferId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+   "winnerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+   "players": [
+    {
+     "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+     "name": "Ada",
+     "hand": [
+      {
+       "id": "clubs-2",
+       "suit": "clubs",
+       "rank": "2",
+       "value": 2
+      },
+      {
+       "id": "hearts-3",
+       "suit": "hearts",
+       "rank": "3",
+       "value": 3
+      }
+     ],
+     "handValue": 5,
+     "delta": 0,
+     "milestoneReduction": 0,
+     "scoreAfter": 27
+    },
+    {
+     "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+     "name": "Edsger",
+     "hand": [
+      {
+       "id": "clubs-A",
+       "suit": "clubs",
+       "rank": "A",
+       "value": 1
+      },
+      {
+       "id": "hearts-2",
+       "suit": "hearts",
+       "rank": "2",
+       "value": 2
+      },
+      {
+       "id": "spades-4",
+       "suit": "spades",
+       "rank": "4",
+       "value": 4
+      }
+     ],
+     "handValue": 7,
+     "delta": 37,
+     "milestoneReduction": 0,
+     "scoreAfter": 120
+    }
+   ]
+  },
+  "scorecard": [
+   {
+    "roundNumber": 1,
+    "callerId": "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+    "assaferId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "players": [
+     {
+      "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+      "scoreAfter": 0,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "9ddb66db-075a-4ba1-9574-b869771710af",
+      "scoreAfter": 22,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+      "scoreAfter": 9,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "2ff27d06-c010-4c9f-8dab-52456cbf1b05",
+      "scoreAfter": 14,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+      "scoreAfter": 37,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "1f1db73d-b35a-44e1-ac8a-cbe406860e5d",
+      "scoreAfter": 12,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 2,
+    "callerId": "2ff27d06-c010-4c9f-8dab-52456cbf1b05",
+    "assaferId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "players": [
+     {
+      "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+      "scoreAfter": 20,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "9ddb66db-075a-4ba1-9574-b869771710af",
+      "scoreAfter": 42,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+      "scoreAfter": 9,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "2ff27d06-c010-4c9f-8dab-52456cbf1b05",
+      "scoreAfter": 48,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+      "scoreAfter": 60,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "1f1db73d-b35a-44e1-ac8a-cbe406860e5d",
+      "scoreAfter": 31,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 3,
+    "callerId": "1f1db73d-b35a-44e1-ac8a-cbe406860e5d",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+      "scoreAfter": 27,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "9ddb66db-075a-4ba1-9574-b869771710af",
+      "scoreAfter": 54,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+      "scoreAfter": 20,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "2ff27d06-c010-4c9f-8dab-52456cbf1b05",
+      "scoreAfter": 73,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+      "scoreAfter": 74,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "1f1db73d-b35a-44e1-ac8a-cbe406860e5d",
+      "scoreAfter": 31,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 4,
+    "callerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+      "scoreAfter": 27,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "9ddb66db-075a-4ba1-9574-b869771710af",
+      "scoreAfter": 75,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+      "scoreAfter": 35,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "2ff27d06-c010-4c9f-8dab-52456cbf1b05",
+      "scoreAfter": 84,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+      "scoreAfter": 97,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 5,
+    "callerId": "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+    "assaferId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "players": [
+     {
+      "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+      "scoreAfter": 27,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "9ddb66db-075a-4ba1-9574-b869771710af",
+      "scoreAfter": 82,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+      "scoreAfter": 58,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "2ff27d06-c010-4c9f-8dab-52456cbf1b05",
+      "scoreAfter": 101,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "8a94db6a-7723-4515-af4d-ddd1ee9a6170",
+      "scoreAfter": 134,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 6,
+    "callerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+      "scoreAfter": 27,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "9ddb66db-075a-4ba1-9574-b869771710af",
+      "scoreAfter": 92,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+      "scoreAfter": 74,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 7,
+    "callerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+      "scoreAfter": 27,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "9ddb66db-075a-4ba1-9574-b869771710af",
+      "scoreAfter": 106,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+      "scoreAfter": 83,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 8,
+    "callerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+    "assaferId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+    "players": [
+     {
+      "playerId": "85b2fb09-ef44-45a1-8a10-3ac7784cb12d",
+      "scoreAfter": 27,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "a1a31660-5ffd-4922-963c-e9cb47f90969",
+      "scoreAfter": 120,
+      "milestoneReduction": 0
+     }
+    ]
+   }
+  ],
+  "winnerIds": [
+   "85b2fb09-ef44-45a1-8a10-3ac7784cb12d"
+  ]
+ },
+ "lose": {
+  "roomCode": "FWKY",
+  "phase": "gameEnd",
+  "roundNumber": 9,
+  "hostId": null,
+  "settings": {
+   "handSize": 5,
+   "yanivThreshold": 7,
+   "maxScore": 100,
+   "botCount": 0
+  },
+  "you": {
+   "id": "b3f70b2f-653c-4627-9c42-1917382e4504",
+   "name": "Shoshana Rosenberg",
+   "score": 109,
+   "accountId": null,
+   "customYanivCall": null,
+   "customAssafCall": null,
+   "outInRound": 8,
+   "departed": false,
+   "connected": true,
+   "spectating": true
+  },
+  "opponents": [
+   {
+    "id": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+    "name": "Edsger",
+    "score": 105,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 7,
+    "departed": false,
+    "connected": false,
+    "isBot": true,
+    "spectating": false,
+    "handSize": 0
+   },
+   {
+    "id": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+    "name": "Barbara",
+    "score": 82,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": null,
+    "departed": false,
+    "connected": false,
+    "isBot": true,
+    "spectating": false,
+    "handSize": 4
+   },
+   {
+    "id": "62af1dd4-d163-48a3-81f4-2851d85ada86",
+    "name": "Grace",
+    "score": 104,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 4,
+    "departed": false,
+    "connected": false,
+    "isBot": true,
+    "spectating": false,
+    "handSize": 0
+   },
+   {
+    "id": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+    "name": "Ada",
+    "score": 128,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 9,
+    "departed": false,
+    "connected": true,
+    "isBot": false,
+    "spectating": true,
+    "handSize": 2
+   },
+   {
+    "id": "0e38e4ae-61db-49e4-a2e4-7d2a3a753ffa",
+    "name": "Noa",
+    "score": 48,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 4,
+    "departed": true,
+    "connected": false,
+    "isBot": false,
+    "spectating": false,
+    "handSize": 0
+   }
+  ],
+  "seating": [
+   "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+   "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+   "62af1dd4-d163-48a3-81f4-2851d85ada86",
+   "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+   "0e38e4ae-61db-49e4-a2e4-7d2a3a753ffa",
+   "b3f70b2f-653c-4627-9c42-1917382e4504"
+  ],
+  "turnOrder": [
+   "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+   "38c341b1-f281-4ce2-8bfd-710d22ebae1a"
+  ],
+  "currentTurnPlayerId": null,
+  "drawPileCount": 39,
+  "lastDiscard": [
+   {
+    "id": "spades-6",
+    "suit": "spades",
+    "rank": "6",
+    "value": 6
+   }
+  ],
+  "buriedCount": 8,
+  "lastMove": {
+   "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+   "drawSource": "discard",
+   "drawnCard": {
+    "id": "joker-1",
+    "suit": null,
+    "rank": "Joker",
+    "value": 0
+   }
+  },
+  "lastSlapdown": null,
+  "moveHistory": [
+   {
+    "kind": "turn",
+    "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+    "discarded": [
+     {
+      "id": "spades-K",
+      "suit": "spades",
+      "rank": "K",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+    "discarded": [
+     {
+      "id": "hearts-Q",
+      "suit": "hearts",
+      "rank": "Q",
+      "value": 10
+     },
+     {
+      "id": "spades-Q",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+    "discarded": [
+     {
+      "id": "diamonds-8",
+      "suit": "diamonds",
+      "rank": "8",
+      "value": 8
+     },
+     {
+      "id": "clubs-8",
+      "suit": "clubs",
+      "rank": "8",
+      "value": 8
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+    "discarded": [
+     {
+      "id": "joker-1",
+      "suit": null,
+      "rank": "Joker",
+      "value": 0
+     },
+     {
+      "id": "diamonds-6",
+      "suit": "diamonds",
+      "rank": "6",
+      "value": 6
+     },
+     {
+      "id": "diamonds-7",
+      "suit": "diamonds",
+      "rank": "7",
+      "value": 7
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+    "discarded": [
+     {
+      "id": "spades-6",
+      "suit": "spades",
+      "rank": "6",
+      "value": 6
+     }
+    ],
+    "drawSource": "discard",
+    "drawnCard": {
+     "id": "joker-1",
+     "suit": null,
+     "rank": "Joker",
+     "value": 0
+    }
+   }
+  ],
+  "roundResult": {
+   "roundNumber": 9,
+   "callerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+   "assaferId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+   "winnerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+   "players": [
+    {
+     "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+     "name": "Barbara",
+     "hand": [
+      {
+       "id": "joker-1",
+       "suit": null,
+       "rank": "Joker",
+       "value": 0
+      },
+      {
+       "id": "hearts-A",
+       "suit": "hearts",
+       "rank": "A",
+       "value": 1
+      },
+      {
+       "id": "clubs-A",
+       "suit": "clubs",
+       "rank": "A",
+       "value": 1
+      },
+      {
+       "id": "diamonds-4",
+       "suit": "diamonds",
+       "rank": "4",
+       "value": 4
+      }
+     ],
+     "handValue": 6,
+     "delta": 0,
+     "milestoneReduction": 0,
+     "scoreAfter": 82
+    },
+    {
+     "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+     "name": "Ada",
+     "hand": [
+      {
+       "id": "clubs-2",
+       "suit": "clubs",
+       "rank": "2",
+       "value": 2
+      },
+      {
+       "id": "spades-4",
+       "suit": "spades",
+       "rank": "4",
+       "value": 4
+      }
+     ],
+     "handValue": 6,
+     "delta": 36,
+     "milestoneReduction": 0,
+     "scoreAfter": 128
+    }
+   ]
+  },
+  "scorecard": [
+   {
+    "roundNumber": 1,
+    "callerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+      "scoreAfter": 19,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 24,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "62af1dd4-d163-48a3-81f4-2851d85ada86",
+      "scoreAfter": 34,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 23,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "0e38e4ae-61db-49e4-a2e4-7d2a3a753ffa",
+      "scoreAfter": 11,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+      "scoreAfter": 0,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 2,
+    "callerId": "62af1dd4-d163-48a3-81f4-2851d85ada86",
+    "assaferId": "0e38e4ae-61db-49e4-a2e4-7d2a3a753ffa",
+    "players": [
+     {
+      "playerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+      "scoreAfter": 35,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 44,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "62af1dd4-d163-48a3-81f4-2851d85ada86",
+      "scoreAfter": 68,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 47,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "0e38e4ae-61db-49e4-a2e4-7d2a3a753ffa",
+      "scoreAfter": 11,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+      "scoreAfter": 18,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 3,
+    "callerId": "0e38e4ae-61db-49e4-a2e4-7d2a3a753ffa",
+    "assaferId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+    "players": [
+     {
+      "playerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+      "scoreAfter": 49,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 56,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "62af1dd4-d163-48a3-81f4-2851d85ada86",
+      "scoreAfter": 78,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 47,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "0e38e4ae-61db-49e4-a2e4-7d2a3a753ffa",
+      "scoreAfter": 48,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+      "scoreAfter": 35,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 4,
+    "callerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+      "scoreAfter": 49,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 74,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "62af1dd4-d163-48a3-81f4-2851d85ada86",
+      "scoreAfter": 104,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 66,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+      "scoreAfter": 45,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 5,
+    "callerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+      "scoreAfter": 49,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 50,
+      "milestoneReduction": 50
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 79,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+      "scoreAfter": 66,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 6,
+    "callerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+      "scoreAfter": 72,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 62,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 79,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+      "scoreAfter": 79,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 7,
+    "callerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "6b051f51-e4d6-4506-9174-9a18e8ba166a",
+      "scoreAfter": 105,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 82,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 79,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+      "scoreAfter": 98,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 8,
+    "callerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 82,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 92,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "b3f70b2f-653c-4627-9c42-1917382e4504",
+      "scoreAfter": 109,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 9,
+    "callerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+    "assaferId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+    "players": [
+     {
+      "playerId": "ab4309b2-67fb-4530-b574-2ee8d4846b01",
+      "scoreAfter": 82,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "38c341b1-f281-4ce2-8bfd-710d22ebae1a",
+      "scoreAfter": 128,
+      "milestoneReduction": 0
+     }
+    ]
+   }
+  ],
+  "winnerIds": [
+   "ab4309b2-67fb-4530-b574-2ee8d4846b01"
+  ]
+ },
+ "three": {
+  "roomCode": "7LHC",
+  "phase": "gameEnd",
+  "roundNumber": 9,
+  "hostId": null,
+  "settings": {
+   "handSize": 5,
+   "yanivThreshold": 7,
+   "maxScore": 100,
+   "botCount": 0
+  },
+  "you": {
+   "id": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+   "name": "Ada",
+   "score": 109,
+   "accountId": null,
+   "customYanivCall": null,
+   "customAssafCall": null,
+   "outInRound": 8,
+   "departed": false,
+   "connected": true,
+   "spectating": true
+  },
+  "opponents": [
+   {
+    "id": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "name": "Shoshana Rosenberg",
+    "score": 40,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": null,
+    "departed": false,
+    "connected": true,
+    "isBot": false,
+    "spectating": false,
+    "handSize": 1
+   },
+   {
+    "id": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+    "name": "Grace",
+    "score": 109,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 9,
+    "departed": false,
+    "connected": false,
+    "isBot": true,
+    "spectating": false,
+    "handSize": 4
+   }
+  ],
+  "seating": [
+   "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+   "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+   "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4"
+  ],
+  "turnOrder": [
+   "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+   "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4"
+  ],
+  "currentTurnPlayerId": null,
+  "drawPileCount": 35,
+  "lastDiscard": [
+   {
+    "id": "joker-1",
+    "suit": null,
+    "rank": "Joker",
+    "value": 0
+   },
+   {
+    "id": "diamonds-5",
+    "suit": "diamonds",
+    "rank": "5",
+    "value": 5
+   },
+   {
+    "id": "diamonds-6",
+    "suit": "diamonds",
+    "rank": "6",
+    "value": 6
+   }
+  ],
+  "buriedCount": 11,
+  "lastMove": {
+   "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+   "drawSource": "deck",
+   "drawnCard": null
+  },
+  "lastSlapdown": null,
+  "moveHistory": [
+   {
+    "kind": "turn",
+    "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "discarded": [
+     {
+      "id": "joker-2",
+      "suit": null,
+      "rank": "Joker",
+      "value": 0
+     },
+     {
+      "id": "clubs-10",
+      "suit": "clubs",
+      "rank": "10",
+      "value": 10
+     },
+     {
+      "id": "clubs-J",
+      "suit": "clubs",
+      "rank": "J",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+    "discarded": [
+     {
+      "id": "hearts-J",
+      "suit": "hearts",
+      "rank": "J",
+      "value": 10
+     }
+    ],
+    "drawSource": "discard",
+    "drawnCard": {
+     "id": "joker-2",
+     "suit": null,
+     "rank": "Joker",
+     "value": 0
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "discarded": [
+     {
+      "id": "spades-J",
+      "suit": "spades",
+      "rank": "J",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+    "discarded": [
+     {
+      "id": "diamonds-Q",
+      "suit": "diamonds",
+      "rank": "Q",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "discarded": [
+     {
+      "id": "clubs-7",
+      "suit": "clubs",
+      "rank": "7",
+      "value": 7
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+    "discarded": [
+     {
+      "id": "hearts-4",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4
+     },
+     {
+      "id": "diamonds-4",
+      "suit": "diamonds",
+      "rank": "4",
+      "value": 4
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "discarded": [
+     {
+      "id": "clubs-9",
+      "suit": "clubs",
+      "rank": "9",
+      "value": 9
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+    "discarded": [
+     {
+      "id": "hearts-Q",
+      "suit": "hearts",
+      "rank": "Q",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "discarded": [
+     {
+      "id": "joker-1",
+      "suit": null,
+      "rank": "Joker",
+      "value": 0
+     },
+     {
+      "id": "diamonds-5",
+      "suit": "diamonds",
+      "rank": "5",
+      "value": 5
+     },
+     {
+      "id": "diamonds-6",
+      "suit": "diamonds",
+      "rank": "6",
+      "value": 6
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   }
+  ],
+  "roundResult": {
+   "roundNumber": 9,
+   "callerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+   "assaferId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+   "winnerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+   "players": [
+    {
+     "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+     "name": "Shoshana Rosenberg",
+     "hand": [
+      {
+       "id": "spades-2",
+       "suit": "spades",
+       "rank": "2",
+       "value": 2
+      }
+     ],
+     "handValue": 2,
+     "delta": 0,
+     "milestoneReduction": 0,
+     "scoreAfter": 40
+    },
+    {
+     "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+     "name": "Grace",
+     "hand": [
+      {
+       "id": "joker-2",
+       "suit": null,
+       "rank": "Joker",
+       "value": 0
+      },
+      {
+       "id": "spades-A",
+       "suit": "spades",
+       "rank": "A",
+       "value": 1
+      },
+      {
+       "id": "hearts-3",
+       "suit": "hearts",
+       "rank": "3",
+       "value": 3
+      },
+      {
+       "id": "spades-3",
+       "suit": "spades",
+       "rank": "3",
+       "value": 3
+      }
+     ],
+     "handValue": 7,
+     "delta": 37,
+     "milestoneReduction": 0,
+     "scoreAfter": 109
+    }
+   ]
+  },
+  "scorecard": [
+   {
+    "roundNumber": 1,
+    "callerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+      "scoreAfter": 12,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 9,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 0,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 2,
+    "callerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+      "scoreAfter": 12,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 21,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 16,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 3,
+    "callerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+      "scoreAfter": 18,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 21,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 26,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 4,
+    "callerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+    "assaferId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "players": [
+     {
+      "playerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+      "scoreAfter": 55,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 21,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 33,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 5,
+    "callerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+      "scoreAfter": 60,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 21,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 47,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 6,
+    "callerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+      "scoreAfter": 84,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 35,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 47,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 7,
+    "callerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+      "scoreAfter": 84,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 40,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 59,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 8,
+    "callerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "261df1fd-86bd-4f04-8369-0e7e2d10e2a5",
+      "scoreAfter": 109,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 40,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 72,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 9,
+    "callerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+    "assaferId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+    "players": [
+     {
+      "playerId": "fbfb2f3f-3e38-4ff0-9700-ec77431f5748",
+      "scoreAfter": 40,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "aa7c964e-ca02-4a9d-9aff-31f4b10e88f4",
+      "scoreAfter": 109,
+      "milestoneReduction": 0
+     }
+    ]
+   }
+  ],
+  "winnerIds": [
+   "fbfb2f3f-3e38-4ff0-9700-ec77431f5748"
+  ]
+ },
+ "walkover": {
+  "roomCode": "WAS9",
+  "phase": "gameEnd",
+  "roundNumber": 3,
+  "hostId": null,
+  "settings": {
+   "handSize": 5,
+   "yanivThreshold": 7,
+   "maxScore": 100,
+   "botCount": 0
+  },
+  "you": {
+   "id": "91ae8078-949c-487d-9911-6a8b64e21071",
+   "name": "Ada",
+   "score": 14,
+   "accountId": null,
+   "customYanivCall": null,
+   "customAssafCall": null,
+   "outInRound": null,
+   "departed": false,
+   "connected": true,
+   "spectating": false,
+   "hand": [
+    {
+     "id": "joker-2",
+     "suit": null,
+     "rank": "Joker",
+     "value": 0
+    },
+    {
+     "id": "hearts-A",
+     "suit": "hearts",
+     "rank": "A",
+     "value": 1
+    },
+    {
+     "id": "spades-3",
+     "suit": "spades",
+     "rank": "3",
+     "value": 3
+    },
+    {
+     "id": "diamonds-K",
+     "suit": "diamonds",
+     "rank": "K",
+     "value": 10
+    }
+   ],
+   "slapdownEligible": false
+  },
+  "opponents": [
+   {
+    "id": "69b0efc5-0d1e-4e69-9948-8a55f4782b90",
+    "name": "Shoshana Rosenberg",
+    "score": 22,
+    "accountId": null,
+    "customYanivCall": null,
+    "customAssafCall": null,
+    "outInRound": 3,
+    "departed": true,
+    "connected": false,
+    "isBot": false,
+    "spectating": false,
+    "handSize": 0
+   }
+  ],
+  "seating": [
+   "91ae8078-949c-487d-9911-6a8b64e21071",
+   "69b0efc5-0d1e-4e69-9948-8a55f4782b90"
+  ],
+  "turnOrder": [
+   "91ae8078-949c-487d-9911-6a8b64e21071"
+  ],
+  "currentTurnPlayerId": null,
+  "drawPileCount": 40,
+  "lastDiscard": [
+   {
+    "id": "hearts-4",
+    "suit": "hearts",
+    "rank": "4",
+    "value": 4
+   },
+   {
+    "id": "spades-4",
+    "suit": "spades",
+    "rank": "4",
+    "value": 4
+   }
+  ],
+  "buriedCount": 8,
+  "lastMove": {
+   "playerId": "91ae8078-949c-487d-9911-6a8b64e21071",
+   "drawSource": "deck",
+   "drawnCard": {
+    "id": "diamonds-K",
+    "suit": "diamonds",
+    "rank": "K",
+    "value": 10
+   }
+  },
+  "lastSlapdown": null,
+  "moveHistory": [
+   {
+    "kind": "turn",
+    "playerId": "91ae8078-949c-487d-9911-6a8b64e21071",
+    "discarded": [
+     {
+      "id": "spades-K",
+      "suit": "spades",
+      "rank": "K",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "joker-2",
+     "suit": null,
+     "rank": "Joker",
+     "value": 0
+    }
+   },
+   {
+    "kind": "turn",
+    "playerId": "69b0efc5-0d1e-4e69-9948-8a55f4782b90",
+    "discarded": [
+     {
+      "id": "spades-J",
+      "suit": "spades",
+      "rank": "J",
+      "value": 10
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": null
+   },
+   {
+    "kind": "turn",
+    "playerId": "91ae8078-949c-487d-9911-6a8b64e21071",
+    "discarded": [
+     {
+      "id": "hearts-4",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4
+     },
+     {
+      "id": "spades-4",
+      "suit": "spades",
+      "rank": "4",
+      "value": 4
+     }
+    ],
+    "drawSource": "deck",
+    "drawnCard": {
+     "id": "diamonds-K",
+     "suit": "diamonds",
+     "rank": "K",
+     "value": 10
+    }
+   }
+  ],
+  "roundResult": null,
+  "scorecard": [
+   {
+    "roundNumber": 1,
+    "callerId": "69b0efc5-0d1e-4e69-9948-8a55f4782b90",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "91ae8078-949c-487d-9911-6a8b64e21071",
+      "scoreAfter": 14,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "69b0efc5-0d1e-4e69-9948-8a55f4782b90",
+      "scoreAfter": 0,
+      "milestoneReduction": 0
+     }
+    ]
+   },
+   {
+    "roundNumber": 2,
+    "callerId": "91ae8078-949c-487d-9911-6a8b64e21071",
+    "assaferId": null,
+    "players": [
+     {
+      "playerId": "91ae8078-949c-487d-9911-6a8b64e21071",
+      "scoreAfter": 14,
+      "milestoneReduction": 0
+     },
+     {
+      "playerId": "69b0efc5-0d1e-4e69-9948-8a55f4782b90",
+      "scoreAfter": 22,
+      "milestoneReduction": 0
+     }
+    ]
+   }
+  ],
+  "winnerIds": [
+   "91ae8078-949c-487d-9911-6a8b64e21071"
+  ]
+ }
+}

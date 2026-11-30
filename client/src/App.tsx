@@ -29,6 +29,9 @@ import { Room } from "./table/Room.tsx";
 import { Table } from "./table/Table.tsx";
 import type { Session, SessionSnapshot } from "./session.ts";
 import { useSession } from "./useSession.ts";
+import type { PlayerGameView } from "@yaniv/shared";
+import FAKE_VIEWS from "./prototypeGameEndViews.json"; // PROTOTYPE (#308)
+import { PrototypeSwitcher } from "./shared/PrototypeSwitcher.tsx"; // PROTOTYPE (#308)
 
 export function App({ session }: { session: Session }) {
   const snapshot = useSession(session);
@@ -36,6 +39,7 @@ export function App({ session }: { session: Session }) {
   return (
     <>
       <Screen session={session} snapshot={snapshot} />
+      {snapshot.view?.phase === "gameEnd" || new URLSearchParams(location.search).has("fake") ? <PrototypeSwitcher /> : null}
       <Toasts toasts={snapshot.toasts} onDismiss={session.dismissToast} />
     </>
   );
@@ -43,19 +47,22 @@ export function App({ session }: { session: Session }) {
 
 /** Which one screen is up, the toasts aside. */
 function Screen({ session, snapshot }: { session: Session; snapshot: SessionSnapshot }) {
+  // PROTOTYPE (#308): `?fake=win|lose|three|walkover` draws a generated finished match.
+  const fake = import.meta.env.DEV ? new URLSearchParams(location.search).get("fake") : null;
+  const fakeView = fake ? ((FAKE_VIEWS as Record<string, PlayerGameView>)[fake] ?? null) : null;
   const {
-    view,
     account,
     stats,
     notice,
     busy,
-    connected,
     resuming,
     selection,
     flight,
     announcement,
     countdown,
   } = snapshot;
+  const view = fakeView ?? snapshot.view;
+  const connected = fakeView !== null || snapshot.connected;
 
   /*
    * Before anything else, and whatever position was last drawn: with no socket there is

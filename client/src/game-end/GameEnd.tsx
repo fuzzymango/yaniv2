@@ -33,6 +33,8 @@ import type { PlayerGameView } from "@yaniv/shared";
 import { standings } from "@yaniv/shared";
 import { SettingsDialog } from "../settings/SettingsDialog.tsx";
 import { WayOut } from "../shared/WayOut.tsx";
+import { usePrototypeVariant } from "../prototypeVariant.ts";
+import { PrototypeGameEnd } from "./PrototypeGameEnd.tsx";
 
 interface GameEndProps {
   view: PlayerGameView;
@@ -56,6 +58,12 @@ export function GameEnd({
   onPlayAgain,
   onExit,
 }: GameEndProps) {
+  // PROTOTYPE (#308): B–D replace the panel; A is today's, below.
+  const variant = usePrototypeVariant();
+  if (variant !== "A") {
+    return <PrototypeGameEnd variant={variant} view={view} busy={busy} onPlayAgain={onPlayAgain} onExit={onExit} />;
+  }
+
   const placings = standings(view);
   const winnerIds = view.winnerIds ?? [];
 
