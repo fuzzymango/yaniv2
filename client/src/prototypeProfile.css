@@ -99,7 +99,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
-  padding: 0.625rem 0.625rem 0.5rem;
+  padding: 0.5rem 0.625rem 0.5rem;
   border-radius: var(--radius-control);
   background: var(--well);
   box-shadow: var(--well-shadow);
@@ -111,7 +111,7 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.pp-b__label { color: var(--ink-dim); font-size: var(--text-label); line-height: 1.25; }
+.pp-b__label { flex: 1; color: var(--ink-dim); font-size: var(--text-label); line-height: 1.25; }
 .pp-b__calls { display: flex; flex-direction: column; gap: 0.5rem; margin: -0.25rem 0 0.5rem; }
 .pp-b__call {
   display: flex;

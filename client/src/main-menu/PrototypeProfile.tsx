@@ -324,8 +324,8 @@ function VariantB({ fake }: { fake: Fake }) {
               <dl className="pp-b__grid">
                 {ROWS.map(([key, label]) => (
                   <div className="pp-b__tile" key={key}>
-                    <dd className="pp-b__num">{statText(fake.stats, key)}</dd>
                     <dt className="pp-b__label">{label}</dt>
+                    <dd className="pp-b__num">{statText(fake.stats, key)}</dd>
                   </div>
                 ))}
               </dl>
