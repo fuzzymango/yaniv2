@@ -7,12 +7,10 @@
  * is settings at all (`isValidSettings`) — for the reason ADR-0002 gives for the rulebook:
  * a lobby has to offer exactly what the server accepts, and two lists would be two chances
  * to disagree.
- *
- * What is left here is what only a screen has: text somebody is part-way through typing,
- * and whether the room has caught up with what was asked of it.
  */
 
-import type { RoomSettings } from "@yaniv/shared";
+import type { PlayerGameView, RoomSettings } from "@yaniv/shared";
+import { botSeatLimit } from "@yaniv/shared";
 
 /**
  * A typed field as the whole number it says, or null when it does not say one — empty,
@@ -44,4 +42,23 @@ export function sameSettings(a: RoomSettings, b: RoomSettings): boolean {
     a.maxScore === b.maxScore &&
     a.botCount === b.botCount
   );
+}
+
+export function stillPending(
+  pending: RoomSettings | null,
+  room: RoomSettings,
+): RoomSettings | null {
+  return pending !== null && sameSettings(pending, room) ? null : pending;
+}
+
+export function humansAtDeal(view: PlayerGameView): number {
+  return 1 + view.opponents.filter((opponent) => !opponent.isBot).length;
+}
+
+export function botsSeated(view: PlayerGameView): number {
+  return view.opponents.filter((opponent) => opponent.isBot).length;
+}
+
+export function botOptions(humanCount: number): number[] {
+  return Array.from({ length: botSeatLimit(humanCount) + 1 }, (_, n) => n);
 }

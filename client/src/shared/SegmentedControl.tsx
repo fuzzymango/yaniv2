@@ -1,28 +1,30 @@
-interface SegmentedControlProps<T extends number> {
+export type Wiring<T extends number> =
+  | { locked: true }
+  | { locked?: false; disabled: boolean; onChoose: (option: T) => void };
+
+export type SegmentedControlProps<T extends number> = {
   label: string;
   options: readonly T[];
   chosen: T;
-  disabled: boolean;
-  onChoose: (option: T) => void;
-}
+} & Wiring<T>;
 
-export function SegmentedControl<T extends number>({
-  label,
-  options,
-  chosen,
-  disabled,
-  onChoose,
-}: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends number>(props: SegmentedControlProps<T>) {
+  const { label, options, chosen } = props;
+
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div
+      className={props.locked ? "segmented segmented--locked" : "segmented"}
+      role="group"
+      aria-label={label}
+    >
       {options.map((option) => (
         <button
           className="segmented__option"
           type="button"
           key={option}
           aria-pressed={option === chosen}
-          disabled={disabled}
-          onClick={() => onChoose(option)}
+          disabled={props.locked || props.disabled}
+          onClick={props.locked ? undefined : () => props.onChoose(option)}
         >
           {option}
         </button>

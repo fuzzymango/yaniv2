@@ -159,6 +159,13 @@ const CODE_FACE = {
   "font-variant-numeric": "tabular-nums",
 };
 
+const LABEL_FACE = {
+  "font-size": "var(--text-label)",
+  "font-weight": "600",
+  "text-transform": "uppercase",
+  "letter-spacing": "0.08em",
+};
+
 const TYPE_ROLES: Record<string, Record<string, string>> = {
   body: { "font-family": "var(--font-body)", "font-size": "var(--text-body)" },
   ".menu__title": {
@@ -166,6 +173,7 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "font-size": "var(--text-display)",
     "font-weight": "800",
   },
+  ".code__label": LABEL_FACE,
   ".code__value": CODE_FACE,
   ".room-code__slot": CODE_FACE,
   ".modal__title": {
@@ -178,12 +186,12 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "font-size": "var(--text-title)",
     "font-weight": "700",
   },
-  ".field__label": {
-    "font-size": "var(--text-label)",
-    "font-weight": "600",
-    "text-transform": "uppercase",
-    "letter-spacing": "0.08em",
-  },
+  ".field__label": LABEL_FACE,
+  ".seats__title": LABEL_FACE,
+  ".seat__name": { "font-size": "var(--text-body)", "font-weight": "700" },
+  ".settings__title": LABEL_FACE,
+  ".setting__label": { "font-size": "var(--text-small)" },
+  ".settings__hint": { "font-size": "var(--text-small)" },
   ".dropped__detail": { "font-size": "var(--text-body)" },
   ".resuming__detail": { "font-size": "var(--text-body)" },
 };
@@ -265,6 +273,22 @@ const DIALOG: Record<string, Record<string, string>> = {
   ".modal__choice": { display: "flex" },
 };
 
+const PANEL: Record<string, Record<string, string>> = {
+  ".settings": {
+    "border-radius": "var(--radius-control)",
+    background: "var(--slate)",
+    "box-shadow": "inset 0 0 0 1px var(--edge), var(--slate-shadow)",
+  },
+  ".field__input--score": { "text-align": "right" },
+  ".setting__unit": { color: "var(--muted)" },
+  ".settings__hint": { color: "var(--ink-dim)" },
+};
+
+const LOCKED: Record<string, Record<string, string>> = {
+  ".segmented--locked .segmented__option:disabled": { opacity: "1" },
+  ".settings--locked .field__input:disabled": { opacity: "1", "-webkit-text-fill-color": "currentColor" },
+};
+
 const TOAST: Record<string, Record<string, string>> = {
   ".toast": {
     "min-height": "var(--control-h)",
@@ -276,6 +300,13 @@ const TOAST: Record<string, Record<string, string>> = {
   ".toast__tone": { "border-radius": "var(--radius-round)", color: "var(--danger)" },
   ".toast--news .toast__tone": { color: "var(--news)" },
 };
+
+function settingsFontLiterals(sheet: Rule[]): string[] {
+  return offenders(
+    sheet.filter((rule) => /\.settings?(__|--|(?![\w-]))/.test(rule.selector)),
+    (declaration) => declaration.property === "font-size" && !/^var\(--text-[\w-]+\)$/.test(declaration.value),
+  );
+}
 
 function toastDismissRules(sheet: Rule[]): string[] {
   return selectedBy(sheet, /\.toast__dismiss(?![\w-])/);
@@ -485,6 +516,21 @@ describe("styles.css", () => {
     assert.deepEqual(wrong, [], `dialog not a bottom sheet: ${wrong.join("; ")}`);
   });
 
+  it("draws the room settings as a Slate panel, the score right-aligned with a muted unit", () => {
+    const wrong = unapplied(sheet, PANEL);
+    assert.deepEqual(wrong, [], `settings panel not drawn as #292's: ${wrong.join("; ")}`);
+  });
+
+  it("draws a locked segmented option and score field at full strength, where a disabled control fades", () => {
+    const wrong = unapplied(sheet, LOCKED);
+    assert.deepEqual(wrong, [], `locked options faded: ${wrong.join("; ")}`);
+  });
+
+  it("sizes no settings text with a literal: every .settings* and .setting* font-size is a role", () => {
+    const literal = settingsFontLiterals(sheet);
+    assert.deepEqual(literal, [], `settings font-size literals: ${literal.join(", ")}`);
+  });
+
   it("draws every toast on Raised in ink, its tone carried by a round icon", () => {
     const wrong = unapplied(sheet, TOAST);
     assert.deepEqual(wrong, [], `toast not restyled: ${wrong.join("; ")}`);
@@ -541,6 +587,13 @@ describe("client components", () => {
 });
 
 describe("each rule, given a sheet that breaks it", () => {
+  it("names a settings rule sized with a literal, and passes one sized by a role", () => {
+    const literal = settingsFontLiterals(
+      parse(".setting__label { font-size: 0.85rem; } .settings__title { font-size: var(--text-label); } .seat { font-size: 1rem; }"),
+    );
+    assert.deepEqual(literal, [".setting__label"]);
+  });
+
   it("names the token :root is missing", () => {
     const missing = missingTokens(parse(`:root { ${TOKENS.slice(1).map((token) => `${token}: 0;`).join(" ")} }`));
     assert.deepEqual(missing, ["--turn"]);

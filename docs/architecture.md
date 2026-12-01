@@ -535,18 +535,26 @@ and `docs/adr/0018` (the announcement); the code is `fan.ts`, `score.ts`, `seati
 
 ### Settings are edited in one place and shown in another
 
-The lobby is the only screen with the four controls (`SettingsEditor.tsx`, host only) and the
-only one showing the values inline; the three in-match screens carry one icon that opens a
-modal (`SettingsDialog.tsx`), because a room's numbers are worth a tap when somebody asks and
-worth nothing standing over a hand being played. Both read-only listings are one component,
-so a value cannot be worded two ways.
+**One component in two modes draws the settings everywhere they appear**: `SettingsEditor.tsx`,
+editable for the lobby's host and **locked** for everybody else. A guest in the lobby sees the
+host's panel itself, under "The host sets these." The three in-match screens carry one icon
+that opens it, locked for everyone under "Locked for the life of the room.", in a bottom sheet
+(`SettingsDialog.tsx`), because a room's numbers are worth a tap when somebody asks and worth
+nothing standing over a hand being played. A locked editor takes no `onChange`, so nothing on
+a locked panel can send `updateSettings`.
 
-**The editor keeps the last settings it sent until the room says the same thing back**
-(`sameSettings`). An edit is acked as soon as the server has it, and the position behind it
+In a match, Bots offers what the lobby offered at the deal: 0 to `botSeatLimit` of the room's
+human seats (`humansAtDeal` in `settings.ts`: seats that aren't bots, departed ones included,
+since the roster is append-only). The option pressed is the bots actually seated
+(`botsSeated`, counted off the view), which can be fewer than the room's `botCount` asked for.
+
+**The lobby keeps the host's last choice until the room says the same thing back**
+(`stillPending`). An edit is acked as soon as the server has it, and the position behind it
 arrives separately — so a second tap read off the screen would send the first one's change
 still undone in it, and hand size 6 would snap back to 5 a moment after the host asked for it.
-That draft stays in the component, as does whether the modal is open: a form half-filled in is
-no use outside the screen holding it.
+That draft stays in `Lobby`, which draws the Bot tiles off it as well as the panel, and the
+typed score stays in the editor, as whether the modal is open stays in its own: a form
+half-filled in is no use outside the screen holding it.
 
 ### The main menu signs a player in, and asks nobody else
 

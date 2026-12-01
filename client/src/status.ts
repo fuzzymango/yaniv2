@@ -1,7 +1,4 @@
 /**
- * What a seat says about itself beyond its name and score: the lobby's one-word status slot
- * (issue #146), and the nameplate's badges (spec #293).
- *
  * **The status slot** (`seatStatus`). A seat can be several of these at once — somebody who
  * left is out of the match and has no connection either — so the slot is a priority rather
  * than a set: one word, saying the most final thing that is true of it. **Left beats away
@@ -22,13 +19,6 @@ import type { OpponentView } from "@yaniv/shared";
 
 /** The three things a seat can be other than playing and present. */
 export type SeatStatus = "left" | "away" | "watching";
-
-/** The word for each, said once so no screen can word it differently. */
-export const STATUS_LABEL: Record<SeatStatus, string> = {
-  left: "left",
-  away: "away",
-  watching: "watching",
-};
 
 /**
  * What a seat's slot says, or null when it says nothing.

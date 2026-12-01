@@ -87,7 +87,7 @@ export function GameEnd({
     <div className="final">
       {/* Alone in the bar here, as it is on the table — see `SettingsDialog.tsx`. */}
       <div className="topbar">
-        <SettingsDialog settings={view.settings} />
+        <SettingsDialog view={view} />
       </div>
 
       {/*
@@ -130,8 +130,8 @@ export function GameEnd({
             >
               <span className="standing__who">
                 <span className="player__name">{player.name}</span>
-                {player.playerId === view.you.id && <span className="seat__mark">you</span>}
-                {player.departed && <span className="seat__mark">{DEPARTED}</span>}
+                {player.playerId === view.you.id && <span className="standing__mark">you</span>}
+                {player.departed && <span className="standing__mark">{DEPARTED}</span>}
               </span>
               {/* "pts" spelled out, as everywhere else a score is shown. */}
               <span className="player__score">{player.score} pts</span>
