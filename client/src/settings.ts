@@ -9,10 +9,12 @@
  * to disagree.
  *
  * What is left here is what only a screen has: text somebody is part-way through typing,
- * and whether the room has caught up with what was asked of it.
+ * whether the room has caught up with what was asked of it, and which seats a view says
+ * are people.
  */
 
-import type { RoomSettings } from "@yaniv/shared";
+import type { PlayerGameView, RoomSettings } from "@yaniv/shared";
+import { botSeatLimit } from "@yaniv/shared";
 
 /**
  * A typed field as the whole number it says, or null when it does not say one — empty,
@@ -44,4 +46,21 @@ export function sameSettings(a: RoomSettings, b: RoomSettings): boolean {
     a.maxScore === b.maxScore &&
     a.botCount === b.botCount
   );
+}
+
+/**
+ * How many of a match's seats are people: you, and every opponent who isn't a bot.
+ *
+ * A departed player still counts. The roster is append-only from the first deal, so their
+ * seat is still in the view, and it was a person's seat when the bots were counted against
+ * it. That makes this the human count the deal was made with, which is what the in-match
+ * panel reads Bots against. In a lobby every seat is a person, so it is the roster's length.
+ */
+export function humanSeats(view: PlayerGameView): number {
+  return 1 + view.opponents.filter((opponent) => !opponent.isBot).length;
+}
+
+/** The Bots options a panel offers: none, up to the seats `humanCount` people leave. */
+export function botOptions(humanCount: number): number[] {
+  return Array.from({ length: botSeatLimit(humanCount) + 1 }, (_, n) => n);
 }

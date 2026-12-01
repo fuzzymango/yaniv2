@@ -2,9 +2,9 @@
  * The room's four settings in their Slate panel: the host's controls, or the same panel locked
  * for anyone who can't change them.
  *
- * Locked is how a guest sees them in the lobby. It is the same component rather than a second
- * listing, so the host and the guest look at the same thing in the same place, and a value
- * can't be drawn one way for one of them and another way for the other. A locked panel takes no
+ * Locked is how a guest sees them in the lobby, and how everybody sees them in a match, behind
+ * the settings icon (`SettingsDialog`). It is the same component rather than a second listing,
+ * so a value can't be drawn one way before the deal and another way after it. A locked panel takes no
  * edit callback (`SettingsEditorProps`), so nothing in it can send `updateSettings`. Its hint
  * under the title says whose the settings are.
  *
@@ -27,13 +27,12 @@ import {
   HAND_SIZES,
   MAX_SCORE_LIMITS,
   YANIV_THRESHOLDS,
-  botSeatLimit,
   effectiveBotCount,
   isValidSettings,
 } from "@yaniv/shared";
 import { SegmentedControl } from "../shared/SegmentedControl.tsx";
 import type { SegmentedControlProps, Wiring } from "../shared/SegmentedControl.tsx";
-import { wholeNumber } from "../settings.ts";
+import { botOptions, wholeNumber } from "../settings.ts";
 
 /**
  * What the settings are called, wherever they are shown — this panel's heading and the
@@ -48,9 +47,9 @@ interface Shown {
    */
   settings: RoomSettings;
   /**
-   * How many people are in the room. Every seat in a lobby holds one — bots are seated at
-   * `startGame` and not before — so the roster is the count, and it is what the bot
-   * control has left to offer.
+   * How many of the room's seats are people (`humanSeats`), which is what the bot control has
+   * left to offer. In a lobby that is the roster, since bots are seated at `startGame` and not
+   * before. In a match it is the seats that aren't bots, departed ones included.
    */
   humanCount: number;
 }
@@ -162,7 +161,7 @@ export function SettingsEditor(props: SettingsEditorProps) {
         // Only the seats the humans have left, recomputed as they arrive and leave. A host
         // who asked for more is not refused — the number simply means less than they asked
         // for (docs/adr/0006), and this is that same reading, one step earlier.
-        options={Array.from({ length: botSeatLimit(humanCount) + 1 }, (_, n) => n)}
+        options={botOptions(humanCount)}
         chosen={effectiveBotCount(shown, humanCount)}
         {...wire<number>((botCount) => ({ botCount }))}
       />

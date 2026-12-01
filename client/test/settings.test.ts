@@ -1,5 +1,6 @@
 /**
- * The settings module: what a typed field says, and whether the room has caught up.
+ * The settings module: what a typed field says, whether the room has caught up, and the
+ * Bots options a panel offers.
  *
  * `turn.ts`'s counterpart for the one screen that edits the room rather than plays it —
  * pure and total, so every case below asserts on a return value. A number field is the
@@ -12,8 +13,9 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { RoomSettings } from "@yaniv/shared";
-import { sameSettings, wholeNumber } from "../src/settings.ts";
+import type { OpponentView, PlayerGameView, RoomSettings } from "@yaniv/shared";
+import { botOptions, humanSeats, sameSettings, wholeNumber } from "../src/settings.ts";
+import { viewOf } from "./helpers.ts";
 
 const SETTINGS: RoomSettings = {
   handSize: 5,
@@ -65,5 +67,42 @@ describe("sameSettings", () => {
     assert.equal(sameSettings(SETTINGS, { ...SETTINGS, yanivThreshold: 11 }), false);
     assert.equal(sameSettings(SETTINGS, { ...SETTINGS, maxScore: 250 }), false);
     assert.equal(sameSettings(SETTINGS, { ...SETTINGS, botCount: 3 }), false);
+  });
+});
+
+/** A match view with `you` and these opponents, each one a copy of `viewOf`'s with changes. */
+function matchWith(...changes: Partial<OpponentView>[]): PlayerGameView {
+  const view = viewOf([], []);
+  const [template] = view.opponents;
+  assert.ok(template);
+  const opponents = changes.map((change, n) => ({ ...template, id: `p${n + 2}`, ...change }));
+  return { ...view, opponents, seating: ["p1", ...opponents.map(({ id }) => id)] };
+}
+
+describe("humanSeats", () => {
+  it("counts you and every opponent who isn't a bot", () => {
+    assert.equal(humanSeats(matchWith({})), 2);
+  });
+
+  it("still counts a human who has departed, since the roster keeps their seat", () => {
+    assert.equal(humanSeats(matchWith({}, { departed: true, connected: false })), 3);
+  });
+
+  it("doesn't count bots", () => {
+    assert.equal(humanSeats(matchWith({}, { isBot: true }, { isBot: true })), 2);
+  });
+});
+
+describe("botOptions", () => {
+  it("offers 0 to 4 bots to a room of two humans", () => {
+    assert.deepEqual(botOptions(2), [0, 1, 2, 3, 4]);
+  });
+
+  it("offers only none to a full room", () => {
+    assert.deepEqual(botOptions(6), [0]);
+  });
+
+  it("offers up to five to a host alone", () => {
+    assert.deepEqual(botOptions(1), [0, 1, 2, 3, 4, 5]);
   });
 });

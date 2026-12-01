@@ -593,7 +593,7 @@ export function Table({
         {!over && (
           <div className="topbar">
             <LeaveTable busy={busy} onExit={onExit} />
-            <SettingsDialog settings={view.settings} />
+            <SettingsDialog view={view} />
           </div>
         )}
 

@@ -888,10 +888,7 @@ body {
   gap: 0.25rem;
 }
 
-/*
- * The four values with nothing to tap: read-only in the lobby for everyone but the host,
- * and read-only for everyone once the match has locked them.
- */
+/* Labelled numbers with nothing to tap, one per row: the profile's stats. */
 .values {
   display: flex;
   flex-direction: column;

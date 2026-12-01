@@ -87,7 +87,7 @@ export function GameEnd({
     <div className="final">
       {/* Alone in the bar here, as it is on the table — see `SettingsDialog.tsx`. */}
       <div className="topbar">
-        <SettingsDialog settings={view.settings} />
+        <SettingsDialog view={view} />
       </div>
 
       {/*

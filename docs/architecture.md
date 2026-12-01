@@ -535,12 +535,18 @@ and `docs/adr/0018` (the announcement); the code is `fan.ts`, `score.ts`, `seati
 
 ### Settings are edited in one place and shown in another
 
-The lobby is the only screen with the four controls and the only one showing the settings
-inline: `SettingsEditor.tsx`, editable for the host and **locked** for every guest, so a guest
-sees the host's panel itself rather than a listing of it. A locked editor takes no `onChange`,
-so nothing on a guest's screen can send `updateSettings`. The three in-match screens carry one
-icon that opens a modal (`SettingsDialog.tsx`), because a room's numbers are worth a tap when
-somebody asks and worth nothing standing over a hand being played.
+**One component in two modes draws the settings everywhere they appear**: `SettingsEditor.tsx`,
+editable for the lobby's host and **locked** for everybody else. A guest in the lobby sees the
+host's panel itself, under "The host sets these." The three in-match screens carry one icon
+that opens it, locked for everyone under "Locked for the life of the room.", in a bottom sheet
+(`SettingsDialog.tsx`), because a room's numbers are worth a tap when somebody asks and worth
+nothing standing over a hand being played. A locked editor takes no `onChange`, so nothing on
+a locked panel can send `updateSettings`.
+
+In a match, Bots offers what the lobby offered at the deal: 0 to `botSeatLimit` of the room's
+human seats (`humanSeats` in `settings.ts`: seats that aren't bots, departed ones included,
+since the roster is append-only). The option pressed is the bots actually seated
+(`effectiveBotCount`), which can be fewer than the room's `botCount` asked for.
 
 **The editor keeps the last settings it sent until the room says the same thing back**
 (`sameSettings`). An edit is acked as soon as the server has it, and the position behind it
