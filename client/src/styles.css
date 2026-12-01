@@ -129,15 +129,6 @@ body {
   }
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* --- main menu --- */
 
 .menu {
@@ -2069,8 +2060,9 @@ body {
 }
 
 /*
- * Said to a screen reader and drawn nowhere: the corner cell above the round numbers, which
- * names the row headers under it and has nothing to put on paper.
+ * Said to a screen reader and drawn nowhere: the scorecard's corner cell above the round
+ * numbers, which names the row headers under it and has nothing to put on paper, and the
+ * lobby's "Copied", which a button's changed label would not announce.
  */
 .offscreen {
   position: absolute;

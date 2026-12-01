@@ -19,7 +19,7 @@ export function CopyCode({ code }: { code: string }) {
         onClick={() => void button.copy(code)}
       />
       {/* A screen reader is not told when a button's label changes. */}
-      <span className="visually-hidden" role="status">
+      <span className="offscreen" role="status">
         {copied ? "Copied" : ""}
       </span>
     </>

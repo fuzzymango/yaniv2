@@ -9,8 +9,8 @@
  * thing in that bar now (docs/adr/0012), but the bar is the screen's furniture and this is
  * one control put into it.
  *
- * Whether the panel is open is state this component owns, as the lobby editor owns its
- * half-filled form. It is not a fact about the room and no arriving view can contradict
+ * Whether the panel is open is state this component owns, as the lobby owns the host's
+ * unechoed choice and the editor its half-typed score. It is not a fact about the room and no arriving view can contradict
  * it: nothing on the wire knows or cares that somebody is looking at a panel, so keeping
  * it in the session core would put a purely local thing where server state lives. See
  * "The client's session core" in `docs/architecture.md`.

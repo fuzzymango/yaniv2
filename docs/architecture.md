@@ -548,12 +548,13 @@ human seats (`humansAtDeal` in `settings.ts`: seats that aren't bots, departed o
 since the roster is append-only). The option pressed is the bots actually seated
 (`botsSeated`, counted off the view), which can be fewer than the room's `botCount` asked for.
 
-**The editor keeps the last settings it sent until the room says the same thing back**
+**The lobby keeps the host's last choice until the room says the same thing back**
 (`stillPending`). An edit is acked as soon as the server has it, and the position behind it
 arrives separately — so a second tap read off the screen would send the first one's change
 still undone in it, and hand size 6 would snap back to 5 a moment after the host asked for it.
-That draft stays in the component, as does whether the modal is open: a form half-filled in is
-no use outside the screen holding it.
+That draft stays in `Lobby`, which draws the Bot tiles off it as well as the panel, and the
+typed score stays in the editor, as whether the modal is open stays in its own: a form
+half-filled in is no use outside the screen holding it.
 
 ### The main menu signs a player in, and asks nobody else
 
