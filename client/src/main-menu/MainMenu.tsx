@@ -36,6 +36,8 @@
 
 import { useState } from "react";
 import type { Call, Stats } from "@yaniv/shared";
+import { ROOM_CODE_LENGTH } from "@yaniv/shared";
+import { shouldAutoJoin } from "../roomCode.ts";
 import type { AccountStanding } from "../session.ts";
 import { GoogleButton } from "./GoogleButton.tsx";
 import { NameDialog } from "./NameDialog.tsx";
@@ -75,12 +77,18 @@ export function MainMenu({
   const [roomCode, setRoomCode] = useState("");
 
   /**
-   * Nothing to join until a code has been typed, so joining is inert until then rather
-   * than sending a blank code and reporting back that no room has that code — which is
-   * true, and no answer at all to a player who has not typed one. The name field shares
-   * this form, so Enter from it lands here too.
+   * Nothing to join until every slot is full, so joining is inert until then rather than
+   * sending a part of a code and reporting back that no room has it. A complete code usually
+   * joins by itself (`shouldAutoJoin`), so Join is for a retry, and for a name typed after the
+   * code. The name field shares this form, so Enter from it lands here too.
    */
-  const canJoin = roomCode.trim().length > 0;
+  const canJoin = roomCode.length === ROOM_CODE_LENGTH;
+
+  const changeRoomCode = (next: string) => {
+    setRoomCode(next);
+    const signedIn = account.status === "signedIn";
+    if (shouldAutoJoin({ before: roomCode, after: next, signedIn, name, busy })) onJoin(next, name);
+  };
 
   return (
     <main className="screen menu">
@@ -149,9 +157,13 @@ export function MainMenu({
 
         <p className="menu__or">or join one</p>
 
-        <RoomCodeField value={roomCode} disabled={busy} onChange={setRoomCode} />
+        <RoomCodeField value={roomCode} disabled={busy} onChange={changeRoomCode} />
 
-        <button className="button" type="submit" disabled={busy || !canJoin}>
+        <button
+          className={canJoin ? "button button--main" : "button"}
+          type="submit"
+          disabled={busy || !canJoin}
+        >
           Join
         </button>
       </form>

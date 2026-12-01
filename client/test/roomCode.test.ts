@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { normaliseRoomCode, roomCodeCaret, roomCodeSlots } from "../src/roomCode.ts";
+import { normaliseRoomCode, roomCodeCaret, roomCodeSlots, shouldAutoJoin } from "../src/roomCode.ts";
 
 describe("normaliseRoomCode", () => {
   it("upper-cases what was typed", () => {
@@ -88,5 +88,50 @@ describe("roomCodeCaret", () => {
   it("leaves a selection alone, so typing or pasting over a selected code replaces it", () => {
     assert.equal(roomCodeCaret("ABCD", 0, 4), null);
     assert.equal(roomCodeCaret("ABCD", 1, 3), null);
+  });
+});
+
+describe("shouldAutoJoin", () => {
+  const signedOut = { signedIn: false, name: "Dana", busy: false };
+
+  it("joins when the fourth character is typed, signed out with a usable name", () => {
+    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6Z", after: "J6ZH" }), true);
+  });
+
+  it("joins when a whole code is pasted into an empty field", () => {
+    assert.equal(shouldAutoJoin({ ...signedOut, before: "", after: "J6ZH" }), true);
+  });
+
+  it("joins signed in with the name field empty, since the account's name is used", () => {
+    assert.equal(
+      shouldAutoJoin({ before: "J6Z", after: "J6ZH", signedIn: true, name: "", busy: false }),
+      true,
+    );
+  });
+
+  it("does not join again when a full code stays full", () => {
+    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6ZH", after: "J6ZH" }), false);
+  });
+
+  it("does not join when a character is deleted from a full code", () => {
+    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6ZH", after: "J6Z" }), false);
+  });
+
+  it("does not join signed out with an empty or unusable name", () => {
+    assert.equal(shouldAutoJoin({ ...signedOut, name: "", before: "J6Z", after: "J6ZH" }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, name: "   ", before: "J6Z", after: "J6ZH" }), false);
+    assert.equal(
+      shouldAutoJoin({ ...signedOut, name: "x".repeat(200), before: "J6Z", after: "J6ZH" }),
+      false,
+    );
+  });
+
+  it("does not join while an earlier attempt is in flight", () => {
+    assert.equal(shouldAutoJoin({ ...signedOut, busy: true, before: "J6Z", after: "J6ZH" }), false);
+  });
+
+  it("does not join before the code is complete", () => {
+    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6", after: "J6Z" }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, before: "", after: "J" }), false);
   });
 });
