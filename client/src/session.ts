@@ -38,6 +38,7 @@ import {
 import type { Socket } from "socket.io-client";
 import type { Announcement } from "./announcement.ts";
 import { announcementFrom } from "./announcement.ts";
+import { entryName } from "./entryName.ts";
 import type { CardFlight } from "./flight.ts";
 import { flightFrom } from "./flight.ts";
 import type { Countdown } from "./milestone.ts";
@@ -992,12 +993,7 @@ export function createSession(
   const beginEntry = (playerName: string): string | null => {
     if (snapshot.busy) return null;
 
-    // Signed in, the name is the account's: there was no field to type one into, and
-    // refusing an empty one would be refusing a player for a question nobody asked them.
-    const name =
-      snapshot.account.status === "signedIn"
-        ? snapshot.account.account.displayName
-        : normalizeDisplayName(playerName);
+    const name = entryName(snapshot.account, playerName);
     if (name === null) {
       publish({ toasts: reported(UNUSABLE_NAME) });
       return null;

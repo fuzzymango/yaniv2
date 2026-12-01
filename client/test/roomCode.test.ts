@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { normaliseRoomCode, roomCodeCaret, roomCodeSlots, shouldAutoJoin } from "../src/roomCode.ts";
+import type { AccountStanding } from "../src/session.ts";
+
+const GUEST: AccountStanding = { status: "guest" };
+const SIGNED_IN: AccountStanding = {
+  status: "signedIn",
+  account: { id: "a1", displayName: "Ada", customYanivCall: null, customAssafCall: null },
+};
 
 describe("normaliseRoomCode", () => {
   it("upper-cases what was typed", () => {
@@ -92,7 +99,7 @@ describe("roomCodeCaret", () => {
 });
 
 describe("shouldAutoJoin", () => {
-  const signedOut = { signedIn: false, name: "Dana", busy: false };
+  const signedOut = { account: GUEST, name: "Dana", busy: false };
 
   it("joins when the fourth character is typed, signed out with a usable name", () => {
     assert.equal(shouldAutoJoin({ ...signedOut, before: "J6Z", after: "J6ZH" }), true);
@@ -102,14 +109,18 @@ describe("shouldAutoJoin", () => {
     assert.equal(shouldAutoJoin({ ...signedOut, before: "", after: "J6ZH" }), true);
   });
 
+  it("joins when a different whole code is pasted over a full one, to correct it", () => {
+    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6ZH", after: "K7AB" }), true);
+  });
+
   it("joins signed in with the name field empty, since the account's name is used", () => {
     assert.equal(
-      shouldAutoJoin({ before: "J6Z", after: "J6ZH", signedIn: true, name: "", busy: false }),
+      shouldAutoJoin({ before: "J6Z", after: "J6ZH", account: SIGNED_IN, name: "", busy: false }),
       true,
     );
   });
 
-  it("does not join again when a full code stays full", () => {
+  it("does not join again when a full code stays as it is (a re-render, a keystroke past four)", () => {
     assert.equal(shouldAutoJoin({ ...signedOut, before: "J6ZH", after: "J6ZH" }), false);
   });
 
@@ -128,6 +139,7 @@ describe("shouldAutoJoin", () => {
 
   it("does not join while an earlier attempt is in flight", () => {
     assert.equal(shouldAutoJoin({ ...signedOut, busy: true, before: "J6Z", after: "J6ZH" }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, busy: true, before: "J6ZH", after: "K7AB" }), false);
   });
 
   it("does not join before the code is complete", () => {

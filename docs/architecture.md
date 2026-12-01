@@ -575,10 +575,11 @@ level, each editor and the question stopping the key before `Modal` sees it. `Na
 confirm-only, the first sign-in's non-dismissible step with a "Not now". Neither draws an error,
 nor does the menu: a refusal is a toast over whichever is up (`Toasts`, spec #245), which
 `App` draws once over every screen, and which leaves on its ✕ alone (docs/adr/0027). **A room
-code joins on its fourth character** (spec #304): `shouldAutoJoin` in `roomCode.ts` asks it once,
-as the code becomes complete, never while a join is in flight, and only when the name could
-succeed — signed in, or a usable name typed — so an empty name waits for Join's refusal rather
-than toasting on a keystroke. Join stays, for a retry: a refused code is left in its slots, and
+code joins on its fourth character** (spec #304): `shouldAutoJoin` in `roomCode.ts` asks it once
+per complete code that wasn't there before — typed to four, or a whole code pasted over another
+to correct it — never while a join is in flight, and only when the name could succeed
+(`entryName.ts`, the session core's own rule: signed in, or a usable name typed), so an empty
+name waits for Join's refusal rather than toasting on a keystroke. Join stays, for a retry: a refused code is left in its slots, and
 Join is enabled, and yellow, only while all four are full. Google's script is fetched when the
 signed-out form mounts and a failure draws **nothing** (`google.ts`, docs/adr/0020) — sign-in
 is an option, never a wall.

@@ -77,6 +77,13 @@
   --mini-w: min(4.0rem, 9vw);  /* scales bigger on larger screens */
 
   /*
+   * A card on the felt, and the main menu's fan drawn at the same size (#292): one number, so
+   * the menu's cards stay the table's whatever it is changed to. `.table__seats` scales it down
+   * further on a short screen.
+   */
+  --felt-card-w: min(4.0rem, 15vw);
+
+  /*
    * 120px wide rather than the design's 128: at 375×667 with six seats, a side seat whose
    * hand is empty (out, or left) shrinks and its column re-centres, and a 128px plate there
    * overlapped the top seat's by 8px and slid under the Yaniv call. 120 clears both (#297).
@@ -150,7 +157,7 @@ body {
  * their feet (#292). A picture, so nothing in it answers a tap or a drag-select.
  */
 .menu__fan {
-  --card-w: min(4.0rem, 15vw);
+  --card-w: var(--felt-card-w);
 
   display: flex;
   justify-content: center;
@@ -1167,7 +1174,7 @@ body {
  * restack pinned the felt to the hand (issue #59) and the two stopped agreeing.
  */
 .table {
-  --card-w: min(4.0rem, 15vw);
+  --card-w: var(--felt-card-w);
   /*
    * How big a card in the viewer's own hand is — a little larger than the ones on the
    * felt, since those are the ones a player picks out one at a time. Named here rather
@@ -1291,7 +1298,7 @@ body {
    * short screen it is the height that runs out first. Scaling down is the answer at every
    * size rather than reflowing — the table is the same table on a phone as on a monitor.
    */
-  --card-w: calc(min(4.0rem, 15vw, 7.5vh));
+  --card-w: min(var(--felt-card-w), 7.5vh);
 
   position: absolute;
   inset: 0 0 var(--viewer-rows);

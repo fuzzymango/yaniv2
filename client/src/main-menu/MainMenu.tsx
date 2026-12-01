@@ -87,8 +87,7 @@ export function MainMenu({
 
   const changeRoomCode = (next: string) => {
     setRoomCode(next);
-    const signedIn = account.status === "signedIn";
-    if (shouldAutoJoin({ before: roomCode, after: next, signedIn, name, busy })) onJoin(next, name);
+    if (shouldAutoJoin({ before: roomCode, after: next, account, name, busy })) onJoin(next, name);
   };
 
   return (
