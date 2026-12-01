@@ -15,6 +15,16 @@ export function normaliseRoomCode(raw: string, length: number): RoomCode {
   return raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, length) as RoomCode;
 }
 
+/**
+ * The code an edit leaves. A whole code's worth of characters arriving at once replaces
+ * the code, since the caret is held at the end and a paste over it lands after it; fewer
+ * keep the first `length`, so a keystroke past the end is dropped.
+ */
+export function nextRoomCode(before: RoomCode, raw: string, length: number): RoomCode {
+  const typed = normaliseRoomCode(raw, Infinity);
+  return normaliseRoomCode(typed.length - before.length >= length ? typed.slice(-length) : typed, length);
+}
+
 export function roomCodeSlots(value: string, length: number, focused: boolean): RoomCodeSlot[] {
   return Array.from({ length }, (_, i) => ({
     char: value[i] ?? null,

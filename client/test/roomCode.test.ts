@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ROOM_CODE_LENGTH } from "@yaniv/shared";
-import { normaliseRoomCode, roomCodeCaret, roomCodeSlots, shouldAutoJoin } from "../src/roomCode.ts";
+import { nextRoomCode, normaliseRoomCode, roomCodeCaret, roomCodeSlots, shouldAutoJoin } from "../src/roomCode.ts";
 import type { AccountStanding } from "../src/session.ts";
 
 const code = (typed: string) => normaliseRoomCode(typed, ROOM_CODE_LENGTH);
@@ -37,6 +37,35 @@ describe("normaliseRoomCode", () => {
 
   it("does not filter to the server's alphabet", () => {
     assert.equal(normaliseRoomCode("o0i1", 4), "O0I1");
+  });
+});
+
+describe("nextRoomCode", () => {
+  // The field holds the caret at the end, so a paste with nothing selected arrives appended.
+  it("replaces a full code with a whole code pasted after it", () => {
+    assert.equal(nextRoomCode(code("J6ZH"), "J6ZHk7-ab", 4), "K7AB");
+  });
+
+  it("replaces a partial code with a whole code pasted after it", () => {
+    assert.equal(nextRoomCode(code("J6"), "J6K7AB", 4), "K7AB");
+  });
+
+  it("drops a keystroke past four", () => {
+    assert.equal(nextRoomCode(code("J6ZH"), "J6ZHX", 4), "J6ZH");
+  });
+
+  it("drops a paste too short to be a code past four", () => {
+    assert.equal(nextRoomCode(code("J6ZH"), "J6ZHK7A", 4), "J6ZH");
+  });
+
+  it("types, deletes and pastes into an empty field as the normaliser does", () => {
+    assert.equal(nextRoomCode(code("J6Z"), "J6Zh", 4), "J6ZH");
+    assert.equal(nextRoomCode(code("J6ZH"), "J6Z", 4), "J6Z");
+    assert.equal(nextRoomCode(code(""), "j6-zh", 4), "J6ZH");
+  });
+
+  it("leaves a paste over a selection to the normaliser", () => {
+    assert.equal(nextRoomCode(code("J6ZH"), "K7AB", 4), "K7AB");
   });
 });
 
