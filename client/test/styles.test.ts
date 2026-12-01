@@ -159,6 +159,13 @@ const CODE_FACE = {
   "font-variant-numeric": "tabular-nums",
 };
 
+const LABEL_FACE = {
+  "font-size": "var(--text-label)",
+  "font-weight": "600",
+  "text-transform": "uppercase",
+  "letter-spacing": "0.08em",
+};
+
 const TYPE_ROLES: Record<string, Record<string, string>> = {
   body: { "font-family": "var(--font-body)", "font-size": "var(--text-body)" },
   ".menu__title": {
@@ -166,12 +173,7 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "font-size": "var(--text-display)",
     "font-weight": "800",
   },
-  ".code__label": {
-    "font-size": "var(--text-label)",
-    "font-weight": "600",
-    "text-transform": "uppercase",
-    "letter-spacing": "0.08em",
-  },
+  ".code__label": LABEL_FACE,
   ".code__value": CODE_FACE,
   ".room-code__slot": CODE_FACE,
   ".modal__title": {
@@ -184,25 +186,10 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
     "font-size": "var(--text-title)",
     "font-weight": "700",
   },
-  ".field__label": {
-    "font-size": "var(--text-label)",
-    "font-weight": "600",
-    "text-transform": "uppercase",
-    "letter-spacing": "0.08em",
-  },
-  ".seats__title": {
-    "font-size": "var(--text-label)",
-    "font-weight": "600",
-    "text-transform": "uppercase",
-    "letter-spacing": "0.08em",
-  },
+  ".field__label": LABEL_FACE,
+  ".seats__title": LABEL_FACE,
   ".seat__name": { "font-size": "var(--text-body)", "font-weight": "700" },
-  ".settings__title": {
-    "font-size": "var(--text-label)",
-    "font-weight": "600",
-    "text-transform": "uppercase",
-    "letter-spacing": "0.08em",
-  },
+  ".settings__title": LABEL_FACE,
   ".setting__label": { "font-size": "var(--text-small)" },
   ".settings__hint": { "font-size": "var(--text-small)" },
   ".dropped__detail": { "font-size": "var(--text-body)" },
