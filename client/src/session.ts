@@ -515,9 +515,9 @@ const UNUSABLE_CALL: GameError = {
  * thirty days, or ended somewhere else. News, like `UNAVAILABLE`: nothing they did, and
  * the game plays on without it.
  *
- * It outranks `UNAVAILABLE` when both are true, which is what "two notices collapse into
- * one" comes to (docs/adr/0022), one toast and not two: an account's seat refused to a guest is a consequence of
- * the sign-in lapsing, and signing back in is what gets it back.
+ * It outranks `UNAVAILABLE` when both are true, so the two are one toast and not two
+ * (docs/adr/0022): an account's seat refused to a guest is a consequence of the sign-in
+ * lapsing, and signing back in is what gets it back.
  */
 const SESSION_LAPSED = "You've been signed out. Sign in again to pick up where you left off.";
 

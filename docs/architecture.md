@@ -579,9 +579,9 @@ code joins on its fourth character** (spec #304): `shouldAutoJoin` in `roomCode.
 as the code becomes complete, never while a join is in flight, and only when the name could
 succeed — signed in, or a usable name typed — so an empty name waits for Join's refusal rather
 than toasting on a keystroke. Join stays, for a retry: a refused code is left in its slots, and
-Join is enabled, and yellow, only while all four are full. Google's script is fetched when the signed-out form
-mounts and a failure draws **nothing** (`google.ts`,
-docs/adr/0020) — sign-in is an option, never a wall.
+Join is enabled, and yellow, only while all four are full. Google's script is fetched when the
+signed-out form mounts and a failure draws **nothing** (`google.ts`, docs/adr/0020) — sign-in
+is an option, never a wall.
 
 ### The client draws from one kit
 

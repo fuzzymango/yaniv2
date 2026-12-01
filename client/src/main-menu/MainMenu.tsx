@@ -10,8 +10,8 @@
  * up over this screen as over every other (`Toasts`, spec #245), so this file draws
  * none of its own, a panel open over it included.
  *
- * It is also where a player lands when a room goes away underneath them. Why is news, not a
- * refusal of anything they did here, and it arrives as a neutral toast over this screen.
+ * It is also where a player lands when a room goes away underneath them. The reason is news,
+ * not a refusal of anything they did here, so it arrives as a neutral toast over this screen.
  *
  * **And it is the one screen where a player signs in or out** (#174): an account binds
  * before any room exists, so identity is asked about here and nowhere else, and the two

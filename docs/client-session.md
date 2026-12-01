@@ -35,10 +35,9 @@ identity. Eleven fields, and each answers a different question:
   carries a `GameError` — something the player asked for and was refused, or one the server
   pushed as `errorMessage` — and is drawn red; `neutral` carries a `message` — news that is no
   refusal of anything the player did: a seat that could not be claimed back, a session that has
-  lapsed, or being kicked — and is drawn grey. Each has an `id` from the session's own counter, fixed for the
-  toast's life. Appended, never replaced, so the
-  same refusal twice is two toasts, there is no cap, and one already on screen never moves when
-  another arrives below it. **Only `dismissToast(id)` takes one down** — see "A toast leaves on its ✕" below.
+  lapsed, or being kicked — and is drawn grey. Each has an `id` from the session's own counter,
+  fixed for the toast's life. Appended, never replaced, so the same refusal twice is two toasts,
+  there is no cap, and one already on screen never moves when another arrives below it. **Only `dismissToast(id)` takes one down** — see "A toast leaves on its ✕" below.
   Never one the table already explains — see "Refusals the board already explains" below.
 - **`connected`** — whether there is a socket to play over (this session's own, not the wire's
   per-seat `connected`). See "A session that loses its socket" below.
