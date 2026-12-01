@@ -68,6 +68,7 @@ never ends a room, and the role still retires at the first deal.
 - `exitToMenu` is no longer the only way a seat leaves a room, though it is still the only way a
   player leaves one themselves.
 - The toast a kicked player sees is news rather than a refusal, which ADR-0027 did not foresee; it
-  is amended where that is built.
+  is amended where that is built. Since spec #304 that toast is neutral (grey), the tone the two
+  notices took when they became toasts too.
 - The CLI harness gets no kick command, as it has no settings or scorecard, but it has to cope with
   being kicked.

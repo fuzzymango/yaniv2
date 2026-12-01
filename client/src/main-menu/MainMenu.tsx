@@ -10,9 +10,8 @@
  * up over this screen as over every other (`Toasts`, spec #245), so this file draws
  * none of its own, a panel open over it included.
  *
- * It is also where a player lands when a room goes away underneath them, which is what
- * the notice is for — news about the room they were in rather than a refusal of anything
- * they did here.
+ * It is also where a player lands when a room goes away underneath them. Why is news, not a
+ * refusal of anything they did here, and it arrives as a neutral toast over this screen.
  *
  * **And it is the one screen where a player signs in or out** (#174): an account binds
  * before any room exists, so identity is asked about here and nowhere else, and the two
@@ -46,7 +45,6 @@ import { RoomCodeField } from "./RoomCodeField.tsx";
 interface MainMenuProps {
   account: AccountStanding;
   stats: Stats | null;
-  notice: string | null;
   busy: boolean;
   onCreate: (playerName: string) => void;
   onJoin: (roomCode: string, playerName: string) => void;
@@ -62,7 +60,6 @@ interface MainMenuProps {
 export function MainMenu({
   account,
   stats,
-  notice,
   busy,
   onCreate,
   onJoin,
@@ -106,16 +103,6 @@ export function MainMenu({
       )}
 
       <h1 className="menu__title">Yaniv</h1>
-
-      {/*
-        Above the form rather than below it, because it explains why this screen is the
-        one in front of them — and it is read before anything is typed, not after.
-      */}
-      {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
-      )}
 
       <form
         className="menu__form"

@@ -298,7 +298,7 @@ const TOAST: Record<string, Record<string, string>> = {
     color: "var(--ink)",
   },
   ".toast__tone": { "border-radius": "var(--radius-round)", color: "var(--danger)" },
-  ".toast--news .toast__tone": { color: "var(--news)" },
+  ".toast--neutral .toast__tone": { color: "var(--info)" },
 };
 
 function settingsFontLiterals(sheet: Rule[]): string[] {

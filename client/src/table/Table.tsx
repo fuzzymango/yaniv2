@@ -773,8 +773,6 @@ export function Table({
             Deal next round
           </button>
         ) : (
-          // Its own class rather than `notice`, which carries news that has just arrived.
-          // This is a standing fact about the screen.
           <p className="hint">Waiting for the next round.</p>
         )}
 

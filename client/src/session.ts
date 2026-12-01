@@ -163,12 +163,12 @@ const GUEST: AccountStanding = { status: "guest" };
  * refusal twice is two toasts — and it is fixed for the toast's life, so ✕ names the one it
  * was drawn on whatever has arrived since.
  *
- * Tagged by `tone`, which is also what a screen colours it by, so a news toast cannot be
+ * Tagged by `tone`, which is also what a screen colours it by, so a neutral toast cannot be
  * handed around with a `GameError` it never had.
  */
 export type Toast =
   | { readonly id: number; readonly tone: "error"; readonly error: GameError }
-  | { readonly id: number; readonly tone: "news"; readonly message: string };
+  | { readonly id: number; readonly tone: "neutral"; readonly message: string };
 
 /**
  * What a screen renders from. Immutable and replaced wholesale on every change, because
@@ -206,22 +206,17 @@ export interface SessionSnapshot {
    */
   readonly stats: Stats | null;
   /**
-   * Every rejection worth showing the player and not yet dismissed, plus the news of being
-   * kicked, oldest first (spec #245). A refused action costs them nothing, so these are news
-   * rather than a state to recover from — and news stays up until it has been read, which
-   * only the player can say: trying again, entering or leaving a room and backing out of a
-   * sign-in leave every one of them where it was, and `dismissToast` is the only way one goes.
-   * Appended, never replaced, so a toast already on the screen never moves when another
-   * arrives below it; the same refusal twice is two toasts, and there is no cap.
+   * Every rejection worth showing the player and not yet dismissed, plus the news that is
+   * no refusal of anything they did — a seat that could not be claimed back, a sign-in that
+   * has lapsed, being kicked — oldest first (spec #245, #304). A refused action costs them
+   * nothing, so these are news rather than a state to recover from — and news stays up until
+   * it has been read, which only the player can say: trying again, entering or leaving a room
+   * and backing out of a sign-in leave every one of them where it was, and `dismissToast` is
+   * the only way one goes. Appended, never replaced, so a toast already on the screen never
+   * moves when another arrives below it; the same refusal twice is two toasts, and there is
+   * no cap.
    */
   readonly toasts: readonly Toast[];
-  /**
-   * News that is not a refusal of anything the player did — a seat that could not be
-   * claimed back, or a sign-in that has lapsed. Separate from `toasts` because there is no
-   * action to blame and nothing to retry: it arrives while they are sitting still. Being
-   * kicked is the one piece of such news that is a toast instead (docs/adr/0027).
-   */
-  readonly notice: string | null;
   /**
    * An intent is in flight and the controls that sent it are locked. A phone taps twice
    * on a slow connection far more readily than a keyboard does, and the second create
@@ -493,7 +488,7 @@ const UNUSABLE_NAME: GameError = {
  */
 const UNAVAILABLE = "That game is no longer available.";
 
-/** What a kicked player is told, in a green toast rather than a `notice` (docs/adr/0028). */
+/** What a kicked player is told, in a neutral toast (docs/adr/0028). */
 const KICKED = "Host removed you from the room.";
 
 /**
@@ -521,7 +516,7 @@ const UNUSABLE_CALL: GameError = {
  * the game plays on without it.
  *
  * It outranks `UNAVAILABLE` when both are true, which is what "two notices collapse into
- * one" comes to (docs/adr/0022): an account's seat refused to a guest is a consequence of
+ * one" comes to (docs/adr/0022), one toast and not two: an account's seat refused to a guest is a consequence of
  * the sign-in lapsing, and signing back in is what gets it back.
  */
 const SESSION_LAPSED = "You've been signed out. Sign in again to pick up where you left off.";
@@ -566,7 +561,6 @@ export function createSession(
     account: GUEST,
     stats: null,
     toasts: [],
-    notice: null,
     busy: false,
     connected: true,
     resuming: false,
@@ -585,6 +579,12 @@ export function createSession(
     ...snapshot.toasts,
     { id: ++toastsMade, tone: "error", error },
   ];
+
+  /** The toasts with this news added below them, or as they are when there is none. */
+  const told = (news: string | null): readonly Toast[] =>
+    news === null
+      ? snapshot.toasts
+      : [...snapshot.toasts, { id: ++toastsMade, tone: "neutral", message: news }];
 
   /**
    * `flight`, `announcement` and `countdown` are cleared unless the publication being made is
@@ -707,21 +707,16 @@ export function createSession(
    *
    * `reconnected` rides along rather than being published beside this, because a screen
    * that saw `connected` come back a moment before the view went would draw the dead table
-   * as a live one. `toasts` rides along for the same reason: a kicked player's menu is never
-   * drawn without the reason for it.
+   * as a live one. The news goes up in the same publication for the same reason: the menu
+   * is never drawn without the reason for it.
    */
-  const leaveTable = (
-    notice: string | null,
-    reconnected = false,
-    toasts: readonly Toast[] = snapshot.toasts,
-  ): void => {
+  const leaveTable = (news: string | null, reconnected = false): void => {
     forget();
     committedAt = null;
     publish({
       connected: reconnected || snapshot.connected,
       view: null,
-      toasts,
-      notice,
+      toasts: told(news),
       busy: false,
       resuming: false,
       selection: [],
@@ -816,7 +811,7 @@ export function createSession(
 
   /**
    * The second half of `reclaim`: the seat, if there is one, carrying whatever the first
-   * half has to say. One `notice` for the lot — the session's news outranks the seat's.
+   * half has to say. One toast for the lot — the session's news outranks the seat's.
    *
    * With no seat to claim, what is left is the main menu, told why if the drop took a table
    * this session never learned the credential for (`lostARoom`, below).
@@ -848,8 +843,8 @@ export function createSession(
         view,
         selection: carriedInto(view),
         // A lapsed session is still news with a table in front of the player: they are a
-        // guest at it now, and it stays true until they next act at the menu.
-        notice: news,
+        // guest at it now.
+        toasts: told(news),
         busy: false,
         resuming: false,
       });
@@ -862,12 +857,7 @@ export function createSession(
    * untouched. Whatever this player had in flight is released with the table and refused to
    * a menu that drops it, as `refuse` says.
    */
-  socket.on("kicked", () => {
-    leaveTable(null, false, [
-      ...snapshot.toasts,
-      { id: ++toastsMade, tone: "news", message: KICKED },
-    ]);
-  });
+  socket.on("kicked", () => leaveTable(KICKED));
 
   /*
    * There is deliberately no handler for a room ending under a player sitting in it,
@@ -1013,10 +1003,7 @@ export function createSession(
       return null;
     }
 
-    // The notice goes, though no error does: a player who is acting again has read whatever
-    // became of the last room, and it has nothing to say about this one — but a toast has
-    // its own ✕, and is read when that says so.
-    publish({ notice: null, busy: true });
+    publish({ busy: true });
     return name;
   };
 
@@ -1109,16 +1096,14 @@ export function createSession(
 
   /**
    * How an account event goes out: locked on the way, and settled on its ack — the only
-   * answer there is, none of the six producing a position to wait for (#174 §11). The
-   * notice goes, as it does on the way into a room: a player acting again has read the last
-   * piece of news. A toast does not — it goes on its ✕.
+   * answer there is, none of the six producing a position to wait for (#174 §11).
    *
    * Refusals are shown whether or not there is a room, unlike `refuse`'s: these are asked
    * for at the main menu, where the refusal is about exactly what was just tapped.
    */
   const accountEvent = (emit: () => void): void => {
     if (snapshot.busy) return;
-    publish({ notice: null, busy: true });
+    publish({ busy: true });
     emit();
   };
 
@@ -1136,7 +1121,7 @@ export function createSession(
     // news as a session refused on the way in, and the same landing.
     if (result.error.code === "INVALID_SESSION") {
       forgetAccount();
-      publish({ account: GUEST, notice: SESSION_LAPSED, busy: false });
+      publish({ account: GUEST, toasts: told(SESSION_LAPSED), busy: false });
       return;
     }
     settle(result.error);
@@ -1272,7 +1257,7 @@ export function createSession(
      *
      * Both keys go, not only the account's (docs/adr/0020): a seat the account took is
      * claimable by the account alone, so one left written down would be a doomed claim and
-     * a notice for nothing on the next boot. Forgotten before the emit — the local half
+     * a toast for nothing on the next boot. Forgotten before the emit — the local half
      * cannot fail, and a reload in the meantime must not sign back in — and a guest on the
      * snapshot from the same moment, the socket having nothing to say that could change it.
      *

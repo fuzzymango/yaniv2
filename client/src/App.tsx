@@ -13,7 +13,7 @@
  * One branch renders two screens rather than one: a finished match is `Table` with `GameEnd`
  * drawn over it (issue #130). Everywhere else a phase picks exactly one component.
  *
- * And whatever the screen, what the session has to tell the player, a refusal or the news of
+ * And whatever the screen, what the session has to tell the player, a refusal or news such as
  * a kick, is held up over it, part of none of them (`Toasts`, spec #245): drawn once, here,
  * beside whichever screen is up, so no screen draws an error of its own and nothing on any of
  * them moves when one appears.
@@ -47,7 +47,6 @@ function Screen({ session, snapshot }: { session: Session; snapshot: SessionSnap
     view,
     account,
     stats,
-    notice,
     busy,
     connected,
     resuming,
@@ -80,7 +79,6 @@ function Screen({ session, snapshot }: { session: Session; snapshot: SessionSnap
       <MainMenu
         account={account}
         stats={stats}
-        notice={notice}
         busy={busy}
         onCreate={session.createRoom}
         onJoin={session.joinRoom}

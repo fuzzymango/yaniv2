@@ -33,15 +33,13 @@ identity. Eleven fields, and each answers a different question:
   next's** — see "Accounts" below.
 - **`toasts`** — every **toast** still up, oldest first. A `Toast` is tagged by `tone`: `error`
   carries a `GameError` — something the player asked for and was refused, or one the server
-  pushed as `errorMessage` — and is drawn red; `news` carries a `message`, today only that of being
-  kicked, and is drawn green. Each has an `id` from the session's own counter, fixed for the
+  pushed as `errorMessage` — and is drawn red; `neutral` carries a `message` — news that is no
+  refusal of anything the player did: a seat that could not be claimed back, a session that has
+  lapsed, or being kicked — and is drawn grey. Each has an `id` from the session's own counter, fixed for the
   toast's life. Appended, never replaced, so the
   same refusal twice is two toasts, there is no cap, and one already on screen never moves when
   another arrives below it. **Only `dismissToast(id)` takes one down** — see "A toast leaves on its ✕" below.
   Never one the table already explains — see "Refusals the board already explains" below.
-- **`notice`** — news that is *not* a refusal: a seat that could not be claimed back, or a session
-  that has lapsed. No action to blame and nothing to retry, and it arrives while they sit still.
-  Being kicked is the one piece of such news that is a toast instead.
 - **`connected`** — whether there is a socket to play over (this session's own, not the wire's
   per-seat `connected`). See "A session that loses its socket" below.
 - **`resuming`** — an account or a seat is being claimed back and the answer has not landed.
@@ -104,13 +102,13 @@ broadcast behind it, but the server stops publishing to a connection that has le
 
 **Being kicked is the way out nobody asked this session for** (docs/adr/0028). The server sends
 `kicked` and releases the connection, so nothing follows it. The handler forgets the seat, drops
-the watermark and lands on `view: null` with `busy` released and no `notice`, through the same
-`leaveTable` a refused claim uses — with the green toast, "Host removed you from the room.", **in
-that same publication**, so the menu is never drawn without the reason for it. The account standing
+the watermark and lands on `view: null` with `busy` released, through the same `leaveTable` a
+refused claim uses — with the neutral toast, "Host removed you from the room.", **in that same
+publication**, so the menu is never drawn without the reason for it. The account standing
 is untouched, the binding having survived. An action of the player's own still in flight is
 answered `PLAYER_NOT_FOUND` about a seat they no longer hold, and dropped as any refusal landing
 on the menu is. A seat kicked while its connection was down has nobody to tell: the claim is
-refused on return and lands on the ordinary "That game is no longer available." `notice`.
+refused on return and lands on the ordinary "That game is no longer available." toast.
 
 **A rejection that lands after the room has gone is swallowed, not shown** — a player's own exit
 crossing an action still in flight acks `PLAYER_NOT_FOUND` about a room they have left, so an
@@ -165,7 +163,7 @@ the `connect` handler sends one anyway, and the second is answered `ALREADY_IN_R
 refusal indistinguishable from a seat that has gone. So `reclaim` publishes `resuming` and
 emits only if `socket.connected`; `resuming` and `connected` go up in one publish, or a
 screen would read the moment between them as the main menu. A refused claim clears the
-credential and lands on `view: null` with one `notice` — the same sentence a room that has
+credential and lands on `view: null` with one neutral toast — the same sentence a room that has
 gone gets, the server deliberately not drawing that distinction. A successful one publishes
 the acked view with nothing in flight: a table sat back down at, not a move anybody watched.
 
@@ -209,8 +207,7 @@ leaving a room, a seat claimed back, `cancelSignIn`, and the profile and its edi
 closing all leave `toasts` as it stands — whether a refusal has been read is the player's to say,
 and a toast that vanished under the tap that retried would be a jump of its own. `dismissToast(id)`
 removes that one toast and nothing else: nothing is sent, `account`, `view` and `busy` are left
-as they were, and an id not up publishes nothing at all. `notice` is not a toast and keeps its
-own rule: put down by the next attempt to enter a room or act on the account.
+as they were, and an id not up publishes nothing at all. A neutral toast is no exception.
 
 **Stats are read fresh, and belong to one account** (docs/adr/0026). `loadStats()` blanks
 `stats`, emits, and fills it from the ack — only the latest read's, and only while the account it
@@ -230,8 +227,9 @@ claimed whether or not the session was refused — a guest seat is its token's e
 `resuming` stays up across **both** round trips, so the moment between them never reads as the
 main menu (or as a guest's menu). Every *reconnect* does the same, the server's account binding
 dying with the socket. A refused session clears `yaniv.account`, lands as a guest, and carries
-**one** `notice`: it outranks the seat's own, an account's seat refused to a guest being the
-same piece of news. A guest seat claimed behind it keeps that notice until the player next acts.
+**one** neutral toast: it outranks the seat's own, an account's seat refused to a guest being the
+same piece of news. A guest seat claimed behind it shows the same toast at the table. An account
+edit answered `INVALID_SESSION` lands the same way: a guest, with the same toast.
 
 ## A session that loses its socket
 

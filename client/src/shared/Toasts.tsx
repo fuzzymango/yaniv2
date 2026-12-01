@@ -30,14 +30,14 @@ export function Toasts({ toasts, onDismiss }: ToastsProps) {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={toast.tone === "news" ? "toast toast--news" : "toast"}
+          className={toast.tone === "neutral" ? "toast toast--neutral" : "toast"}
           role="alert"
         >
           <span className="toast__tone">
-            <Icon name={toast.tone === "news" ? "check" : "alert"} size={20} />
+            <Icon name={toast.tone === "neutral" ? "info" : "alert"} size={20} />
           </span>
           <p className="toast__message">
-            {toast.tone === "news" ? toast.message : toast.error.message}
+            {toast.tone === "neutral" ? toast.message : toast.error.message}
           </p>
           <IconButton icon="close" label="Dismiss" onClick={() => onDismiss(toast.id)} />
         </div>
