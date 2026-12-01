@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { ROOM_CODE_LENGTH } from "@yaniv/shared";
-import { normaliseRoomCode, roomCodeCaret, roomCodeSlots } from "../roomCode.ts";
+import { normaliseRoomCode, roomCodeCaret, roomCodeSlots, type RoomCode } from "../roomCode.ts";
 
 interface RoomCodeFieldProps {
-  value: string;
+  value: RoomCode;
   disabled: boolean;
-  onChange: (value: string) => void;
+  onChange: (value: RoomCode) => void;
 }
 
 export function RoomCodeField({ value, disabled, onChange }: RoomCodeFieldProps) {

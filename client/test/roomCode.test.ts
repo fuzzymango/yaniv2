@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { ROOM_CODE_LENGTH } from "@yaniv/shared";
 import { normaliseRoomCode, roomCodeCaret, roomCodeSlots, shouldAutoJoin } from "../src/roomCode.ts";
 import type { AccountStanding } from "../src/session.ts";
+
+const code = (typed: string) => normaliseRoomCode(typed, ROOM_CODE_LENGTH);
 
 const GUEST: AccountStanding = { status: "guest" };
 const SIGNED_IN: AccountStanding = {
@@ -102,48 +105,48 @@ describe("shouldAutoJoin", () => {
   const signedOut = { account: GUEST, name: "Dana", busy: false };
 
   it("joins when the fourth character is typed, signed out with a usable name", () => {
-    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6Z", after: "J6ZH" }), true);
+    assert.equal(shouldAutoJoin({ ...signedOut, before: code("J6Z"), after: code("J6ZH") }), true);
   });
 
   it("joins when a whole code is pasted into an empty field", () => {
-    assert.equal(shouldAutoJoin({ ...signedOut, before: "", after: "J6ZH" }), true);
+    assert.equal(shouldAutoJoin({ ...signedOut, before: code(""), after: code("J6ZH") }), true);
   });
 
   it("joins when a different whole code is pasted over a full one, to correct it", () => {
-    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6ZH", after: "K7AB" }), true);
+    assert.equal(shouldAutoJoin({ ...signedOut, before: code("J6ZH"), after: code("K7AB") }), true);
   });
 
   it("joins signed in with the name field empty, since the account's name is used", () => {
     assert.equal(
-      shouldAutoJoin({ before: "J6Z", after: "J6ZH", account: SIGNED_IN, name: "", busy: false }),
+      shouldAutoJoin({ before: code("J6Z"), after: code("J6ZH"), account: SIGNED_IN, name: "", busy: false }),
       true,
     );
   });
 
   it("does not join again when a full code stays as it is (a re-render, a keystroke past four)", () => {
-    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6ZH", after: "J6ZH" }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, before: code("J6ZH"), after: code("J6ZH") }), false);
   });
 
   it("does not join when a character is deleted from a full code", () => {
-    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6ZH", after: "J6Z" }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, before: code("J6ZH"), after: code("J6Z") }), false);
   });
 
   it("does not join signed out with an empty or unusable name", () => {
-    assert.equal(shouldAutoJoin({ ...signedOut, name: "", before: "J6Z", after: "J6ZH" }), false);
-    assert.equal(shouldAutoJoin({ ...signedOut, name: "   ", before: "J6Z", after: "J6ZH" }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, name: "", before: code("J6Z"), after: code("J6ZH") }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, name: "   ", before: code("J6Z"), after: code("J6ZH") }), false);
     assert.equal(
-      shouldAutoJoin({ ...signedOut, name: "x".repeat(200), before: "J6Z", after: "J6ZH" }),
+      shouldAutoJoin({ ...signedOut, name: "x".repeat(200), before: code("J6Z"), after: code("J6ZH") }),
       false,
     );
   });
 
   it("does not join while an earlier attempt is in flight", () => {
-    assert.equal(shouldAutoJoin({ ...signedOut, busy: true, before: "J6Z", after: "J6ZH" }), false);
-    assert.equal(shouldAutoJoin({ ...signedOut, busy: true, before: "J6ZH", after: "K7AB" }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, busy: true, before: code("J6Z"), after: code("J6ZH") }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, busy: true, before: code("J6ZH"), after: code("K7AB") }), false);
   });
 
   it("does not join before the code is complete", () => {
-    assert.equal(shouldAutoJoin({ ...signedOut, before: "J6", after: "J6Z" }), false);
-    assert.equal(shouldAutoJoin({ ...signedOut, before: "", after: "J" }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, before: code("J6"), after: code("J6Z") }), false);
+    assert.equal(shouldAutoJoin({ ...signedOut, before: code(""), after: code("J") }), false);
   });
 });

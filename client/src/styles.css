@@ -76,11 +76,6 @@
    */
   --mini-w: min(4.0rem, 9vw);  /* scales bigger on larger screens */
 
-  /*
-   * A card on the felt, and the main menu's fan drawn at the same size (#292): one number, so
-   * the menu's cards stay the table's whatever it is changed to. `.table__seats` scales it down
-   * further on a short screen.
-   */
   --felt-card-w: min(4.0rem, 15vw);
 
   /*
@@ -144,7 +139,6 @@ body {
   justify-content: center;
 }
 
-/* The fan and the title, read as one mark: the column's gap would set them apart. */
 .menu__brand {
   display: flex;
   flex-direction: column;
@@ -152,10 +146,6 @@ body {
   gap: 0.25rem;
 }
 
-/*
- * Three cards at the felt's own size, the middle upright and the outer two leaning out from
- * their feet (#292). A picture, so nothing in it answers a tap or a drag-select.
- */
 .menu__fan {
   --card-w: var(--felt-card-w);
 
@@ -192,7 +182,6 @@ body {
   gap: 0.75rem;
 }
 
-/* "or join one", with a hairline running out to each side of it. */
 .menu__or {
   display: flex;
   align-items: center;

@@ -10,9 +10,6 @@
  * up over this screen as over every other (`Toasts`, spec #245), so this file draws
  * none of its own, a panel open over it included.
  *
- * It is also where a player lands when a room goes away underneath them. The reason is news,
- * not a refusal of anything they did here, so it arrives as a neutral toast over this screen.
- *
  * **And it is the one screen where a player signs in or out** (#174): an account binds
  * before any room exists, so identity is asked about here and nowhere else, and the two
  * doors into a room are exactly as long as they were either way.
@@ -37,7 +34,7 @@
 import { useState } from "react";
 import type { Call, Stats } from "@yaniv/shared";
 import { ROOM_CODE_LENGTH } from "@yaniv/shared";
-import { shouldAutoJoin } from "../roomCode.ts";
+import { normaliseRoomCode, shouldAutoJoin, type RoomCode } from "../roomCode.ts";
 import type { AccountStanding } from "../session.ts";
 import { CardFan } from "./CardFan.tsx";
 import { GoogleButton } from "./GoogleButton.tsx";
@@ -75,17 +72,11 @@ export function MainMenu({
   onLoadStats,
 }: MainMenuProps) {
   const [name, setName] = useState("");
-  const [roomCode, setRoomCode] = useState("");
+  const [roomCode, setRoomCode] = useState(normaliseRoomCode("", ROOM_CODE_LENGTH));
 
-  /**
-   * Nothing to join until every slot is full, so joining is inert until then rather than
-   * sending a part of a code and reporting back that no room has it. A complete code usually
-   * joins by itself (`shouldAutoJoin`), so Join is for a retry, and for a name typed after the
-   * code. The name field shares this form, so Enter from it lands here too.
-   */
   const canJoin = roomCode.length === ROOM_CODE_LENGTH;
 
-  const changeRoomCode = (next: string) => {
+  const changeRoomCode = (next: RoomCode) => {
     setRoomCode(next);
     if (shouldAutoJoin({ before: roomCode, after: next, account, name, busy })) onJoin(next, name);
   };

@@ -158,11 +158,7 @@ interface Harness {
    * proves an intent sent nothing, rather than inferring it from a lock that stayed down.
    */
   outgoing: (session: Session) => string[];
-  /**
-   * Sign this session's connection out at the server without the session hearing of it: a
-   * page that still reads as signed in, on a connection the server holds no account for.
-   */
-  unbindAccount: (session: Session) => Promise<void>;
+  signOutAtServerOnly: (session: Session) => Promise<void>;
   /**
    * Make `idToken` a Google ID token this server's verifier accepts, as the identity
    * named. Every other string is one Google did not vouch for. The real verifier is the
@@ -283,7 +279,7 @@ async function startServer(
       client.onAnyOutgoing((event: string) => sent.push(event));
       return sent;
     },
-    unbindAccount: (session) => {
+    signOutAtServerOnly: (session) => {
       const client = connections.get(session);
       if (!client) throw new Error("that session was never opened here");
       return new Promise((resolve) => client.emit("signOut", () => resolve()));
@@ -339,11 +335,9 @@ function lastRefusal(snapshot: SessionSnapshot): GameError | undefined {
 const refusalCodes = ({ toasts }: Pick<SessionSnapshot, "toasts">): string[] =>
   toasts.flatMap((toast) => (toast.tone === "error" ? [toast.error.code] : []));
 
-/** What every neutral toast up says, oldest first: news, not a refusal of anything. */
 const neutralUp = ({ toasts }: Pick<SessionSnapshot, "toasts">): string[] =>
   toasts.flatMap((toast) => (toast.tone === "neutral" ? [toast.message] : []));
 
-/** The two sentences a player is told when a seat or a sign-in cannot be had back. */
 const UNAVAILABLE_TOAST = "That game is no longer available.";
 const LAPSED_TOAST = "You've been signed out. Sign in again to pick up where you left off.";
 
@@ -3494,7 +3488,7 @@ describe("an account", () => {
     const server = await startServer(26);
     try {
       const session = await signUp(server, { sub: "google-ada", name: "Ada" });
-      await server.unbindAccount(session);
+      await server.signOutAtServerOnly(session);
 
       session.renameAccount("Countess");
       const out = await settled(session, "the rename's answer");

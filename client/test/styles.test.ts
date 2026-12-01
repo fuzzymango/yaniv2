@@ -302,7 +302,6 @@ const TOAST: Record<string, Record<string, string>> = {
   ".toast--neutral .toast__tone": { color: "var(--info)" },
 };
 
-/** A block whose every font-size is a role: the room settings, and the main menu. */
 const SETTINGS_BLOCK = /\.settings?(__|--|(?![\w-]))/;
 const MENU_BLOCK = /\.menu(__|--|(?![\w-]))/;
 

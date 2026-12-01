@@ -8,9 +8,11 @@ export interface RoomCodeSlot {
   readonly current: boolean;
 }
 
+export type RoomCode = string & { readonly __brand: "RoomCode" };
+
 /** Keeps `A–Z` and `0–9`, upper-cased, and the first `length` of them. */
-export function normaliseRoomCode(raw: string, length: number): string {
-  return raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, length);
+export function normaliseRoomCode(raw: string, length: number): RoomCode {
+  return raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, length) as RoomCode;
 }
 
 export function roomCodeSlots(value: string, length: number, focused: boolean): RoomCodeSlot[] {
@@ -30,23 +32,13 @@ export function roomCodeCaret(value: string, start: number, end: number): number
 }
 
 export interface AutoJoinInput {
-  /** The code before this change, and after it, both already normalised. */
-  readonly before: string;
-  readonly after: string;
+  readonly before: RoomCode;
+  readonly after: RoomCode;
   readonly account: AccountStanding;
-  /** The name field. Signed in it is ignored, as the session core sends the account's name. */
   readonly name: string;
   readonly busy: boolean;
 }
 
-/**
- * Whether this change to the code joins at once, as tapping Join would: only when it leaves a
- * complete code that wasn't there before. That is a code becoming complete, or a whole code
- * pasted over another to correct it. A re-render or a keystroke past four leaves the code as it
- * was, so nothing joins twice, and a refused join leaves the code for Join to retry. Only when
- * a join could succeed on the name (`entryName`), so an empty name waits for Join and its
- * refusal rather than toasting on a keystroke.
- */
 export function shouldAutoJoin({ before, after, account, name, busy }: AutoJoinInput): boolean {
   if (busy || after.length < ROOM_CODE_LENGTH || after === before) return false;
   return entryName(account, name) !== null;
