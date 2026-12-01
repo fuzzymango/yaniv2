@@ -76,6 +76,8 @@
    */
   --mini-w: min(4.0rem, 9vw);  /* scales bigger on larger screens */
 
+  --felt-card-w: min(4.0rem, 15vw);
+
   /*
    * 120px wide rather than the design's 128: at 375×667 with six seats, a side seat whose
    * hand is empty (out, or left) shrinks and its column re-centres, and a 128px plate there
@@ -137,6 +139,34 @@ body {
   justify-content: center;
 }
 
+.menu__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.menu__fan {
+  --card-w: var(--felt-card-w);
+
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.menu__fan .card + .card {
+  margin-left: calc(var(--card-w) * -0.15);
+}
+
+.menu__fan .card:first-child {
+  transform: translateY(calc(var(--card-w) * 0.08)) rotate(-12deg);
+}
+
+.menu__fan .card:last-child {
+  transform: translateY(calc(var(--card-w) * 0.08)) rotate(12deg);
+}
+
 .menu__title {
   margin: 0;
   font-family: var(--font-display);
@@ -153,10 +183,20 @@ body {
 }
 
 .menu__or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0.5rem 0 0;
   color: var(--ink-dim);
-  font-size: 0.9rem;
-  text-align: center;
+  font-size: var(--text-small);
+}
+
+.menu__or::before,
+.menu__or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
 }
 
 /*
@@ -196,7 +236,7 @@ body {
 
 .menu__name {
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: var(--text-body);
 }
 
 /*
@@ -330,15 +370,6 @@ body {
   color: var(--danger);
 }
 
-.notice {
-  margin: 0;
-  padding: 0.75rem;
-  border-radius: var(--radius-control);
-  background: var(--well);
-  font-size: 0.95rem;
-  text-align: center;
-}
-
 /* --- what the session has to tell the player --- */
 
 /*
@@ -392,8 +423,8 @@ body {
   color: var(--danger);
 }
 
-.toast--news .toast__tone {
-  color: var(--news);
+.toast--neutral .toast__tone {
+  color: var(--info);
 }
 
 .toast__message {
@@ -1132,7 +1163,7 @@ body {
  * restack pinned the felt to the hand (issue #59) and the two stopped agreeing.
  */
 .table {
-  --card-w: min(4.0rem, 15vw);
+  --card-w: var(--felt-card-w);
   /*
    * How big a card in the viewer's own hand is — a little larger than the ones on the
    * felt, since those are the ones a player picks out one at a time. Named here rather
@@ -1256,7 +1287,7 @@ body {
    * short screen it is the height that runs out first. Scaling down is the answer at every
    * size rather than reflowing — the table is the same table on a phone as on a monitor.
    */
-  --card-w: calc(min(4.0rem, 15vw, 7.5vh));
+  --card-w: min(var(--felt-card-w), 7.5vh);
 
   position: absolute;
   inset: 0 0 var(--viewer-rows);

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { ROOM_CODE_LENGTH } from "@yaniv/shared";
-import { normaliseRoomCode, roomCodeCaret, roomCodeSlots } from "../roomCode.ts";
+import { nextRoomCode, roomCodeCaret, roomCodeSlots, type RoomCode } from "../roomCode.ts";
 
 interface RoomCodeFieldProps {
-  value: string;
+  value: RoomCode;
   disabled: boolean;
-  onChange: (value: string) => void;
+  onChange: (value: RoomCode) => void;
 }
 
 export function RoomCodeField({ value, disabled, onChange }: RoomCodeFieldProps) {
@@ -28,8 +28,8 @@ export function RoomCodeField({ value, disabled, onChange }: RoomCodeFieldProps)
           className="room-code__input"
           value={value}
           // No maxLength: it would cut a pasted, dropped or suggested "j6-zh" to "j6-z" before
-          // the dash was dropped. normaliseRoomCode is the only length cap.
-          onChange={(event) => onChange(normaliseRoomCode(event.target.value, ROOM_CODE_LENGTH))}
+          // the dash was dropped. nextRoomCode is the only length cap.
+          onChange={(event) => onChange(nextRoomCode(value, event.target.value, ROOM_CODE_LENGTH))}
           onSelect={(event) => {
             const input = event.currentTarget;
             const caret = roomCodeCaret(input.value, input.selectionStart ?? 0, input.selectionEnd ?? 0);

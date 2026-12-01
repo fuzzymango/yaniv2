@@ -73,3 +73,22 @@ rather than a refusal. The text above stands as written, with three changes:
 - **A seventh silent refusal** (#260). `kickPlayer` is silent on `PLAYER_NOT_FOUND` (`SILENT_KICK`):
   it arises only where the target left first, and the roster already shows that. Its other refusals
   are still reported.
+
+## Amended: the notices are toasts too (spec #304)
+
+The inline `notice` above the menu's form is gone. Its two sentences arrive as toasts, at the
+moments they used to set it:
+
+- "That game is no longer available.", for a seat that can't be claimed back.
+- "You've been signed out. Sign in again to pick up where you left off.", for a session the server
+  refused, on a connect or on an account edit (`INVALID_SESSION`).
+
+The bullet "`notice` is not a toast" no longer holds, and neither does its rule of being put down
+by the next action. These toasts go on their ✕ alone, like every other. A lapse and a lost seat
+together are still one toast, the lapse's sentence. A lapse found while sitting back down at a
+table now shows there, where `notice` was only ever drawn by the menu.
+
+**`news` is renamed `neutral`.** `Toast` is `{ id, tone: "error", error }` or
+`{ id, tone: "neutral", message }`. A neutral toast is drawn with the kit's `info` icon in
+`--info` grey, and the kick's toast is grey with them. `--news` and the `check` icon stay in the
+stylesheet and the kit, unused, for a future good-news toast.

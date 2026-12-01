@@ -10,10 +10,6 @@
  * up over this screen as over every other (`Toasts`, spec #245), so this file draws
  * none of its own, a panel open over it included.
  *
- * It is also where a player lands when a room goes away underneath them, which is what
- * the notice is for — news about the room they were in rather than a refusal of anything
- * they did here.
- *
  * **And it is the one screen where a player signs in or out** (#174): an account binds
  * before any room exists, so identity is asked about here and nowhere else, and the two
  * doors into a room are exactly as long as they were either way.
@@ -37,7 +33,10 @@
 
 import { useState } from "react";
 import type { Call, Stats } from "@yaniv/shared";
+import { ROOM_CODE_LENGTH } from "@yaniv/shared";
+import { normaliseRoomCode, shouldAutoJoin, type RoomCode } from "../roomCode.ts";
 import type { AccountStanding } from "../session.ts";
+import { CardFan } from "./CardFan.tsx";
 import { GoogleButton } from "./GoogleButton.tsx";
 import { NameDialog } from "./NameDialog.tsx";
 import { ProfileDialog } from "./ProfileDialog.tsx";
@@ -46,7 +45,6 @@ import { RoomCodeField } from "./RoomCodeField.tsx";
 interface MainMenuProps {
   account: AccountStanding;
   stats: Stats | null;
-  notice: string | null;
   busy: boolean;
   onCreate: (playerName: string) => void;
   onJoin: (roomCode: string, playerName: string) => void;
@@ -62,7 +60,6 @@ interface MainMenuProps {
 export function MainMenu({
   account,
   stats,
-  notice,
   busy,
   onCreate,
   onJoin,
@@ -75,15 +72,14 @@ export function MainMenu({
   onLoadStats,
 }: MainMenuProps) {
   const [name, setName] = useState("");
-  const [roomCode, setRoomCode] = useState("");
+  const [roomCode, setRoomCode] = useState(normaliseRoomCode("", ROOM_CODE_LENGTH));
 
-  /**
-   * Nothing to join until a code has been typed, so joining is inert until then rather
-   * than sending a blank code and reporting back that no room has that code — which is
-   * true, and no answer at all to a player who has not typed one. The name field shares
-   * this form, so Enter from it lands here too.
-   */
-  const canJoin = roomCode.trim().length > 0;
+  const canJoin = roomCode.length === ROOM_CODE_LENGTH;
+
+  const changeRoomCode = (next: RoomCode) => {
+    setRoomCode(next);
+    if (shouldAutoJoin({ before: roomCode, after: next, account, name, busy })) onJoin(next, name);
+  };
 
   return (
     <main className="screen menu">
@@ -105,17 +101,10 @@ export function MainMenu({
         </div>
       )}
 
-      <h1 className="menu__title">Yaniv</h1>
-
-      {/*
-        Above the form rather than below it, because it explains why this screen is the
-        one in front of them — and it is read before anything is typed, not after.
-      */}
-      {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
-      )}
+      <div className="menu__brand">
+        <CardFan />
+        <h1 className="menu__title">Yaniv</h1>
+      </div>
 
       <form
         className="menu__form"
@@ -162,9 +151,13 @@ export function MainMenu({
 
         <p className="menu__or">or join one</p>
 
-        <RoomCodeField value={roomCode} disabled={busy} onChange={setRoomCode} />
+        <RoomCodeField value={roomCode} disabled={busy} onChange={changeRoomCode} />
 
-        <button className="button" type="submit" disabled={busy || !canJoin}>
+        <button
+          className={canJoin ? "button button--main" : "button"}
+          type="submit"
+          disabled={busy || !canJoin}
+        >
           Join
         </button>
       </form>

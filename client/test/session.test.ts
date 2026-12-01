@@ -158,6 +158,7 @@ interface Harness {
    * proves an intent sent nothing, rather than inferring it from a lock that stayed down.
    */
   outgoing: (session: Session) => string[];
+  signOutAtServerOnly: (session: Session) => Promise<void>;
   /**
    * Make `idToken` a Google ID token this server's verifier accepts, as the identity
    * named. Every other string is one Google did not vouch for. The real verifier is the
@@ -278,6 +279,11 @@ async function startServer(
       client.onAnyOutgoing((event: string) => sent.push(event));
       return sent;
     },
+    signOutAtServerOnly: (session) => {
+      const client = connections.get(session);
+      if (!client) throw new Error("that session was never opened here");
+      return new Promise((resolve) => client.emit("signOut", () => resolve()));
+    },
     vouchFor: verifier.vouchFor,
     skewClock: (ms) => {
       skew = ms;
@@ -328,6 +334,12 @@ function lastRefusal(snapshot: SessionSnapshot): GameError | undefined {
 /** The code of every refusal up, oldest first. */
 const refusalCodes = ({ toasts }: Pick<SessionSnapshot, "toasts">): string[] =>
   toasts.flatMap((toast) => (toast.tone === "error" ? [toast.error.code] : []));
+
+const neutralUp = ({ toasts }: Pick<SessionSnapshot, "toasts">): string[] =>
+  toasts.flatMap((toast) => (toast.tone === "neutral" ? [toast.message] : []));
+
+const UNAVAILABLE_TOAST = "That game is no longer available.";
+const LAPSED_TOAST = "You've been signed out. Sign in again to pick up where you left off.";
 
 /**
  * A room to join, taken the way another player would: off the host's screen.
@@ -895,8 +907,11 @@ describe("the session core", () => {
       );
       assert.equal(stayed.view!.phase, "lobby", "the room plays on for whoever remains");
       assert.equal(stayed.view!.hostId, guestId, "and they are now its host");
-      assert.equal(stayed.notice, null, "there is no news of a room ending, because none did");
-      assert.deepEqual(stayed.toasts, [], "nothing the guest did was refused");
+      assert.deepEqual(
+        stayed.toasts,
+        [],
+        "no news of a room ending, because none did, and nothing the guest did was refused",
+      );
     } finally {
       await server.close();
     }
@@ -966,7 +981,6 @@ describe("the session core", () => {
       guest.createRoom("Grace");
       const own = await waitForSnapshot(guest, "a room of their own", (s) => s.view !== null);
       assert.equal(own.view!.phase, "lobby");
-      assert.equal(own.notice, null, "the last room's news is not this room's");
       assert.deepEqual(own.toasts, []);
     } finally {
       await server.close();
@@ -1804,12 +1818,8 @@ describe("toasts the player dismisses", () => {
 describe("a kick", () => {
   const KICKED_TOAST = "Host removed you from the room.";
 
-  /** The news toasts up, as a test would read them off the screen. */
-  const newsUp = (snapshot: SessionSnapshot): string[] =>
-    snapshot.toasts.flatMap((toast) => (toast.tone === "news" ? [toast.message] : []));
-
   describe("as the one kicked", () => {
-    it("lands on the menu with one green toast and no notice, the seat forgotten", async () => {
+    it("lands on the menu with one neutral toast, the seat forgotten", async () => {
       const server = await startServer(26);
       try {
         const [host, roomCode] = await hostARoom(server, "Ada");
@@ -1823,9 +1833,8 @@ describe("a kick", () => {
         host.kickPlayer(guest.getSnapshot().view!.you.id);
 
         const menu = await waitForSnapshot(guest, "the guest's menu", (s) => s.view === null);
-        assert.deepEqual(newsUp(menu), [KICKED_TOAST]);
+        assert.deepEqual(neutralUp(menu), [KICKED_TOAST]);
         assert.equal(menu.toasts.length, 1);
-        assert.equal(menu.notice, null, "a toast, and not the inline notice as well");
         assert.equal(menu.busy, false);
         assert.deepEqual(menu.selection, []);
         assert.equal(tokens.stored(), null, "so a reload does not try to sit back down");
@@ -1870,7 +1879,7 @@ describe("a kick", () => {
         guest.joinRoom(roomCode, "Grace");
         const again = await seated(guest, "the guest again");
         assert.notEqual(again.view!.you.id, firstSeat, "a new seat, the old one being gone");
-        assert.deepEqual(newsUp(again), [KICKED_TOAST], "still up, not having been dismissed");
+        assert.deepEqual(neutralUp(again), [KICKED_TOAST], "still up, not having been dismissed");
 
         guest.dismissToast(again.toasts[0]!.id);
         assert.deepEqual(guest.getSnapshot().toasts, []);
@@ -1898,7 +1907,7 @@ describe("a kick", () => {
         const answered = await waitForSnapshot(guest, "the late answer", (s) => s !== menu);
         assert.equal(answered.busy, false);
         assert.deepEqual(refusalCodes(answered), []);
-        assert.deepEqual(newsUp(answered), [KICKED_TOAST]);
+        assert.deepEqual(neutralUp(answered), [KICKED_TOAST]);
       } finally {
         await server.close();
       }
@@ -1924,8 +1933,12 @@ describe("a kick", () => {
           "the claim to be refused",
           (s) => !s.resuming && s.view === null && !s.busy,
         );
-        assert.equal(menu.notice, "That game is no longer available.");
-        assert.deepEqual(menu.toasts, [], "nothing on the server says more than that");
+        assert.deepEqual(
+          neutralUp(menu),
+          [UNAVAILABLE_TOAST],
+          "nothing on the server says more than that",
+        );
+        assert.equal(menu.toasts.length, 1);
       } finally {
         await server.close();
       }
@@ -2967,8 +2980,7 @@ describe("when the match goes on without you", () => {
       );
       assert.equal(back.view!.roomCode, table.roomCode, "the same table, not the menu");
       assert.equal(back.view!.you.spectating, true, "and the same standing at it");
-      assert.equal(back.notice, null, "nothing was lost, so there is nothing to say");
-      assert.deepEqual(back.toasts, []);
+      assert.deepEqual(back.toasts, [], "nothing was lost, so there is nothing to say");
       assert.equal(back.busy, false);
       assert.deepEqual(back.selection, [], "and no hand to have anything chosen from");
 
@@ -3050,8 +3062,7 @@ describe("when the connection goes", () => {
       );
       assert.equal(back.view!.roomCode, table.roomCode, "the same table, not the menu");
       assert.equal(back.view!.phase, "playing");
-      assert.equal(back.notice, null, "nothing was lost, so there is nothing to say");
-      assert.deepEqual(back.toasts, []);
+      assert.deepEqual(back.toasts, [], "nothing was lost, so there is nothing to say");
       assert.equal(back.busy, false);
 
       // A seat really claimed back, not merely a position left on the screen: the proof
@@ -3092,8 +3103,8 @@ describe("when the connection goes", () => {
         (s) => s.connected && !s.resuming,
       );
       assert.equal(back.view, null, "there is no table to return to");
-      assert.ok(back.notice, "and the player is told so");
-      assert.deepEqual(back.toasts, [], "which is news, not a refusal of anything they did");
+      assert.deepEqual(neutralUp(back), [UNAVAILABLE_TOAST], "and the player is told so");
+      assert.deepEqual(refusalCodes(back), [], "which is news, not a refusal of anything they did");
       assert.equal(back.busy, false);
       assert.equal(tokens.stored(), null, "the credential goes with the seat");
 
@@ -3101,7 +3112,7 @@ describe("when the connection goes", () => {
       player.createRoom("Grace");
       const another = await waitForSnapshot(player, "a fresh room", (s) => s.view !== null);
       assert.equal(another.view!.phase, "lobby");
-      assert.equal(another.notice, null, "and the news goes when they act again");
+      assert.deepEqual(neutralUp(another), [UNAVAILABLE_TOAST], "and the toast stays until its ✕");
     } finally {
       await server.close();
     }
@@ -3122,7 +3133,7 @@ describe("when the connection goes", () => {
 
       const nothing = await waitForSnapshot(session, "the failure", (s) => !s.connected);
       assert.equal(nothing.view, null, "there was never a room to be in");
-      assert.equal(nothing.notice, null, "and so nothing was lost to say anything about");
+      assert.deepEqual(nothing.toasts, [], "and so nothing was lost to say anything about");
     } finally {
       client.disconnect();
     }
@@ -3149,7 +3160,7 @@ describe("when the connection goes", () => {
       const nothing = await waitForSnapshot(session, "the failure", (s) => !s.connected);
       assert.equal(nothing.resuming, false, "but nothing has been asked of anybody");
       assert.equal(nothing.busy, false);
-      assert.equal(nothing.notice, null, "and no seat has been refused to say so about");
+      assert.deepEqual(nothing.toasts, [], "and no seat has been refused to say so about");
       assert.ok(tokens.stored(), "the seat is still there to ask for when a socket lands");
     } finally {
       client.disconnect();
@@ -3216,7 +3227,6 @@ describe("when the connection goes", () => {
       assert.equal(seat.view!.roomCode, roomCode, "the room it left off in");
       assert.equal(seat.view!.you.name, "Ada", "and the same seat at it");
       assert.equal(seat.busy, false, "with the controls back");
-      assert.equal(seat.notice, null);
       assert.deepEqual(seat.toasts, []);
     } finally {
       await server.close();
@@ -3240,8 +3250,8 @@ describe("when the connection goes", () => {
       const menu = await waitForSnapshot(back, "the refusal", (s) => !s.resuming);
 
       assert.equal(menu.view, null, "which leaves the main menu");
-      assert.ok(menu.notice, "and says why they are looking at it");
-      assert.deepEqual(menu.toasts, [], "news, not a refusal of anything they did");
+      assert.deepEqual(neutralUp(menu), [UNAVAILABLE_TOAST], "and says why they are looking at it");
+      assert.deepEqual(refusalCodes(menu), [], "news, not a refusal of anything they did");
       assert.equal(menu.busy, false);
       assert.equal(tokens.stored(), null, "a credential that fails is not kept to fail again");
     } finally {
@@ -3268,7 +3278,7 @@ describe("when the connection goes", () => {
       server.drop(session, true);
       await waitForSnapshot(session, "the drop", (s) => !s.connected);
       const back = await waitForSnapshot(session, "the connection", (s) => s.connected);
-      assert.equal(back.notice, null, "nothing was asked for, so nothing was refused");
+      assert.deepEqual(back.toasts, [], "nothing was asked for, so nothing was refused");
       assert.equal(back.resuming, false, "and nothing was claimed on the way back");
       assert.equal(back.view, null);
     } finally {
@@ -3469,6 +3479,23 @@ describe("an account", () => {
       assert.equal(session.getSnapshot().busy, true);
       const out = await settled(session, "signOut's ack");
       assert.deepEqual(out.toasts, []);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("lands an edit the server holds no account for as a guest, told so in a toast", async () => {
+    const server = await startServer(26);
+    try {
+      const session = await signUp(server, { sub: "google-ada", name: "Ada" });
+      await server.signOutAtServerOnly(session);
+
+      session.renameAccount("Countess");
+      const out = await settled(session, "the rename's answer");
+
+      assert.deepEqual(out.account, { status: "guest" });
+      assert.deepEqual(neutralUp(out), [LAPSED_TOAST]);
+      assert.deepEqual(refusalCodes(out), [], "the session's news, not a refusal of the rename");
     } finally {
       await server.close();
     }
@@ -3740,7 +3767,7 @@ describe("an account", () => {
         (s) => s.connected && !s.resuming && !s.busy,
       );
       assert.equal(back.account.status, "signedIn");
-      assert.equal(back.notice, null);
+      assert.deepEqual(back.toasts, []);
 
       // Bound on the new connection, not merely remembered by the old one's screen: a room
       // made now is the account's.
@@ -4350,7 +4377,6 @@ describe("a cold boot with an account", () => {
       assert.equal(table.view!.roomCode, lobby.view!.roomCode, "the room it left off in");
       assert.equal(table.view!.you.id, lobby.view!.you.id, "the account's own seat");
       assert.equal(table.account.status, "signedIn");
-      assert.equal(table.notice, null);
       assert.deepEqual(table.toasts, []);
       assert.deepEqual(
         seen.filter(readsAsMainMenu),
@@ -4375,7 +4401,7 @@ describe("a cold boot with an account", () => {
 
       assert.equal(menu.view, null);
       assert.equal(menu.account.status, "signedIn");
-      assert.equal(menu.notice, null);
+      assert.deepEqual(menu.toasts, []);
       assert.deepEqual(
         seen.filter((s) => readsAsMainMenu(s) && s.account.status === "guest"),
         [],
@@ -4409,11 +4435,10 @@ describe("a cold boot with an account", () => {
 
       assert.equal(menu.view, null, "the account's seat cannot be claimed by a guest");
       assert.deepEqual(menu.account, { status: "guest" });
-      assert.ok(menu.notice, "and the player is told");
-      assert.deepEqual(menu.toasts, [], "news, not a refusal of anything they did");
-      assert.equal(
-        new Set(seen.map((s) => s.notice).filter((n) => n !== null)).size,
-        1,
+      assert.deepEqual(neutralUp(menu), [LAPSED_TOAST], "and the player is told");
+      assert.deepEqual(refusalCodes(menu), [], "news, not a refusal of anything they did");
+      assert.ok(
+        seen.every((s) => s.toasts.length <= 1),
         "once: the session and the seat it took are one piece of news",
       );
       assert.equal(account.stored(), null, "a session that fails is not kept to fail again");
@@ -4423,7 +4448,7 @@ describe("a cold boot with an account", () => {
       back.createRoom("Grace");
       const lobby = await seated(back, "the guest");
       assert.equal(lobby.view!.you.accountId, null);
-      assert.equal(lobby.notice, null, "and the news goes when they act again");
+      assert.deepEqual(neutralUp(lobby), [LAPSED_TOAST], "and the toast stays until its ✕");
     } finally {
       await server.close();
     }
@@ -4445,7 +4470,7 @@ describe("a cold boot with an account", () => {
 
       assert.equal(table.view!.roomCode, lobby.view!.roomCode, "a guest seat is its token's");
       assert.deepEqual(table.account, { status: "guest" });
-      assert.ok(table.notice, "the lapsed sign-in is still news");
+      assert.deepEqual(neutralUp(table), [LAPSED_TOAST], "the lapsed sign-in is news at a table too");
       assert.equal(account.stored(), null);
       assert.ok(tokens.stored(), "and the seat is kept");
     } finally {
