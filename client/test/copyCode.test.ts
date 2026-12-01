@@ -1,13 +1,8 @@
-/**
- * The room code's copy button: whether it shows the check, on a clock the test turns by hand.
- */
-
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { COPIED_MS, copyCode } from "../src/copyCode.ts";
 import type { CopyClock } from "../src/copyCode.ts";
 
-/** A clock that moves only when `advance` is called, running whatever falls due on the way. */
 function handClock(): CopyClock & { advance: (ms: number) => void } {
   let now = 0;
   let pending: { at: number; fn: () => void }[] = [];

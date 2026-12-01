@@ -1,12 +1,3 @@
-/**
- * The settings editor's props, checked by the compiler rather than at run time.
- *
- * Components have no tests here, but this one promise is a type: a locked editor has no way to
- * send an edit. A guest's panel and the in-match dialog are drawn locked, so if their props
- * could carry `onChange`, a tap could reach `updateSettings`. Each `@ts-expect-error` below
- * fails `npm run typecheck` the day that becomes possible.
- */
-
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { RoomSettings } from "@yaniv/shared";

@@ -1,7 +1,4 @@
 /**
- * What a seat says about itself beyond its name and score: the lobby's status (issue #146),
- * which it draws as the Away badge, and the nameplate's badges (spec #293).
- *
  * **The status slot** (`seatStatus`). A seat can be several of these at once — somebody who
  * left is out of the match and has no connection either — so the slot is a priority rather
  * than a set: one word, saying the most final thing that is true of it. **Left beats away

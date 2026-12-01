@@ -1,20 +1,5 @@
-/**
- * The room code's copy button (spec #305): whether it shows the check, as a store the button
- * subscribes to.
- *
- * A write that succeeds shows the check for `COPIED_MS`, and a second one restarts the count
- * rather than letting the first one's end cut it short. A write that fails shows nothing: the
- * code is still on screen to read out.
- *
- * Framework-free and handed its clock, so it runs under `node:test` on a hand-turned one and in
- * the browser on real timers. It knows nothing of the clipboard either: `CopyCode.tsx` hands it
- * the write.
- */
-
-/** How long the check stays up after a copy. */
 export const COPIED_MS = 1500;
 
-/** The half of the server's `Clock` this needs: run `fn` in `ms`, returning the call that cancels it. */
 export interface CopyClock {
   readonly after: (ms: number, fn: () => void) => () => void;
 }
@@ -27,13 +12,9 @@ const realTime: CopyClock = {
 };
 
 export interface CopyCode {
-  /** Register a listener for every change, returning the call that removes it. */
   readonly subscribe: (listener: () => void) => () => void;
-  /** Whether the check is showing. */
   readonly copied: () => boolean;
-  /** Write `text`, and show the check if the write succeeds. Never rejects. */
   readonly copy: (text: string) => Promise<void>;
-  /** Cancel the pending end of the check, so no timer outlives the button. */
   readonly dispose: () => void;
 }
 

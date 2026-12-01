@@ -544,12 +544,12 @@ nothing standing over a hand being played. A locked editor takes no `onChange`, 
 a locked panel can send `updateSettings`.
 
 In a match, Bots offers what the lobby offered at the deal: 0 to `botSeatLimit` of the room's
-human seats (`humanSeats` in `settings.ts`: seats that aren't bots, departed ones included,
+human seats (`humansAtDeal` in `settings.ts`: seats that aren't bots, departed ones included,
 since the roster is append-only). The option pressed is the bots actually seated
 (`effectiveBotCount`), which can be fewer than the room's `botCount` asked for.
 
 **The editor keeps the last settings it sent until the room says the same thing back**
-(`sameSettings`). An edit is acked as soon as the server has it, and the position behind it
+(`stillPending`). An edit is acked as soon as the server has it, and the position behind it
 arrives separately — so a second tap read off the screen would send the first one's change
 still undone in it, and hand size 6 would snap back to 5 a moment after the host asked for it.
 That draft stays in the component, as does whether the modal is open: a form half-filled in is

@@ -1,7 +1,4 @@
 /**
- * The settings module: what a typed field says, whether the room has caught up, and the
- * Bots options a panel offers.
- *
  * `turn.ts`'s counterpart for the one screen that edits the room rather than plays it —
  * pure and total, so every case below asserts on a return value. A number field is the
  * only place in this client where a player can type something that is not a move, so
@@ -14,7 +11,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { OpponentView, PlayerGameView, RoomSettings } from "@yaniv/shared";
-import { botOptions, humanSeats, sameSettings, wholeNumber } from "../src/settings.ts";
+import { botOptions, humansAtDeal, sameSettings, stillPending, wholeNumber } from "../src/settings.ts";
 import { viewOf } from "./helpers.ts";
 
 const SETTINGS: RoomSettings = {
@@ -70,7 +67,6 @@ describe("sameSettings", () => {
   });
 });
 
-/** A match view with `you` and these opponents, each one a copy of `viewOf`'s with changes. */
 function matchWith(...changes: Partial<OpponentView>[]): PlayerGameView {
   const view = viewOf([], []);
   const [template] = view.opponents;
@@ -79,17 +75,34 @@ function matchWith(...changes: Partial<OpponentView>[]): PlayerGameView {
   return { ...view, opponents, seating: ["p1", ...opponents.map(({ id }) => id)] };
 }
 
-describe("humanSeats", () => {
+describe("humansAtDeal", () => {
   it("counts you and every opponent who isn't a bot", () => {
-    assert.equal(humanSeats(matchWith({})), 2);
+    assert.equal(humansAtDeal(matchWith({})), 2);
   });
 
   it("still counts a human who has departed, since the roster keeps their seat", () => {
-    assert.equal(humanSeats(matchWith({}, { departed: true, connected: false })), 3);
+    assert.equal(humansAtDeal(matchWith({}, { departed: true, connected: false })), 3);
   });
 
   it("doesn't count bots", () => {
-    assert.equal(humanSeats(matchWith({}, { isBot: true }, { isBot: true })), 2);
+    assert.equal(humansAtDeal(matchWith({}, { isBot: true }, { isBot: true })), 2);
+  });
+});
+
+describe("stillPending", () => {
+  const room = SETTINGS;
+
+  it("has nothing pending when nothing was asked for", () => {
+    assert.equal(stillPending(null, room), null);
+  });
+
+  it("clears the choice once the room echoes it", () => {
+    assert.equal(stillPending({ ...room }, room), null);
+  });
+
+  it("keeps the choice while the room still says otherwise", () => {
+    const asked = { ...room, botCount: room.botCount + 1 };
+    assert.equal(stillPending(asked, room), asked);
   });
 });
 

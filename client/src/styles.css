@@ -129,7 +129,6 @@ body {
   }
 }
 
-/* Read to a screen reader and drawn nowhere: what a live region says, when the screen already shows it. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -533,10 +532,6 @@ body {
   letter-spacing: 0.08em;
 }
 
-/*
- * The code with its copy button beside it. Three columns so the code stays dead centre under
- * its label, the button hanging off its right, and it still does when there is no button.
- */
 .code__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -618,10 +613,6 @@ body {
   overflow-y: auto;
 }
 
-/*
- * Every seat the room has, two across at every width: the people in seat order, then the bots
- * the deal will seat, then the seats still open (#292).
- */
 .seats {
   display: flex;
   flex: none;
@@ -648,7 +639,6 @@ body {
   list-style: none;
 }
 
-/* A person's tile is the nameplate's Slate, with the name and its badges along one line. */
 .seat {
   display: flex;
   align-items: center;
@@ -660,7 +650,6 @@ body {
   box-shadow: inset 0 0 0 1px var(--edge), var(--slate-shadow);
 }
 
-/* Names are bounded server-side but not narrow: one longer than what the badges leave is cut. */
 .seat__name {
   min-width: 0;
   overflow: hidden;
@@ -670,12 +659,10 @@ body {
   font-weight: 700;
 }
 
-/* The host's ✕ sits at the tile's far end, whatever the name and badges leave. */
 .seat .icon-button {
   margin-left: auto;
 }
 
-/* A seat with nobody in it yet: an outline and no surface, so it never reads as a player. */
 .seat--bot,
 .seat--open {
   gap: 0.375rem;
@@ -692,8 +679,7 @@ body {
   color: var(--muted);
 }
 
-/* The finished match's "you" and "left" marks (`GameEnd.tsx`). */
-.seat__mark {
+.standing__mark {
   padding: 0.1rem 0.4rem;
   border: 1px solid rgb(255 255 255 / 30%);
   border-radius: var(--radius-control);
@@ -703,12 +689,6 @@ body {
   letter-spacing: 0.08em;
 }
 
-/*
- * Start and Leave side by side: one row costs half of what two stacked rows did, and a phone's
- * lobby has to fit its settings and a full table (issue #263). Start takes two-thirds, as
- * #292 draws it: it is what the room is waiting for, and Leave is the way out beside it. A grid,
- * so the shares hold however the labels measure.
- */
 .lobby__actions {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -751,10 +731,6 @@ body {
 
 /* --- the room's settings --- */
 
-/*
- * The host's four choices in the lobby, and the same panel locked for everybody else, so a
- * guest is looking at the same thing in the same place as the host who is changing it.
- */
 .settings {
   display: flex;
   flex-direction: column;
@@ -775,7 +751,6 @@ body {
   letter-spacing: 0.08em;
 }
 
-/* Why a locked panel has nothing to change, under its title. */
 .settings__hint {
   margin: 0;
   color: var(--ink-dim);
@@ -793,7 +768,6 @@ body {
   font-size: var(--text-small);
 }
 
-/* The score's name, then its field and unit at the far end of the same line (#292). */
 .setting--score {
   flex-direction: row;
   align-items: center;
@@ -836,19 +810,11 @@ body {
   cursor: default;
 }
 
-/*
- * Locked: a choice shown to somebody who can't change it, not a control briefly unavailable.
- * The options stay `disabled`, so nothing taps or takes focus, but nothing fades either: the
- * chosen one keeps `--chosen` at full strength and the rest stay in full ink.
- */
 .segmented--locked .segmented__option:disabled {
   opacity: 1;
 }
 
-/*
- * A locked panel's score field is `disabled` for the same reason, and kept unfaded the same way.
- * iOS Safari fades a disabled field's text with its own fill colour as well as its opacity.
- */
+/* iOS Safari fades a disabled field's text with its own fill colour as well as its opacity. */
 .settings--locked .field__input:disabled {
   opacity: 1;
   -webkit-text-fill-color: currentColor;
@@ -867,12 +833,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/*
- * Whatever height the roster does not need goes to the settings rather than into a gap under
- * the seats: the box grows down to the actions, and the settings spread through it. Never
- * shrinks — the roster is the part that gives way. Locked or not, so a guest's panel stands
- * exactly where the host's does.
- */
 .lobby .settings {
   flex: 1 0 auto;
   gap: 0.375rem;
@@ -888,7 +848,6 @@ body {
   gap: 0.25rem;
 }
 
-/* Labelled numbers with nothing to tap, one per row: the profile's stats. */
 .values {
   display: flex;
   flex-direction: column;

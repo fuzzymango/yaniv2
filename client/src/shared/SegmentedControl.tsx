@@ -1,11 +1,3 @@
-/**
- * How a segmented control is wired: to a choice, or locked.
- *
- * Locked shows somebody a choice that isn't theirs to make. Every option is `disabled`, so
- * none taps or takes focus, but the stylesheet draws them unfaded: the chosen one in
- * `--chosen` at full strength, the rest in full ink. That is unlike `disabled`, which means
- * a control that is briefly unavailable. A locked control has no `onChoose` to call.
- */
 export type Wiring<T extends number> =
   | { locked: true }
   | { locked?: false; disabled: boolean; onChoose: (option: T) => void };

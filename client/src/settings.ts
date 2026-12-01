@@ -7,10 +7,6 @@
  * is settings at all (`isValidSettings`) — for the reason ADR-0002 gives for the rulebook:
  * a lobby has to offer exactly what the server accepts, and two lists would be two chances
  * to disagree.
- *
- * What is left here is what only a screen has: text somebody is part-way through typing,
- * whether the room has caught up with what was asked of it, and which seats a view says
- * are people.
  */
 
 import type { PlayerGameView, RoomSettings } from "@yaniv/shared";
@@ -48,19 +44,17 @@ export function sameSettings(a: RoomSettings, b: RoomSettings): boolean {
   );
 }
 
-/**
- * How many of a match's seats are people: you, and every opponent who isn't a bot.
- *
- * A departed player still counts. The roster is append-only from the first deal, so their
- * seat is still in the view, and it was a person's seat when the bots were counted against
- * it. That makes this the human count the deal was made with, which is what the in-match
- * panel reads Bots against. In a lobby every seat is a person, so it is the roster's length.
- */
-export function humanSeats(view: PlayerGameView): number {
+export function stillPending(
+  pending: RoomSettings | null,
+  room: RoomSettings,
+): RoomSettings | null {
+  return pending !== null && sameSettings(pending, room) ? null : pending;
+}
+
+export function humansAtDeal(view: PlayerGameView): number {
   return 1 + view.opponents.filter((opponent) => !opponent.isBot).length;
 }
 
-/** The Bots options a panel offers: none, up to the seats `humanCount` people leave. */
 export function botOptions(humanCount: number): number[] {
   return Array.from({ length: botSeatLimit(humanCount) + 1 }, (_, n) => n);
 }

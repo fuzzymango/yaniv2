@@ -297,7 +297,6 @@ const PANEL: Record<string, Record<string, string>> = {
   ".settings__hint": { color: "var(--ink-dim)" },
 };
 
-/* A locked option is the room's choice shown to someone who can't change it, not a control greyed out. */
 const LOCKED: Record<string, Record<string, string>> = {
   ".segmented--locked .segmented__option:disabled": { opacity: "1" },
   ".settings--locked .field__input:disabled": { opacity: "1", "-webkit-text-fill-color": "currentColor" },
@@ -315,7 +314,6 @@ const TOAST: Record<string, Record<string, string>> = {
   ".toast--news .toast__tone": { color: "var(--news)" },
 };
 
-/** Rules for the settings panel that size their type with a literal rather than a role token. */
 function settingsFontLiterals(sheet: Rule[]): string[] {
   return offenders(
     sheet.filter((rule) => /\.settings?(__|--|(?![\w-]))/.test(rule.selector)),
