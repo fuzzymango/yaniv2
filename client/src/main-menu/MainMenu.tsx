@@ -39,6 +39,7 @@ import type { Call, Stats } from "@yaniv/shared";
 import { ROOM_CODE_LENGTH } from "@yaniv/shared";
 import { shouldAutoJoin } from "../roomCode.ts";
 import type { AccountStanding } from "../session.ts";
+import { CardFan } from "./CardFan.tsx";
 import { GoogleButton } from "./GoogleButton.tsx";
 import { NameDialog } from "./NameDialog.tsx";
 import { ProfileDialog } from "./ProfileDialog.tsx";
@@ -110,7 +111,10 @@ export function MainMenu({
         </div>
       )}
 
-      <h1 className="menu__title">Yaniv</h1>
+      <div className="menu__brand">
+        <CardFan />
+        <h1 className="menu__title">Yaniv</h1>
+      </div>
 
       <form
         className="menu__form"

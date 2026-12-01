@@ -139,7 +139,7 @@ const BUTTON_OPTIONS = {
   theme: "filled_black",
   size: "large",
   text: "signin_with",
-  shape: "rectangular",
+  shape: "pill",
 } as const;
 
 export const BUTTON_MIN_WIDTH = 200;

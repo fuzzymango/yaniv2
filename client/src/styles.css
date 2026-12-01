@@ -137,6 +137,39 @@ body {
   justify-content: center;
 }
 
+/* The fan and the title, read as one mark: the column's gap would set them apart. */
+.menu__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/*
+ * Three cards at the felt's own size, the middle upright and the outer two leaning out from
+ * their feet (#292). A picture, so nothing in it answers a tap or a drag-select.
+ */
+.menu__fan {
+  --card-w: min(4.0rem, 15vw);
+
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.menu__fan .card + .card {
+  margin-left: calc(var(--card-w) * -0.15);
+}
+
+.menu__fan .card:first-child {
+  transform: translateY(calc(var(--card-w) * 0.08)) rotate(-12deg);
+}
+
+.menu__fan .card:last-child {
+  transform: translateY(calc(var(--card-w) * 0.08)) rotate(12deg);
+}
+
 .menu__title {
   margin: 0;
   font-family: var(--font-display);
@@ -152,11 +185,22 @@ body {
   gap: 0.75rem;
 }
 
+/* "or join one", with a hairline running out to each side of it. */
 .menu__or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0.5rem 0 0;
   color: var(--ink-dim);
-  font-size: 0.9rem;
-  text-align: center;
+  font-size: var(--text-small);
+}
+
+.menu__or::before,
+.menu__or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
 }
 
 /*
@@ -196,7 +240,7 @@ body {
 
 .menu__name {
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: var(--text-body);
 }
 
 /*

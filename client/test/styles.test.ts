@@ -192,6 +192,7 @@ const TYPE_ROLES: Record<string, Record<string, string>> = {
   ".settings__title": LABEL_FACE,
   ".setting__label": { "font-size": "var(--text-small)" },
   ".settings__hint": { "font-size": "var(--text-small)" },
+  ".menu__or": { "font-size": "var(--text-small)" },
   ".dropped__detail": { "font-size": "var(--text-body)" },
   ".resuming__detail": { "font-size": "var(--text-body)" },
 };
@@ -301,9 +302,13 @@ const TOAST: Record<string, Record<string, string>> = {
   ".toast--neutral .toast__tone": { color: "var(--info)" },
 };
 
-function settingsFontLiterals(sheet: Rule[]): string[] {
+/** A block whose every font-size is a role: the room settings, and the main menu. */
+const SETTINGS_BLOCK = /\.settings?(__|--|(?![\w-]))/;
+const MENU_BLOCK = /\.menu(__|--|(?![\w-]))/;
+
+function fontSizeLiterals(sheet: Rule[], block: RegExp): string[] {
   return offenders(
-    sheet.filter((rule) => /\.settings?(__|--|(?![\w-]))/.test(rule.selector)),
+    sheet.filter((rule) => block.test(rule.selector)),
     (declaration) => declaration.property === "font-size" && !/^var\(--text-[\w-]+\)$/.test(declaration.value),
   );
 }
@@ -527,8 +532,13 @@ describe("styles.css", () => {
   });
 
   it("sizes no settings text with a literal: every .settings* and .setting* font-size is a role", () => {
-    const literal = settingsFontLiterals(sheet);
+    const literal = fontSizeLiterals(sheet, SETTINGS_BLOCK);
     assert.deepEqual(literal, [], `settings font-size literals: ${literal.join(", ")}`);
+  });
+
+  it("sizes no menu text with a literal: every .menu* font-size is a role", () => {
+    const literal = fontSizeLiterals(sheet, MENU_BLOCK);
+    assert.deepEqual(literal, [], `menu font-size literals: ${literal.join(", ")}`);
   });
 
   it("draws every toast on Raised in ink, its tone carried by a round icon", () => {
@@ -588,10 +598,19 @@ describe("client components", () => {
 
 describe("each rule, given a sheet that breaks it", () => {
   it("names a settings rule sized with a literal, and passes one sized by a role", () => {
-    const literal = settingsFontLiterals(
+    const literal = fontSizeLiterals(
       parse(".setting__label { font-size: 0.85rem; } .settings__title { font-size: var(--text-label); } .seat { font-size: 1rem; }"),
+      SETTINGS_BLOCK,
     );
     assert.deepEqual(literal, [".setting__label"]);
+  });
+
+  it("names a menu rule sized with a literal, but not a .menubar lookalike", () => {
+    const literal = fontSizeLiterals(
+      parse(".menu__or { font-size: 0.9rem; } .menu__title { font-size: var(--text-display); } .menubar { font-size: 1rem; }"),
+      MENU_BLOCK,
+    );
+    assert.deepEqual(literal, [".menu__or"]);
   });
 
   it("names the token :root is missing", () => {
