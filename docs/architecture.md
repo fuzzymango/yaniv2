@@ -546,7 +546,7 @@ a locked panel can send `updateSettings`.
 In a match, Bots offers what the lobby offered at the deal: 0 to `botSeatLimit` of the room's
 human seats (`humansAtDeal` in `settings.ts`: seats that aren't bots, departed ones included,
 since the roster is append-only). The option pressed is the bots actually seated
-(`effectiveBotCount`), which can be fewer than the room's `botCount` asked for.
+(`botsSeated`, counted off the view), which can be fewer than the room's `botCount` asked for.
 
 **The editor keeps the last settings it sent until the room says the same thing back**
 (`stillPending`). An edit is acked as soon as the server has it, and the position behind it

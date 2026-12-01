@@ -20,7 +20,7 @@ import { useState } from "react";
 import type { PlayerGameView } from "@yaniv/shared";
 import { IconButton } from "../shared/IconButton.tsx";
 import { Modal } from "../shared/Modal.tsx";
-import { humansAtDeal } from "../settings.ts";
+import { botsSeated, humansAtDeal } from "../settings.ts";
 import { SETTINGS_TITLE, SettingsEditor } from "./SettingsEditor.tsx";
 
 export function SettingsDialog({ view }: { view: PlayerGameView }) {
@@ -41,7 +41,7 @@ export function SettingsDialog({ view }: { view: PlayerGameView }) {
           <SettingsEditor
             locked
             hint="Locked for the life of the room."
-            settings={view.settings}
+            settings={{ ...view.settings, botCount: botsSeated(view) }}
             humanCount={humansAtDeal(view)}
           />
 

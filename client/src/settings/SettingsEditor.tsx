@@ -50,24 +50,24 @@ export function SettingsEditor(props: SettingsEditorProps) {
 
   const scoreId = useId();
 
-  const change = (onChange: Editable["onChange"], choice: Partial<RoomSettings>): void => {
+  const onChange = props.locked ? null : props.onChange;
+
+  const change = (choice: Partial<RoomSettings>): void => {
     const next = { ...shown, ...choice };
-    if (!isValidSettings(next)) return;
+    if (onChange === null || !isValidSettings(next)) return;
 
     onChange(next);
   };
 
-  const wire = <T extends number>(choose: (option: T) => Partial<RoomSettings>): Wiring<T> => {
-    if (props.locked) return { locked: true };
+  const wire = <T extends number>(choose: (option: T) => Partial<RoomSettings>): Wiring<T> =>
+    props.locked
+      ? { locked: true }
+      : { disabled: props.busy, onChoose: (option) => change(choose(option)) };
 
-    const { busy, onChange } = props;
-    return { disabled: busy, onChoose: (option) => change(onChange, choose(option)) };
-  };
-
-  const commitScore = (onChange: Editable["onChange"]): void => {
+  const commitScore = (): void => {
     const maxScore = wholeNumber(typed ?? "");
     setTyped(null);
-    if (maxScore !== null && maxScore !== shown.maxScore) change(onChange, { maxScore });
+    if (maxScore !== null && maxScore !== shown.maxScore) change({ maxScore });
   };
 
   const score = {
@@ -119,7 +119,7 @@ export function SettingsEditor(props: SettingsEditorProps) {
             disabled={props.busy}
             onFocus={() => setTyped(null)}
             onChange={(event) => setTyped(event.target.value)}
-            onBlur={() => commitScore(props.onChange)}
+            onBlur={commitScore}
             onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }}

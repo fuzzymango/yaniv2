@@ -55,6 +55,10 @@ export function humansAtDeal(view: PlayerGameView): number {
   return 1 + view.opponents.filter((opponent) => !opponent.isBot).length;
 }
 
+export function botsSeated(view: PlayerGameView): number {
+  return view.opponents.filter((opponent) => opponent.isBot).length;
+}
+
 export function botOptions(humanCount: number): number[] {
   return Array.from({ length: botSeatLimit(humanCount) + 1 }, (_, n) => n);
 }

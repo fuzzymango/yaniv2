@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { OpponentView, PlayerGameView, RoomSettings } from "@yaniv/shared";
-import { botOptions, humansAtDeal, sameSettings, stillPending, wholeNumber } from "../src/settings.ts";
+import { botOptions, botsSeated, humansAtDeal, sameSettings, stillPending, wholeNumber } from "../src/settings.ts";
 import { viewOf } from "./helpers.ts";
 
 const SETTINGS: RoomSettings = {
@@ -86,6 +86,16 @@ describe("humansAtDeal", () => {
 
   it("doesn't count bots", () => {
     assert.equal(humansAtDeal(matchWith({}, { isBot: true }, { isBot: true })), 2);
+  });
+});
+
+describe("botsSeated", () => {
+  it("counts the bots at the table", () => {
+    assert.equal(botsSeated(matchWith({}, { isBot: true }, { isBot: true })), 2);
+  });
+
+  it("is none for a table of people, departed ones included", () => {
+    assert.equal(botsSeated(matchWith({}, { departed: true, connected: false })), 0);
   });
 });
 
